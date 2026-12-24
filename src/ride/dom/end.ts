@@ -3,7 +3,7 @@ import { splitText } from "gerak/dom";
 import { lerp, smooth } from "../curves";
 import type { Pilot } from "../pilot";
 import type { World } from "../world";
-import { h } from "./html";
+import { h, put } from "./html";
 
 export function createEnd(world: World, ui: HTMLElement, pilot: Pilot): void {
   const { stage, score, stops, route } = world;
@@ -17,7 +17,7 @@ export function createEnd(world: World, ui: HTMLElement, pilot: Pilot): void {
   const link = (text: string, href: string) => h("a", "", { href, target: "_blank", rel: "noopener" }, text);
   const made = h("p", "end-made", {}, "Gerak oleh ", link("gerak", "https://github.com/chahyasantoso/gerak"), ". Tekstur aspal dan rumput dari ", link("Poly Haven", "https://polyhaven.com"), " (CC0), garis pantai dari ", link("Natural Earth", "https://www.naturalearthdata.com"), ". Jalur dan bentuk gunung adalah perkiraan.");
   const box = h("section", "end", { "aria-label": "Akhir perjalanan" }, title, sum, again, made);
-  ui.append(box);
+  put(ui, box);
   const a = end.from + 1.15;
   splitText(title).forEach((letter, i) => {
     const el = engine.element(letter, { y: 0, opacity: 0, w: 50 });

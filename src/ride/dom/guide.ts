@@ -5,7 +5,7 @@ import type { Relief } from "../load";
 import type { Pilot } from "../pilot";
 import type { Island } from "../scenes/island";
 import type { World } from "../world";
-import { h, svg } from "./html";
+import { h, svg, put } from "./html";
 import type { Viewer } from "./viewer";
 
 const HIGH = 46;
@@ -34,7 +34,8 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
     svg("svg", { class: cls, viewBox: `0 0 1000 ${HIGH + 8}`, preserveAspectRatio: "none", "aria-hidden": "true" }, svg("path", { d: `${line}L1000 ${HIGH + 8}L0 ${HIGH + 8}Z`, class: "ridge" }), svg("path", { d: line, class: "trail", "vector-effect": "non-scaling-stroke" }));
   const done = h("div", "guide-done", {}, draw("profile"));
   const marker = h("div", "guide-bike", { "aria-hidden": "true" });
-  marker.append(
+  put(
+    marker,
     svg(
       "svg",
       { viewBox: "0 0 40 26", width: 40, height: 26 },
@@ -53,11 +54,11 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
       pilot.stop(k);
     });
     const li = h("li", "", { style: `left:${(share(at) * 100).toFixed(2)}%` }, b);
-    list.append(li);
+    put(list, li);
     return b;
   });
   const nav = h("nav", "guide", { "aria-label": "Perhentian" }, h("div", "guide-base", { "aria-hidden": "true" }, draw("profile")), done, list, marker);
-  ui.append(nav);
+  put(ui, nav);
   nav.addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest("button")) return;
     const r = nav.getBoundingClientRect();
@@ -103,7 +104,7 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
     if (shot) viewer.open(shot);
   });
   const motor = h("button", "tool", { type: "button", "aria-expanded": "false", "aria-controls": "mesin" }, "Mesin");
-  ui.append(h("div", "top", {}, mark, h("div", "tools", {}, look, auto, motor)));
+  put(ui, h("div", "top", {}, mark, h("div", "tools", {}, look, auto, motor)));
 
   let where = -1;
   let photo = false;
@@ -141,7 +142,7 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
     h("p", "", {}, "Semua yang bergerak di sini dijalankan ", h("a", "", { href: "https://github.com/chahyasantoso/gerak", target: "_blank", rel: "noopener" }, "gerak"), ". Angka: tulisan per detik ke tiap keluaran."),
     h("ul", "", {}, ...dials.map((d) => d.row)),
   );
-  ui.append(panel);
+  put(ui, panel);
   let timer = 0;
   motor.addEventListener("click", () => {
     const on = panel.hidden;

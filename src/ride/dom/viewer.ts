@@ -4,7 +4,7 @@ import { ease } from "gerak/moves";
 import type { Shot } from "../score";
 import { rich, sized } from "../text";
 import type { World } from "../world";
-import { h } from "./html";
+import { h, put } from "./html";
 
 export interface Viewer {
   open(shot: Shot, from?: HTMLElement | null): void;
@@ -29,7 +29,7 @@ export function createViewer(world: World): Viewer {
   const back = h("button", "viewer-back", { type: "button", "aria-label": "Foto sebelumnya" }, "←");
   const next = h("button", "viewer-next", { type: "button", "aria-label": "Foto berikutnya" }, "→");
   const box = h("dialog", "viewer", { "aria-labelledby": "viewer-words" }, h("div", "viewer-hold", {}, image), h("div", "viewer-side", {}, where, words, full, h("div", "viewer-turn", {}, back, next)), shut);
-  document.body.append(box);
+  put(document.body, box);
   const el = stage.engine.element(image, { x: 0, y: 0, scale: 1 });
   let at = 0;
 

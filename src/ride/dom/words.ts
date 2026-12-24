@@ -8,7 +8,7 @@ import type { RidePart } from "../score";
 import type { Mover } from "../stage";
 import { rich } from "../text";
 import type { World } from "../world";
-import { h, svg } from "./html";
+import { h, svg, put } from "./html";
 
 /** Width of a name in px, set in the display face at 100 px and its widest here. */
 function measure(name: string): number {
@@ -43,7 +43,7 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
   const sum = h("p", "lead-sum", {}, `Menuju Dicoding Developer Conference. ${stops.length} perhentian, ${count} foto, ±${total} km.`);
   const go = h("p", "go", {}, "Gulir untuk berangkat");
   const opening = h("div", "opening", {}, lead, sum);
-  layer.append(opening, go);
+  put(layer, opening, go);
   const spoken = lead.textContent!.split(" ").map((w) => h("span", "word", {}, w));
   lead.replaceChildren(...spoken.flatMap((w) => [w, " "]));
   spoken.forEach((w, i, all) => {
@@ -60,8 +60,8 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
 
   // ── The bike apart ──
   const title = h("p", "apart");
-  title.append(h("span", "apart-big", {}, "Satu motor."), h("span", "apart-big", {}, "Semua bawaan."));
-  layer.append(title);
+  put(title, h("span", "apart-big", {}, "Satu motor."), h("span", "apart-big", {}, "Semua bawaan."));
+  put(layer, title);
   [...title.children].forEach((line, i) => {
     const el = engine.element(line as HTMLElement, { x: 0, opacity: 0, w: 60 });
     const a = parts.from + 0.5 + i * 0.16;
@@ -79,9 +79,9 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
     const words = h("span", `tag-text ${side}`, {}, text);
     const line = svg("svg", { class: "tag-line", width: 1, height: 1 }, svg("line", { x1: 0, y1: 0, x2: x, y2: y }), svg("circle", { r: 3.5 }));
     const tag = h("div", "tag", {}, words);
-    tag.prepend(line);
+    tag.insertBefore(line, tag.firstChild);
     words.style.transform = `translate(${x}px, ${y}px) translate(${x < 0 ? "-100%" : "0"}, -50%)`;
-    layer.append(tag);
+    put(layer, tag);
     // Each label is worked out from three poses of the same tick: the part, the camera and the stage.
     const el = engine.derive(tag, [mover, road.lens, box], (p, c, s) => road.spot(part, p, c, s));
     const a = parts.from + 1.25 + i * 0.06;
@@ -95,8 +95,8 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
   const gauge = h("div", "gauge");
   const digits = h("span", "gauge-km", {}, "0");
   const bound = h("span", "gauge-to", {}, "");
-  gauge.append(h("span", "gauge-num", {}, digits, h("small", "", {}, "km")), bound);
-  layer.append(gauge);
+  put(gauge, h("span", "gauge-num", {}, digits, h("small", "", {}, "km")), bound);
+  put(layer, gauge);
   const rides = score.parts.filter((p): p is RidePart => p.kind === "ride");
   const gaugeEl = engine.element(gauge, { opacity: 0, x: 0 });
   gaugeEl.run(
@@ -123,7 +123,7 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
     const name = h("p", "place", {}, stop.name);
     const under = h("p", "place-note", {}, stop.note);
     const wrap = h("div", "arrival", {}, name, under);
-    layer.append(wrap);
+    put(layer, wrap);
     // Every name is as wide as the screen allows, whatever its length.
     const long = measure(stop.name);
     stage.onResize(() => (name.style.fontSize = `${Math.min(((size.width * 0.9) / long) * 100, size.height * 0.34).toFixed(1)}px`));
@@ -150,7 +150,7 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
   // Summits near the road, by name and height.
   island.summits.forEach((summit, i) => {
     const tag = h("div", "summit", {}, h("b", "", {}, summit.name), h("span", "", {}, `${summit.metres.toLocaleString("id-ID")} m`));
-    layer.append(tag);
+    put(layer, tag);
     const el = engine.derive(tag, [island.lens, box], (c, s) => island.summit(i, c, s));
     el.lane("show", { mode: "add" });
     el.run(
@@ -176,7 +176,7 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
       // On the road the words stand where the photo does not.
       const right = run.mode === "road" && i % 2 === 1;
       const say = h("div", `say say-${run.mode}${long > 190 ? " long" : long < 60 ? " short" : ""}${right ? " right" : ""}`, {}, text);
-      layer.append(say);
+      put(layer, say);
       const el = engine.element(say, { opacity: 0, y: 0, show: 0 });
       const a = beat.at - 0.14;
       const b = beat.until - 0.02;

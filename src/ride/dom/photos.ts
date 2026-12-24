@@ -5,7 +5,7 @@ import { hold, lerp, smooth } from "../curves";
 import type { Beat, RunPart, Shot } from "../score";
 import { sized } from "../text";
 import type { World } from "../world";
-import { h } from "./html";
+import { h, put } from "./html";
 
 export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot, from: HTMLElement) => void): void {
   const { stage, score } = world;
@@ -40,7 +40,7 @@ export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot
     if (run.mode === "dots")
       for (const beat of run.beats) {
         const card = h("figure", "sharp", {}, image(beat));
-        layer.append(card);
+        put(layer, card);
         stage.onResize(() => place(card));
         card.addEventListener("click", () => open(beat.shot, card));
         const el = engine.element(card, { opacity: 0, scale: 1 });
@@ -53,11 +53,11 @@ export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot
   function pile(run: RunPart): void {
     const random = seeded(run.beats[0]!.shot.id);
     const stack = h("div", "pile");
-    layer.append(stack);
+    put(layer, stack);
     const all = run.beats;
     all.forEach((beat, i) => {
       const card = h("figure", "print", {}, image(beat));
-      stack.append(card);
+      put(stack, card);
       stage.onResize(() => place(card));
       const tilt = (i % 2 ? 1 : -1) * (1.6 + random() * 4.2);
       const side = (random() - 0.5) * 0.12;

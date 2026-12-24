@@ -335,7 +335,7 @@ export async function createIsland(world: World, relief: Relief): Promise<Island
     if (stops.some((other, j) => j < k && kmBetween(other, stop) < 14)) return null;
     const { texture, aspect } = word(text);
     // A tall screen has less room beside the road.
-    const wide = Math.min(2.5 * aspect, size.wide ? 9 : 3.1);
+    const wide = Math.min(2.5 * aspect, size.wide ? 9 : 2.6);
     const tall = wide / aspect;
     const g = new PlaneGeometry(1, 1, 56, 56);
     const p = g.getAttribute("position") as BufferAttribute;
@@ -530,7 +530,7 @@ export async function createIsland(world: World, relief: Relief): Promise<Island
     const el = engine.element(mesh, { show: 0 });
     const part = rides.find((p) => p.stop === k);
     const from = part ? part.arrive - 0.55 : 0;
-        el.run((t) => ({ show: smooth(from, from + 0.75, t) * (1 - smooth(end.from + 0.3, end.from + 1.1, t)) }), {}, { time: ride });
+    el.run((t) => ({ show: smooth(from, from + 0.75, t) * (1 - smooth(end.from + 0.3, end.from + 1.1, t)) }), {}, { time: ride });
   });
 
   // Under photos the land steps back.
