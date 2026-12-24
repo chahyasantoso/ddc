@@ -1,5 +1,7 @@
 # Scrollytelling Architecture & AI Knowledge Base
 
+> The public page was rebuilt on gerak and Three.js; see `src/ride/README.md`. The parts below on the dual grid (2) and the scroll slices (4) describe the page before that. The parts on D1 and Cloudflare Pages still hold.
+
 > [!IMPORTANT]
 > **AI DIRECTIVE:** If you are an AI assistant tasked with maintaining, extending, or replicating this scrollytelling architecture, read this document carefully. It contains hard-won fixes for complex mobile layout bugs and deployment quirks that should not be regressed.
 

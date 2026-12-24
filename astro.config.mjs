@@ -12,9 +12,6 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
-    ssr: {
-      noExternal: ['maplibre-gl', 'react-map-gl'],
-    },
     server: {
       watch: {
         ignored: ['**/.wrangler/**']

@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   DDC TRAVEL JOURNAL — Design System
-   Phase 5: Fullscreen Map + Scrollytelling Overlay
+   DDC TRAVEL JOURNAL — Admin panel
+   The public page has its own styles in ride.css.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Theme Tokens ────────────────────────────────────────────────────────── */
@@ -96,12 +96,11 @@ a {
   text-decoration: none;
 }
 
-/* ── Body: scrollable (ghost div drives progress) ────────────────────────── */
+/* ── Body ────────────────────────── */
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  /* No overflow-x here — it breaks position:sticky on mobile browsers */
   height: auto;
 }
 
@@ -114,198 +113,4 @@ body::before {
   pointer-events: none;
   opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   GHOST SCROLL DRIVER
-   Transparent div in normal flow — its height creates the scroll distance.
-   Everything visible is position:fixed above it.
-   ══════════════════════════════════════════════════════════════════════════ */
-
-.scroll-ghost {
-  /* height is set inline: calc(N * 200vh) */
-  position: relative;
-  width: 100%;
-  pointer-events: none;
-  /* scroll events handled by window */
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   FIXED UI LAYER
-   Parent of all visible UI. Covers viewport at all times.
-   ══════════════════════════════════════════════════════════════════════════ */
-
-.fixed-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-  /* children opt in individually */
-}
-
-/* ── Full-screen map (WebGL canvas) ──────────────────────────────────────── */
-.map-fullscreen {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  /* map purely decorative in scrollytelling mode */
-}
-
-.map-fullscreen canvas {
-  pointer-events: none !important;
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   HUD — top bar branding
-   ══════════════════════════════════════════════════════════════════════════ */
-
-.hud-bar {
-  position: fixed;
-  z-index: 10;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 18px 24px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  pointer-events: none;
-  /* dark fade to transparent downward */
-  background: linear-gradient(to bottom, rgba(12, 10, 9, 0.8) 0%, transparent 100%);
-}
-
-.hud-live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
-  animation: pulse 2s ease-in-out infinite;
-  flex-shrink: 0;
-}
-
-/* title */
-.hud-title {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-
-.hud-subtitle {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* admin link fixed top-right */
-.admin-link-fixed {
-  position: absolute;
-  top: 18px;
-  right: 24px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--text-faint);
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  pointer-events: auto;
-  transition: color 0.2s, border-color 0.2s;
-}
-
-.admin-link-fixed:hover {
-  color: var(--accent);
-  border-color: var(--accent-dim);
-}
-
-/* ── Theme Toggle Button ─────────────────────────────────────────────────── */
-.theme-toggle-btn {
-  margin-left: auto; /* Push to the right */
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--text);
-  font-size: 1.1rem;
-  transition: background 0.2s, transform 0.2s;
-  pointer-events: auto; /* Re-enable clicks since hud-bar is pointer-events: none */
-}
-
-.theme-toggle-btn:hover {
-  background: color-mix(in srgb, var(--text) 10%, transparent);
-  transform: scale(1.05);
-}
-
-.theme-toggle-btn .sun-icon {
-  display: none;
-}
-
-.theme-toggle-btn .moon-icon {
-  display: block;
-}
-
-/* When in light mode, show the moon (to switch back to dark). When in dark mode, show the sun. */
-/* Wait, standard UX: show the icon of what you will change TO, or what it CURRENTLY is? Usually what you change TO. */
-:root:not([data-theme='light']) .theme-toggle-btn .sun-icon {
-  display: block;
-}
-:root:not([data-theme='light']) .theme-toggle-btn .moon-icon {
-  display: none;
-}
-
-:root[data-theme='light'] .theme-toggle-btn .sun-icon {
-  display: none;
-}
-:root[data-theme='light'] .theme-toggle-btn .moon-icon {
-  display: block;
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   KEYFRAMES
-   ══════════════════════════════════════════════════════════════════════════ */
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    box-shadow: 0 0 8px var(--accent);
-  }
-
-  35% {
-    opacity: 0.8;
-    transform: scale(1.25);
-    box-shadow: 0 0 20px var(--accent), 0 0 40px rgba(245, 158, 11, 0.4);
-  }
-
-  70% {
-    opacity: 0.6;
-    transform: scale(0.95);
-    box-shadow: 0 0 4px var(--accent);
-  }
-}
-
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.ns-empty-msg {
-  color: var(--text-muted);
 }
