@@ -38,7 +38,17 @@ export function createPilot(world: World, clouds: Clouds): Pilot {
     if (Math.abs(goal - pos.current) < 3.2) scrollTo(0, (goal / score.length) * range());
     else clouds.cut(() => jump(goal));
   };
-  const current = () => beats.findIndex((b) => ride.current > b.at - 0.2 && ride.current < b.until + 0.2);
+  // Between two photos the one that covers more of the screen counts.
+  const spans = score.parts.flatMap((p) =>
+    p.kind === "run"
+      ? p.beats.map((b, i) => {
+          const before = p.beats[i - 1];
+          const after = p.beats[i + 1];
+          return [Math.max(b.at - 0.45, before ? (before.until + b.at) / 2 : 0), Math.min(b.until + 0.3, after ? (b.until + after.at) / 2 : Infinity)] as const;
+        })
+      : [],
+  );
+  const current = () => spans.findIndex(([from, to]) => ride.current >= from && ride.current < to);
 
   // Riding by itself: quick on the road, slow while there is something to read.
   let running = false;

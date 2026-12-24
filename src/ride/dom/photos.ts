@@ -6,8 +6,9 @@ import type { Beat, RunPart, Shot } from "../score";
 import { sized } from "../text";
 import type { World } from "../world";
 import { h, put } from "./html";
+import type { Box } from "./viewer";
 
-export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot, from: HTMLElement) => void): void {
+export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot, from: Box) => void): void {
   const { stage, score } = world;
   const { engine, ride, size } = stage;
   const wide = size.phone ? 900 : 1100;
@@ -43,10 +44,8 @@ export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot
         const card = h("figure", "sharp", {}, image(beat));
         put(layer, card);
         stage.onResize(() => place(card));
-        card.addEventListener("click", () => open(beat.shot, card));
         const el = engine.element(card, { opacity: 0, scale: 1 });
         el.run((t) => ({ opacity: hold(beat.at - 0.16, beat.at + 0.03, beat.until - 0.03, beat.until + 0.12, t), scale: lerp(1.0, 1.035, smooth(beat.at, beat.until, t)) }), {}, { time: ride });
-        engine.watch(ride, (t) => card.classList.toggle("live", t > beat.at - 0.1 && t < beat.until + 0.1));
       }
     if (run.mode === "prints") pile(run);
   }
@@ -93,8 +92,10 @@ export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot
       const dx = engine.value(0);
       const dy = engine.value(0);
       let start: { x: number; y: number; id: number; far: number } | null = null;
+      let touched = false;
       card.addEventListener("pointerdown", (e) => {
-        if (e.pointerType === "touch" || e.button !== 0) return;
+        touched = e.pointerType === "touch";
+        if (touched || e.button !== 0) return;
         start = { x: e.clientX, y: e.clientY, id: e.pointerId, far: 0 };
         card.setPointerCapture(e.pointerId);
         card.classList.add("held");
@@ -115,13 +116,12 @@ export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot
         start = null;
         card.classList.remove("held");
         el.run(springTo, { to: { x: 0, y: 0, rotate: 0 }, stiffness: 120, damping: 13 }, { lane: "hand" });
-        if (tapped) open(beat.shot, card);
+        if (tapped) open(beat.shot, card.getBoundingClientRect());
       };
       card.addEventListener("pointerup", release);
       card.addEventListener("pointercancel", release);
-      card.addEventListener("click", (e) => {
-        if ((e as PointerEvent).pointerType === "touch") open(beat.shot, card);
-      });
+      // A finger scrolls the page, so it only taps. (Not every browser says on the click itself what made it.)
+      card.addEventListener("click", () => touched && open(beat.shot, card.getBoundingClientRect()));
     });
   }
 }

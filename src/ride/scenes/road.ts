@@ -18,9 +18,11 @@ import {
   PMREMGenerator,
   PerspectiveCamera,
   PlaneGeometry,
+  Raycaster,
   Scene,
   ShaderMaterial,
   type Texture,
+  Vector2,
   Vector3,
   WebGLRenderTarget,
 } from "three";
@@ -28,7 +30,7 @@ import { blend, clamp01, hold, lerp, smooth } from "../curves";
 import { model } from "../load";
 import { air } from "../palette";
 import type { Photos } from "../photos";
-import type { Beat, RunPart } from "../score";
+import type { Beat, RunPart, Shot } from "../score";
 import { createSky } from "../sky";
 import { type Mover, setters } from "../stage";
 import { word } from "../word";
@@ -87,6 +89,10 @@ export interface Road {
   parts: Map<string, Mover>;
   /** A part's middle on the stage in CSS px, for its pose and the camera's. */
   spot(part: string, pose: Pose, camera: Pose, stage: Pose): { x: number; y: number };
+  /** The photo on the billboard at a point of the stage in CSS px, as last drawn. */
+  hit(x: number, y: number): Shot | null;
+  /** Where a photo's billboard is on the stage, as last drawn. */
+  board(shot: Shot): { x: number; y: number; width: number; height: number } | null;
   /** Compiles its shaders ahead, those of the places not yet seen too. */
   warm(): Promise<unknown>;
   draw(): void;
@@ -518,10 +524,9 @@ void main() {
         {},
         { time: ride },
       );
-      return g;
+      return { shot: beat.shot, stand: g, print, wide, high };
     }),
   );
-  void signs;
 
   // ── Drawing ──
   const mirror = new WebGLRenderTarget(16, 16, { type: HalfFloatType, samples: 0 });
@@ -534,6 +539,8 @@ void main() {
     renderer.getDrawingBufferSize(ground.uniforms["res"]!.value as never);
   });
 
+  const ray = new Raycaster();
+  const pointer = new Vector2();
   const eye = new PerspectiveCamera();
   const local = new Vector3();
   const turned = new Euler();
@@ -555,6 +562,24 @@ void main() {
       local.set(local.x + pose["x"]!, local.y + pose["y"]!, local.z + pose["z"]!);
       const s = project3d(local, lensOf(eye), { width: box["width"]!, height: box["height"]! });
       return { x: s.x, y: s.y };
+    },
+    hit(x, y) {
+      pointer.set((x / size.width) * 2 - 1, 1 - (y / size.height) * 2);
+      ray.setFromCamera(pointer, camera);
+      const up = signs.filter((s) => s.stand.visible);
+      const first = ray.intersectObjects(up.map((s) => s.print), false)[0];
+      return up.find((s) => s.print === first?.object)?.shot ?? null;
+    },
+    board(shot) {
+      const sign = signs.find((s) => s.shot === shot);
+      if (!sign?.stand.visible) return null;
+      const at = [-0.5, 0.5].flatMap((u) => [-0.5, 0.5].map((v) => sign.print.localToWorld(new Vector3(u * sign.wide, v * sign.high, 0)).project(camera)));
+      if (at.some((p) => p.z > 1)) return null;
+      const xs = at.map((p) => (p.x / 2 + 0.5) * size.width);
+      const ys = at.map((p) => (0.5 - p.y / 2) * size.height);
+      const x = Math.min(...xs);
+      const y = Math.min(...ys);
+      return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
     },
     warm: () => (surroundings(), renderer.compileAsync(scene, camera)),
     draw() {

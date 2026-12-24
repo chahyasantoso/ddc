@@ -6,8 +6,17 @@ import { rich, sized } from "../text";
 import type { World } from "../world";
 import { h, put } from "./html";
 
+/** A place on the screen, in CSS px. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface Viewer {
-  open(shot: Shot, from?: HTMLElement | null): void;
+  /** Opens a photo, out of the place where it was picked up when that is known. */
+  open(shot: Shot, from?: Box | null): void;
 }
 
 type From = { x: number; y: number; scale: number };
@@ -33,7 +42,7 @@ export function createViewer(world: World): Viewer {
   const el = stage.engine.element(image, { x: 0, y: 0, scale: 1 });
   let at = 0;
 
-  const show = (i: number, from?: HTMLElement | null, turn = 0) => {
+  const show = (i: number, r?: Box | null, turn = 0) => {
     at = (i + all.length) % all.length;
     const { shot, stop } = all[at]!;
     image.src = sized(shot.url, 1600);
@@ -46,9 +55,8 @@ export function createViewer(world: World): Viewer {
     full.href = shot.url;
     if (stage.calm) return;
     const to = image.getBoundingClientRect();
-    const r = from?.getBoundingClientRect();
     const start: From = r && r.width > 0 && to.width > 0 ? { x: r.x + r.width / 2 - to.x - to.width / 2, y: r.y + r.height / 2 - to.y - to.height / 2, scale: r.height / to.height } : { x: turn * 90, y: turn ? 0 : 60, scale: 0.97 };
-    el.run(settle, { from: start, ms: from ? 720 : 480 });
+    el.run(settle, { from: start, ms: r ? 720 : 480 });
   };
   const close = () => box.close();
   shut.addEventListener("click", close);

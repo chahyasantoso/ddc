@@ -107,6 +107,8 @@ export function sheetRect(aspect: number, screen: number, slide: number): Rect {
 export interface Sheet {
   /** Whether it covers the whole screen, so that what is under it need not be drawn. */
   covers(): boolean;
+  /** Where a photo of its own is on the stage at a point of the score, in CSS px. */
+  box(beat: Beat, t: number): { x: number; y: number; width: number; height: number };
   warm(): Promise<unknown>;
   draw(): void;
 }
@@ -163,12 +165,12 @@ export function createSheet(world: World, photos: Photos): Sheet {
     }
     return null;
   };
+  const rectOf = ({ at, until, shot }: Beat, t: number) => sheetRect(shot.aspect, size.width / size.height, clamp01((t - at + 0.4) / (until - at + 0.8)));
   const put = (card: Card | null, tex: IUniform, mask: IUniform, rect: { value: Vector4 }) => {
     tex.value = card?.texture ?? null;
     mask.value = card?.mask ?? null;
     if (!card) return;
-    const { at, until, shot } = card.beat;
-    const r = sheetRect(shot.aspect, size.width / size.height, clamp01((now - at + 0.4) / (until - at + 0.8)));
+    const r = rectOf(card.beat, now);
     rect.value.set(r.left, r.top, r.width, r.height);
   };
 
@@ -190,6 +192,10 @@ export function createSheet(world: World, photos: Photos): Sheet {
   };
   return {
     covers: () => (update(), full),
+    box(beat, t) {
+      const r = rectOf(beat, t);
+      return { x: r.left * size.width, y: r.top * size.height, width: r.width * size.width, height: r.height * size.height };
+    },
     warm: () => stage.renderer.compileAsync(scene, camera),
     draw() {
       if (quad.visible) stage.renderer.render(scene, camera);

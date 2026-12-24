@@ -7,6 +7,7 @@ import { createEnd } from "./dom/end";
 import { createGuide } from "./dom/guide";
 import { createPrints } from "./dom/photos";
 import { createViewer } from "./dom/viewer";
+import { createTaps } from "./dom/taps";
 import { createWords } from "./dom/words";
 import { buildRoute } from "./geo";
 import { loadRelief } from "./load";
@@ -109,6 +110,7 @@ async function build(): Promise<void> {
   createPrints(world, layer, (shot, from) => viewer.open(shot, from));
   createWords(world, layer, road, island);
   const pilot = createPilot(world, clouds);
+  const taps = createTaps(world, $("stage"), { road, sheet, shut: () => clouds.shut() }, pilot, viewer);
   createGuide(world, ui, pilot, island, await relief, viewer);
   createEnd(world, ui, pilot);
 
@@ -129,7 +131,7 @@ async function build(): Promise<void> {
 
   bar(1);
   root.classList.add("running");
-  if (import.meta.env.DEV) Object.assign(window, { ddc: { stage, score, world, island, road, pilot } });
+  if (import.meta.env.DEV) Object.assign(window, { ddc: { stage, score, world, island, road, pilot, where: (i: number) => taps.where(pilot.beats[i]!.shot) } });
 }
 
 export async function boot(): Promise<void> {
