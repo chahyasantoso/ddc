@@ -143,7 +143,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .guide-bike .frame { fill: #2b7fd0; stroke: var(--paint); stroke-width: 1; }
 .guide-bike .seat { fill: #1c2fae; }
 
-.motor { position: absolute; right: var(--pad); top: 76px; width: min(340px, calc(100vw - 2 * var(--pad))); background: #060a26f0; padding: 20px 22px 14px; font-weight: 500; font-size: 15px; line-height: 1.4; box-sizing: border-box; max-height: calc(100% - 90px - var(--guide)); overflow: auto; }
+.motor { position: absolute; z-index: 2; right: var(--pad); top: 76px; width: min(340px, calc(100vw - 2 * var(--pad))); background: #060a26; padding: 20px 22px 14px; font-weight: 500; font-size: 15px; line-height: 1.4; box-sizing: border-box; max-height: calc(100% - 90px - var(--guide)); overflow: auto; }
 .motor p { margin: 0 0 10px; }
 .motor-title { font: 850 23px / 1.05 var(--display); font-stretch: 90%; }
 .motor ul { list-style: none; margin: 14px 0 0; padding: 0; }
@@ -191,7 +191,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .say.short { font-size: 30px; }
   .guide-stops .name { display: none; }
   .guide-stops [aria-current] .name { display: inline; }
-  .guide-stops li:nth-last-child(-n + 2) [aria-current] { position: relative; }
   .tool { padding: 3px 12px 0; font-size: 14px; }
   .viewer[open] { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
   .viewer-hold { padding: 76px 14px 14px; }
@@ -214,11 +213,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .gauge { top: 60px; }
   .gauge-num { font-size: 58px; }
   .gauge-to, .place-note { margin-top: 6px !important; font-size: 15px; }
-  .say { left: var(--pad); right: auto; bottom: calc(var(--guide) + 32px); width: 41vw; font-size: 15px; }
+  .say { left: var(--pad); right: auto; bottom: calc(var(--guide) + 40px); width: 41vw; font-size: 15px; }
   .say.long { font-size: 13.5px; line-height: 1.34; }
   .say.short { font-size: 25px; }
   .say-road, .say-road.right { top: 58px; bottom: auto; left: var(--pad); right: auto; width: auto; max-width: 40vw; padding: 16px 20px 12px; border-radius: 11px; outline-width: 2px; outline-offset: -6px; }
   .say-road.right { left: auto; right: var(--pad); }
+  .motor { top: 56px; max-height: calc(100% - 66px); padding: 14px 18px 8px; font-size: 14px; }
+  .motor-title { font-size: 19px; }
+  .motor li { padding: 5px 0; }
+  .motor li span { display: none; }
   .end { bottom: calc(var(--guide) + 22px); }
   .end-title { font-size: 76px; }
   .end-sum { margin-top: 10px; font-size: 15px; max-width: none; }

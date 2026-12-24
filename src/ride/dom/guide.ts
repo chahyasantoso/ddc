@@ -73,7 +73,14 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
     buttons.forEach((b, k) => {
       b.classList.toggle("tight", (at[k + 1] ?? nav.clientWidth + 30) - at[k]! < need(k));
       b.classList.toggle("under", here >= 0 && k > here && at[k]! - at[here]! < need(here));
+      b.style.translate = "";
     });
+    // The last name stays inside a narrow screen.
+    const mine = buttons[here];
+    if (!mine) return;
+    const back = Math.min(0, nav.clientWidth - at[here]! - mine.offsetWidth);
+    mine.style.translate = `${back}px 0`;
+    if (back < 0) buttons.forEach((b, k) => k < here && at[k]! + 20 > at[here]! + back && b.classList.add("under"));
   };
   stage.onResize(settle);
 
@@ -153,8 +160,7 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
   );
   put(ui, panel);
   let timer = 0;
-  motor.addEventListener("click", () => {
-    const on = panel.hidden;
+  const show = (on: boolean) => {
     panel.hidden = !on;
     motor.setAttribute("aria-expanded", String(on));
     clearInterval(timer);
@@ -169,5 +175,11 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
       }
       was = now;
     }, 500);
+  };
+  motor.addEventListener("click", () => show(panel.hidden));
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || panel.hidden || document.querySelector("dialog[open]")) return;
+    if (panel.contains(document.activeElement)) motor.focus();
+    show(false);
   });
 }
