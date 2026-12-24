@@ -1,0 +1,79 @@
+/** The Three.js stage over the paper: one world unit is one CSS px at z = 0. */
+import {
+  AmbientLight, CanvasTexture, DataTexture, DirectionalLight, Group, Mesh, MeshBasicMaterial, NeutralToneMapping, Object3D, PerspectiveCamera,
+  PlaneGeometry, PMREMGenerator, Scene, SRGBColorSpace, type Texture, TextureLoader, WebGLRenderer,
+} from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+export function createStage(canvas: HTMLCanvasElement) {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(22, 1, 50, 20000);
+  const pmrem = new PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+  scene.environmentIntensity = 0.7;
+  pmrem.dispose();
+  const sun = new DirectionalLight(0xfff2dc, 2.4);
+  sun.position.set(-0.5, 0.9, 1.1);
+  scene.add(sun, new AmbientLight(0xffffff, 0.25));
+
+  const loader = new TextureLoader().setCrossOrigin("anonymous");
+  const render = () => renderer.render(scene, camera);
+  return {
+    scene, camera, render,
+    /** `tall` is the height the page is laid out for; the canvas may be taller once a phone's address bar goes away. */
+    resize(width: number, height: number, tall: number, dpr: number) {
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(width, height, false);
+      const far = tall / 2 / Math.tan((22 * Math.PI) / 360);
+      camera.fov = 22;
+      camera.aspect = width / tall;
+      camera.position.z = far;
+      // Keep y = 0 at the middle of `tall`, and draw what is below it too.
+      if (height !== tall) camera.setViewOffset(width, tall, 0, 0, width, height); else camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+      render();
+    },
+    async picture(url: string): Promise<Texture> {
+      const t = await loader.loadAsync(url);
+      t.colorSpace = SRGBColorSpace;
+      t.anisotropy = 8;
+      return t;
+    },
+    blank(): Texture {
+      const t = new DataTexture(new Uint8Array([255, 243, 220, 255]), 1, 1);
+      t.colorSpace = SRGBColorSpace;
+      t.needsUpdate = true;
+      return t;
+    },
+    /** A soft round shadow, 1 unit in radius. */
+    shadow(): Group {
+      const c = document.createElement("canvas");
+      c.width = c.height = 256;
+      const x = c.getContext("2d")!;
+      const g = x.createRadialGradient(128, 128, 20, 128, 128, 128);
+      g.addColorStop(0, "rgba(14,10,6,1)"); g.addColorStop(0.72, "rgba(14,10,6,.92)"); g.addColorStop(0.86, "rgba(14,10,6,.42)"); g.addColorStop(1, "rgba(14,10,6,0)");
+      x.fillStyle = g;
+      x.fillRect(0, 0, 256, 256);
+      const mesh = new Mesh(new PlaneGeometry(2, 2), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+      mesh.renderOrder = -1;
+      const all = new Group();
+      all.add(mesh);
+      return all;
+    },
+    darken(o: Object3D, a: number) {
+      const m = (o.children[0] as Mesh).material as MeshBasicMaterial;
+      m.opacity = a;
+      o.visible = a > 0;
+    },
+    /** Builds the shaders before the first frame, so the first move is not late. */
+    async warm(all: Object3D[]) {
+      const was = all.map((o) => o.visible);
+      all.forEach((o) => (o.visible = true));
+      await renderer.compileAsync(scene, camera);
+      all.forEach((o, i) => (o.visible = was[i]!));
+    },
+  };
+}

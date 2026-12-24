@@ -1,0 +1,111 @@
+/* RODA: flat paper, flat letters, and one thing that is real. */
+:root { --yellow: #ffc21a; --ink: #17150f; --cream: #fff3dc; }
+* { box-sizing: border-box; }
+html { background: var(--yellow); color: var(--ink); font-family: "Gabarito Variable", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+html.moves body { height: 2660vh; height: 2660svh; }
+
+/* The plain story: for a browser with no WebGL 2, and for screen readers under the moving one. */
+#story { max-width: 720px; margin: 0 auto; padding: 24px; }
+#story h1 { font: 400 72px/1 "Bowlby One"; }
+#story img { width: 100%; height: auto; display: block; }
+#story figure { margin: 0 0 32px; }
+html.moves:not(.failed) #story { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+html.plain #stage, html.plain #start, html.failed #stage, html.failed #start { display: none; }
+html.failed body { height: auto; }
+
+#stage { position: fixed; inset: 0; height: 100lvh; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; }
+#probe { position: fixed; top: 0; width: 1px; height: 100svh; visibility: hidden; pointer-events: none; }
+#stage > * { position: absolute; left: 0; top: 0; }
+#gl, #wet { width: 100%; height: 100%; pointer-events: none; }
+#wet { z-index: 66; }
+#mark { position: fixed; z-index: 100; left: max(3vw, 16px); top: 18px; font: 400 20px/1 "Bowlby One"; color: inherit; text-decoration: none; mix-blend-mode: normal; }
+#mark { color: var(--ink); transition: color 0.3s; }
+#mark.pale { color: var(--cream); }
+
+#start { position: fixed; inset: 0; z-index: 99; display: grid; place-items: end start; padding: max(3vw, 16px); background: var(--yellow); transition: opacity 0.25s, visibility 0s 0.25s; }
+#start p { margin: 0; font-size: 20px; font-weight: 600; }
+html.ready #start { opacity: 0; visibility: hidden; }
+
+.sheet { width: calc(100% + 40px); height: 100%; overflow: hidden; will-change: transform; }
+.sheet.night { left: -40px !important; }
+.sheet.night .still { left: 40px; }
+.sheet .still { position: absolute; inset: 0; will-change: transform; }
+.sheet.coral { background: #ff6a3d; }
+.sheet.night { background: #07383a; }
+.sheet.jungle { background: #0a3f2e; }
+.lip { position: absolute; top: 0; bottom: 0; right: 0; width: 26px; background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.55) 35%, rgba(255, 255, 255, 0.9) 60%, rgba(0, 0, 0, 0.25)); }
+.lip-l { right: auto; left: 0; transform: scaleX(-1); }
+.road { position: absolute; left: 0; right: 0; top: calc(100svh * 0.885); bottom: 0; background: linear-gradient(#17150f 0 0) 0 0 / 100% 100%; }
+.road::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100svh * 0.062); height: 7px; background: repeating-linear-gradient(90deg, #ffc21a 0 70px, transparent 70px 130px); }
+.pave { position: absolute; left: 0; right: 0; top: calc(100svh * 0.9); bottom: 0; background: #042628; }
+.pave::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100svh * 0.028); height: calc(100svh * 0.026); background: radial-gradient(circle at 50% 50%, #b98a12 0 26%, transparent 28%) 0 0 / 14px 14px, #ffd045; }
+
+.letter { font-family: "Bowlby One"; font-weight: 400; white-space: pre; text-align: center; transform-origin: 50% 100%; will-change: transform; }
+.letter { display: flex; justify-content: center; }
+.letter span { position: relative; top: var(--drop); }
+.place { left: auto !important; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.paper { transform-origin: 50% 100%; will-change: transform; pointer-events: none; }
+.paper img { display: block; width: 100%; height: 100%; }
+.doll { transform-origin: 50% 97%; will-change: transform; }
+.doll i { position: absolute; inset: 0; }
+.doll .edge { background: url(/roda/chahya-tepi.webp) 0 0 / 100% 100%; }
+.doll .me { background-size: 100% 100%; -webkit-mask: url(/roda/chahya-potong.webp) 0 0 / 100% 100%; mask: url(/roda/chahya-potong.webp) 0 0 / 100% 100%; }
+.hole { border-radius: 50%; background: #052b2d; }
+.cloth { border-radius: 50%; background: #0d5a58; box-shadow: 0 10px 0 #042628; background-image: radial-gradient(closest-side, #e4362b 0 70%, #fff3dc 70.6% 84%, #e4362b 84.6% 93%, #fff3dc 93.6%); }
+
+.cliff { width: 560px; height: calc(100lvh + 1400px); background: url(/roda/tebing.webp) 0 0 / 560px 1400px repeat-y; left: max(-60px, calc(50vw - 760px)) !important; }
+.cliff-r { left: auto !important; right: max(-60px, calc(50vw - 760px)); rotate: y 180deg; }
+.brow { width: 100%; height: 190px; margin-top: -120px; background: url(/roda/pakis.webp) 0 0 / 232px 190px repeat-x, url(/roda/pakis-muda.webp) 116px 14px / 232px 190px repeat-x; }
+.falls { width: 100%; height: 100%; overflow: hidden; background: #0b7f8b; }
+.falls i { position: absolute; top: 0; left: calc(50% + (var(--x) - 0.5) * min(100vw, 1100px)); height: calc(100lvh + 900px); background-repeat: repeat-y; will-change: transform; filter: none; }
+.air-1 { width: 260px; margin-left: -130px; }
+.air-2 { width: 200px; margin-left: -100px; }
+.air-3 { width: 170px; margin-left: -85px; }
+
+.wave { width: calc(100% + 120px); left: -60px !important; height: 130lvh; pointer-events: none; }
+.wave i { position: absolute; left: 0; right: 0; top: 0; height: 110px; background-repeat: repeat-x; background-size: 1200px 110px; }
+.wave-back i { background-image: url(/roda/ombak-1.webp); }
+.wave-front i { background-image: url(/roda/ombak-2.webp); }
+.wave::before { content: ""; position: absolute; inset: 100px 0 0; background: #0f8f9d; }
+.wave-front::before { background: #14a9ad; }
+.ripple { width: 1000px; height: 1000px; border-radius: 50%; border: 26px solid #eafaf6; pointer-events: none; }
+
+.card { width: 260px; margin: -173px 0 0 -130px; padding: 11px; background: #fffaf0; box-shadow: 0 10px 18px rgba(20, 12, 4, 0.26); will-change: transform; pointer-events: none; }
+.card img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #e9dfc9; }
+.card.wide { margin-top: -101px; }
+.card.wide img { aspect-ratio: 4 / 3; }
+.disc { width: 2000px; height: 2000px; border-radius: 50%; background: var(--yellow); }
+.grip { width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.grip:active { cursor: grabbing; }
+
+.say { pointer-events: none; font-size: 19px; line-height: 1.36; font-weight: 500; }
+.say p { margin: 0; }
+.say b { display: block; font: 400 21px/1.2 "Bowlby One"; margin-bottom: 6px; }
+#stage > .say-open { left: 3vw; top: auto; bottom: calc(100lvh - 100svh + 34px); max-width: 23em; font-size: 24px; }
+.say-open .hint { margin-top: 12px; font-size: 18px; font-weight: 600; }
+#stage > .say-gas { left: 3vw; top: 51svh; max-width: 15em; }
+#stage > .say-nas { left: 3vw; top: 47svh; max-width: min(15.5em, 18.5vw); font-size: 17px; }
+#stage > .say-gom { left: 50%; top: 73svh; width: 17em; margin-left: -8.5em; text-align: center; }
+#stage > .say-byur { left: 0; right: 0; top: 62svh; text-align: center; font-size: 23px; }
+#stage > .say-ring { left: 50%; top: 64svh; width: min(42em, 92vw); translate: -50% 0; text-align: center; font-size: min(19px, 2.7svh); }
+#stage > .say-turn { left: 0; right: 0; top: auto; bottom: calc(100lvh - 100svh + 14px); text-align: center; font-size: 21px; }
+.again { left: auto !important; right: 3vw; top: 18px !important; border: 0; border-radius: 99px; padding: 0 22px; height: 46px; background: var(--ink); color: var(--yellow); font: 700 17px/46px "Gabarito Variable"; cursor: pointer; }
+
+@media (max-aspect-ratio: 9/10) {
+  .say { font-size: 16px; }
+  .road { top: calc(100svh * 0.9); }
+  .pave { top: calc(100svh * 0.755); }
+  #stage > .say-open { left: 4.5vw; right: 4.5vw; font-size: 21px; }
+  #stage > .say-gas { left: 4.5vw; top: 45svh; max-width: 13.2em; font-size: 15px; }
+  #stage > .say-nas { left: 4.5vw; right: 4.5vw; max-width: none; top: auto; bottom: calc(100lvh - 100svh + 10px); font-size: 15px; }
+  #stage > .say-gom { top: 66svh; width: 13em; margin-left: -6.5em; }
+  #stage > .say-byur { top: 57svh; font-size: 18px; }
+  #stage > .say-ring { top: calc(33.5svh + 41vw); font-size: 15px; }
+  .cliff { left: -400px !important; width: 560px; background-size: 280px 700px; background-position: 100% 0; }
+  .cliff-r { left: auto !important; right: -400px; }
+  .air-1 { width: 156px; margin-left: -78px; } .air-2 { width: 120px; margin-left: -60px; } .air-3 { width: 102px; margin-left: -51px; }
+  .falls i { background-size: 100% 540px; }
+  .wave i { background-size: 760px 70px; height: 70px; }
+  .wave::before { top: 64px; }
+}

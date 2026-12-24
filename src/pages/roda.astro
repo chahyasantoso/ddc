@@ -1,0 +1,81 @@
+---
+import '@fontsource/bowlby-one/400.css';
+import '@fontsource-variable/gabarito';
+import '../styles/roda.css';
+import { env } from 'cloudflare:workers';
+import type { Checkpoint, Photo } from '../lib/db';
+import { getDB } from '../lib/db-client';
+import { sized } from '../ride/text';
+
+interface Stop {
+  name: string;
+  shots: { id: number; url: string; caption: string }[];
+}
+
+let stops: Stop[] = [];
+try {
+  const db = await getDB(env);
+  const [{ results: checkpoints }, { results: photos }] = await Promise.all([
+    db.prepare(`SELECT * FROM checkpoints ORDER BY created_at ASC, id ASC`).all<Checkpoint>(),
+    db.prepare(`SELECT * FROM photos ORDER BY checkpoint_id ASC, "order" ASC, id ASC`).all<Photo>(),
+  ]);
+  stops = checkpoints.map((c) => ({
+    name: c.location_name,
+    shots: photos
+      .filter((p) => p.checkpoint_id === c.id)
+      .map((p) => ({ id: p.id, url: p.photo_url, caption: p.caption ?? '' })),
+  }));
+} catch (e) {
+  console.error('Failed to load data from database:', e);
+}
+// A closing tag inside a caption must not end the data's own script tag.
+const data = JSON.stringify({ stops }).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RODA — satu roda, dari Surabaya ke Bandung</title>
+    <meta name="description" content="Contoh konsep kedua untuk DDC: satu roda menggelinding dari Surabaya ke Bandung dan jadi huruf O di setiap kota." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffc21a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      document.documentElement.classList.add(window.WebGL2RenderingContext ? 'moves' : 'plain');
+      history.scrollRestoration = 'manual';
+    </script>
+  </head>
+  <body>
+    <div id="stage" aria-hidden="true">
+      <canvas id="gl"></canvas>
+      <canvas id="wet"></canvas>
+    </div>
+    <div id="probe"></div>
+    <a id="mark" href="/">DDC</a>
+    <div id="start" role="status"><p>Pompa ban dulu…</p></div>
+
+    <main id="story">
+      <h1>RODA</h1>
+      <p>Cerita naik Vario dari Surabaya ke Bandung.</p>
+      {
+        stops.map((s) => (
+          <section>
+            <h2>{s.name}</h2>
+            {s.shots.map((p) => (
+              <figure>
+                <img src={sized(p.url, 800)} alt={p.caption.replace(/\*/g, '')} loading="lazy" />
+                <figcaption>{p.caption.replace(/\*/g, '')}</figcaption>
+              </figure>
+            ))}
+          </section>
+        ))
+      }
+    </main>
+    <script id="data" type="application/json" is:inline set:html={data} />
+    <script>
+      if (document.documentElement.classList.contains('moves')) import('../roda/main');
+    </script>
+  </body>
+</html>
