@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Photo } from '../../lib/db';
 import { sized } from '../../ride/text';
+import { draftFor } from './drafts';
 import { THUMB } from './PhotoTile';
 import { bare, useStore } from './store';
 import { Confirm, Icon, Spinner, Switch, useToast } from './ui';
@@ -62,8 +63,10 @@ export function PhotoEditor({ ids: given, start, onClose }: PhotoEditorProps) {
   if (found) shown.current = found;
   if (!shown.current) return null;
   const { photo, stop } = shown.current;
-  const text = draft ?? photo.caption ?? '';
-  const changed = draft !== null && draft.trim() !== (photo.caption ?? '').trim();
+  /** An approved caption, shown until something else is typed. Only the main button saves it. */
+  const offer = draft === null ? draftFor(photo) : undefined;
+  const text = draft ?? offer ?? photo.caption ?? '';
+  const changed = text.trim() !== (photo.caption ?? '').trim();
 
   function go(to: number | undefined) {
     save();
@@ -75,6 +78,11 @@ export function PhotoEditor({ ids: given, start, onClose }: PhotoEditorProps) {
   function type(caption: string) {
     setDraft(caption);
     unsaved.current = { photo, caption: caption.trim() };
+  }
+
+  function confirm() {
+    if (offer) unsaved.current = { photo, caption: offer };
+    go(ids[at + 1]);
   }
 
   async function askAi() {
@@ -130,6 +138,11 @@ export function PhotoEditor({ ids: given, start, onClose }: PhotoEditorProps) {
             disabled={busy !== null}
           />
         </label>
+        {offer && (
+          <p className="editor-draft">
+            <mark>Draf</mark> Belum tersimpan. {photo.caption ? 'Menggantikan caption yang sekarang.' : 'Ubah kalau perlu.'}
+          </p>
+        )}
         <div className="editor-tools">
           <button type="button" className="btn quiet small" onClick={() => void askAi()} disabled={busy !== null}>
             {busy ? <Spinner /> : <Icon name="spark" size={18} />}
@@ -152,7 +165,7 @@ export function PhotoEditor({ ids: given, start, onClose }: PhotoEditorProps) {
             <Icon name="trash" size={18} /> Hapus foto
           </button>
         </div>
-        <button type="button" className="btn main" onClick={() => go(ids[at + 1])} disabled={busy !== null}>
+        <button type="button" className="btn main" onClick={confirm} disabled={busy !== null}>
           {next ? (changed ? 'Simpan dan lanjut' : 'Lanjut') : changed ? 'Simpan' : 'Selesai'}
         </button>
       </div>

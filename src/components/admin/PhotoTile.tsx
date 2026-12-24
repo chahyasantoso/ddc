@@ -1,5 +1,6 @@
 import type { Photo } from '../../lib/db';
 import { plain, sized } from '../../ride/text';
+import { draftFor } from './drafts';
 import { bare } from './store';
 import { Icon } from './ui';
 
@@ -15,7 +16,11 @@ export function PhotoTile({ photo, label, onOpen }: { photo: Photo; label: strin
           <Icon name="wide" size={16} />
         </span>
       )}
-      {bare(photo) && <span className="tile-bare">Tanpa caption</span>}
+      {draftFor(photo) ? (
+        <span className="tile-bare">Draf caption</span>
+      ) : (
+        bare(photo) && <span className="tile-bare">Tanpa caption</span>
+      )}
     </>
   );
   return onOpen ? (

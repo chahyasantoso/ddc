@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Photo } from '../../lib/db';
+import { draftFor } from './drafts';
 import { PhotoEditor } from './PhotoEditor';
 import { PhotoTile } from './PhotoTile';
 import { bare, type Stop } from './store';
@@ -21,6 +22,8 @@ export function Library({ stops }: { stops: Stop[] }) {
   const shown = stops.map((s) => ({ ...s, photos: s.photos.filter(keep) })).filter((s) => s.photos.length);
   const ids = shown.flatMap((s) => s.photos.map((p) => p.id));
   const done = photos.length - missing;
+  const drafts = photos.filter(draftFor).length;
+  const todo = photos.filter((p) => bare(p) || draftFor(p)).map((p) => p.id);
 
   return (
     <div className="library">
@@ -34,16 +37,13 @@ export function Library({ stops }: { stops: Stop[] }) {
             <strong>{done}</strong> dari {photos.length} foto sudah punya caption
           </p>
           <meter min={0} max={photos.length} value={done} aria-label="Foto yang sudah punya caption" />
-          {missing > 0 && (
+          {todo.length > 0 && (
             <button
               type="button"
               className="btn main"
-              onClick={() => {
-                const todo = photos.filter(bare).map((p) => p.id);
-                setOpen({ ids: todo, start: todo[0]! });
-              }}
+              onClick={() => setOpen({ ids: todo, start: todo[0]! })}
             >
-              Tulis satu per satu
+              {drafts ? `Periksa ${drafts} draf caption` : 'Tulis satu per satu'}
             </button>
           )}
         </section>
