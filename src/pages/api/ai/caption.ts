@@ -42,7 +42,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     if (!settings?.gemini_api_key) {
       return jsonResponse({
-        error: 'Gemini API key belum dikonfigurasi. Buka Settings → AI untuk menambahkan.',
+        error: 'Gemini API key belum dikonfigurasi. Tambahkan dulu di Pengaturan.',
         code: 'MISSING_API_KEY',
       }, 400);
     }
