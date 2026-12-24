@@ -6,6 +6,8 @@ import type { World } from "./world";
 export interface Pilot {
   /** Goes to a point of the score: straight on when it is near, through the clouds when it is far. */
   to(at: number): void;
+  /** Goes to a stop, once its name is there. */
+  stop(k: number): void;
   /** Every photo in order. */
   beats: readonly Beat[];
   /** The photo on screen, or -1. */
@@ -41,20 +43,20 @@ export function createPilot(world: World, clouds: Clouds): Pilot {
   // Riding by itself: quick on the road, slow while there is something to read.
   let running = false;
   let listen: ((on: boolean) => void)[] = [];
-  let stop: (() => void) | null = null;
+  let halt: (() => void) | null = null;
   let far = 0;
   let before = 0;
   const auto = (on: boolean) => {
     if (on === running) return;
     running = on;
     for (const fn of listen) fn(on);
-    stop?.();
-    stop = null;
+    halt?.();
+    halt = null;
     if (!on) return;
     if (pos.current >= score.length - 0.05) jump(0);
     far = pos.current;
     before = engine.time().current;
-    stop = engine.watch(engine.time(), (ms) => {
+    halt = engine.watch(engine.time(), (ms) => {
       const dt = Math.min(64, ms - before) / 1000;
       before = ms;
       const reading = beats.some((b) => far > b.at - 0.02 && far < b.until);
@@ -89,10 +91,10 @@ export function createPilot(world: World, clouds: Clouds): Pilot {
   };
   const landing = (k: number) => {
     const ridePart = score.parts.find((p) => p.kind === "ride" && p.stop === k);
-    return ridePart && ridePart.kind === "ride" ? ridePart.arrive + 0.35 : score.stopAt[k]! + 0.9;
+    return ridePart && ridePart.kind === "ride" ? ridePart.arrive + 0.6 : score.stopAt[k]! + 0.9;
   };
   addEventListener("hashchange", () => follow(false));
   follow(true);
 
-  return { to, beats, current, step, auto, onAuto: (fn) => void listen.push(fn) };
+  return { to, stop: (k) => to(landing(k)), beats, current, step, auto, onAuto: (fn) => void listen.push(fn) };
 }

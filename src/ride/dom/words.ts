@@ -73,9 +73,8 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
 
   LABELS.forEach(({ part, text, from: [dx, dy], phone }, i) => {
     const mover = road.parts.get(part);
-    if (!mover || (size.phone && !phone)) return;
-    const k = size.phone ? 0.55 : 1;
-    const [x, y] = [dx * k, dy * (size.phone ? 0.8 : 1)];
+    if (!mover || (!size.wide && !phone)) return;
+    const [x, y] = size.wide ? [dx, dy] : phone!;
     const side = x < 0 ? "left" : "right";
     const words = h("span", `tag-text ${side}`, {}, text);
     const line = svg("svg", { class: "tag-line", width: 1, height: 1 }, svg("line", { x1: 0, y1: 0, x2: x, y2: y }), svg("circle", { r: 3.5 }));
@@ -132,7 +131,7 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
     const b = p.to - 0.3;
     splitText(name).forEach((letter, i, all) => {
       const el = engine.element(letter, { y: 0, opacity: 0, w: 50 });
-      const late = stagger(i, all.length, { each: 0.035 });
+      const late = stagger(i, all.length, { each: 0.2 / all.length });
       el.run(
         (t) => {
           const come = smooth(a + late, a + late + 0.42, t);

@@ -15,8 +15,8 @@ export function frameOf(width: number, height: number): { x: number; y: number; 
     const tall = Math.min(height * 0.74, width * 0.56);
     return { x: width * 0.64, y: height * 0.46, width: tall * 0.75, height: tall };
   }
-  const wide = Math.min(width * 0.8, height * 0.52 * 0.75);
-  return { x: width / 2, y: height * 0.085 + wide / 0.75 / 2, width: wide, height: wide / 0.75 };
+  const wide = Math.min(width * 0.8, height * 0.5 * 0.75);
+  return { x: width / 2, y: Math.max(76, height * 0.09) + wide / 0.75 / 2, width: wide, height: wide / 0.75 };
 }
 
 /** One dot of the picture, holding its colour in every photo of the run. */

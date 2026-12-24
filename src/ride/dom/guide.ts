@@ -49,9 +49,8 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
     const b = h("button", "", { type: "button" }, h("span", "plate", {}, plateAt(stop)), h("span", "name", {}, stop.name));
     const at = score.stopAt[k]!;
     b.addEventListener("click", () => {
-      history.replaceState(null, "", `#${(stop as unknown as { slug: string }).slug}`);
-      const part = score.parts.find((p) => p.kind === "ride" && p.stop === k);
-      pilot.to(part && part.kind === "ride" ? part.arrive + 0.35 : at + 0.9);
+      history.replaceState(null, "", `#${stop.slug}`);
+      pilot.stop(k);
     });
     const li = h("li", "", { style: `left:${(share(at) * 100).toFixed(2)}%` }, b);
     list.append(li);
@@ -91,11 +90,11 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
     history.replaceState(null, "", location.pathname + location.search);
     pilot.to(0);
   });
-  const auto = h("button", "tool", { type: "button", "aria-pressed": "false", "data-auto": "" }, "Jalan otomatis");
+  const auto = h("button", "tool", { type: "button", title: "Jalan sendiri tanpa menggulir", "aria-pressed": "false", "data-auto": "" }, "Otomatis");
   auto.addEventListener("click", () => pilot.auto(auto.getAttribute("aria-pressed") !== "true"));
   pilot.onAuto((on) => {
     auto.setAttribute("aria-pressed", String(on));
-    auto.textContent = on ? "Berhenti" : "Jalan otomatis";
+    auto.textContent = on ? "Berhenti" : "Otomatis";
   });
   const look = h("button", "tool look", { type: "button" }, "Lihat foto");
   const seen = () => pilot.beats[pilot.current()]?.shot;

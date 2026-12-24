@@ -24,6 +24,8 @@ export interface Shot {
 
 export interface Stop extends LatLng {
   id: number;
+  /** Its anchor in the page. */
+  slug: string;
   name: string;
   note: string;
   shots: Shot[];
@@ -166,7 +168,7 @@ export function buildScore(stops: readonly Stop[]): Score {
     if (k > 0) {
       const near = kmBetween(stops[k - 1]!, stop) < 12;
       const travel = near ? 0.8 : 1.8;
-      push({ kind: "ride", stop: k, from: at, arrive: at + travel, to: at + travel + 0.95 });
+      push({ kind: "ride", stop: k, from: at, arrive: at + travel, to: at + travel + 1.05 });
     }
     runsOf(stop.shots).forEach((shots, r) => {
       const mode = modeOf(shots, before, k === 0 && r === 0);

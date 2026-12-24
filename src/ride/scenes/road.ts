@@ -63,12 +63,12 @@ const APART: Record<string, { by: readonly [number, number, number]; turn?: read
 };
 
 /** What the labels say while the bike is apart; each hangs on a part. */
-export const LABELS: readonly { part: string; text: string; from: readonly [number, number]; phone?: boolean }[] = [
-  { part: "helm", text: "Helm marun", from: [62, -26], phone: true },
-  { part: "jok", text: "Jok berjaring biru", from: [-150, 8], phone: true },
+export const LABELS: readonly { part: string; text: string; from: readonly [number, number]; phone?: readonly [number, number] }[] = [
+  { part: "helm", text: "Helm marun", from: [62, -26], phone: [40, -24] },
+  { part: "jok", text: "Jok berjaring biru", from: [-150, 8] },
   { part: "setang", text: "Setang dan spidometer", from: [60, -56] },
-  { part: "tas", text: "Tas, lengkap dengan jas hujannya", from: [70, -20], phone: true },
-  { part: "ransel", text: "Ransel, naik di dek", from: [90, 46], phone: true },
+  { part: "tas", text: "Tas dan jas hujan", from: [80, -30], phone: [-10, -44] },
+  { part: "ransel", text: "Ransel, naik di dek", from: [90, 46], phone: [-24, 92] },
   { part: "mesin", text: "Mesin Vario", from: [-60, 110] },
   { part: "ekor", text: "Pelat DDC 2026", from: [-90, 30] },
 ];
@@ -106,7 +106,7 @@ export async function createRoad(world: World, photos: Photos): Promise<Road> {
   const world3 = new Group();
   scene.add(world3);
 
-  const [ground, verge, vario] = await Promise.all([createGround(shared), createVerge(shared, size.phone), model("vario")]);
+  const [ground, verge, vario] = await Promise.all([createGround(shared), createVerge(shared, size.phone), model(size.phone ? "vario-ringan" : "vario")]);
   scene.add(ground.mesh);
   world3.add(verge.root);
 
@@ -209,7 +209,7 @@ export async function createRoad(world: World, photos: Photos): Promise<Road> {
   };
 
   // ── The letters behind the bike ──
-  const tall = size.wide ? 2.4 : 2.2;
+  const tall = size.wide ? 2.4 : 2.05;
   const type = [..."DDC"].map((letter, i) => {
     const { texture, aspect } = word(letter, size.wide ? "normal" : "extra-expanded");
     const wide = tall * aspect;
@@ -269,13 +269,13 @@ export async function createRoad(world: World, photos: Photos): Promise<Road> {
     const p = smooth(0, hero.to, t);
     const a = size.wide ? 0.42 + 0.1 * p : 0.42;
     const d = size.wide ? lerp(6.6, 5.9, p) : lerp(10.2, 9.0, p);
-    const ly = size.wide ? lerp(0.66, 0.72, p) : lerp(1.9, 1.5, p);
+    const ly = size.wide ? lerp(0.66, 0.72, p) : lerp(1.3, 1.2, p);
     return { x: Math.sin(a) * d - 0.1, y: lerp(0.62, 0.95, p), z: Math.cos(a) * d - 0.6, lx: size.wide ? -0.25 : 0.0, ly, lz: 0, fov: size.wide ? 36 : 50 };
   };
   const workshop = (t: number): View => {
     const p = clamp01((t - parts.from) / (parts.to - parts.from));
     const a = lerp(0.52, -0.5, smooth(0.05, 0.95, p));
-    const d = size.wide ? 5.1 : 8.0;
+    const d = size.wide ? 5.1 : 8.8;
     const aside = size.wide ? -0.66 : 0;
     return { x: Math.sin(a) * d + aside, y: lerp(1.35, 1.75, p), z: Math.cos(a) * d, lx: aside, ly: size.wide ? 1.08 : 0.95, lz: 0, fov: size.wide ? 40 : 46 };
   };
@@ -308,7 +308,7 @@ export async function createRoad(world: World, photos: Photos): Promise<Road> {
     let look = 0;
     run.beats.forEach((b, i) => (look += board(i) * hold(b.at - 0.36, b.at + 0.04, b.until - 0.04, b.until + 0.24, t)));
     const s = Math.abs(look);
-    const yaw = look * (size.wide ? 0.27 : 0.5);
+    const yaw = look * (size.wide ? 0.27 : 0.57);
     const dip = Math.sin(travelIn(run, t) * 0.9) * 0.008;
     return {
       x: -0.62,

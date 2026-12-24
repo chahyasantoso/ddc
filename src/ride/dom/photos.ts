@@ -15,6 +15,8 @@ export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot
   /** An image that is fetched once the ride comes near it. */
   const image = (beat: Beat): HTMLImageElement => {
     const img = h("img", "", { alt: "", decoding: "async", draggable: "false" });
+    // The tiny copy stands in until the sharp one is there.
+    img.style.background = `url(${beat.shot.tiny.toDataURL()}) center / cover`;
     let asked = false;
     engine.watch(ride, (t) => {
       if (asked || Math.abs(t - beat.at) > 5) return;

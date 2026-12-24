@@ -334,8 +334,9 @@ export async function createIsland(world: World, relief: Relief): Promise<Island
     const text = plateAt(stop);
     if (stops.some((other, j) => j < k && kmBetween(other, stop) < 14)) return null;
     const { texture, aspect } = word(text);
-    const tall = 2.5;
-    const wide = tall * aspect;
+    // A tall screen has less room beside the road.
+    const wide = Math.min(2.5 * aspect, size.wide ? 9 : 3.1);
+    const tall = wide / aspect;
     const g = new PlaneGeometry(1, 1, 56, 56);
     const p = g.getAttribute("position") as BufferAttribute;
     const f = facing[k]!;
@@ -581,7 +582,7 @@ export async function createIsland(world: World, relief: Relief): Promise<Island
       const { at } = near[i]!;
       const s = project3d(at, lensOf(eye), { width: box["width"]!, height: box["height"]! });
       const away = Math.hypot(at.x - eye.position.x, at.y - eye.position.y, at.z - eye.position.z);
-      const seen = s.visible && s.y > box["height"]! * 0.07 && s.y < box["height"]! * 0.7;
+      const seen = s.visible && s.y > box["height"]! * 0.1 && s.y < box["height"]! * 0.7 && s.x > box["width"]! * 0.24 && s.x < box["width"]! * 0.92;
       return { x: s.x, y: s.y, opacity: seen ? smooth(13, 9, away) * smooth(1.6, 3, away) : 0 };
     },
     camera,
