@@ -37,7 +37,7 @@ a { color: inherit; }
 .ride #paper { pointer-events: none; }
 #layer { position: absolute; inset: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .ride #story { position: relative; max-width: none; margin: 0; padding: 0; pointer-events: none; }
-.ride #story > * { position: absolute; left: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ride #story > * { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ride #story img { display: none; }
 
 /* While it loads. */
@@ -136,12 +136,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .guide-stops .tight:hover, .guide-stops .tight:focus-visible { z-index: 2; }
 .guide-stops button:hover .name, .guide-stops [aria-current] .name { opacity: 1; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 3px; text-underline-offset: 4px; }
 .guide-stops [aria-current] .plate { color: var(--mark); }
+.guide-stops .tight[aria-current] .name { position: static; visibility: visible; padding: 0; background: none; }
+.guide-stops .under:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .guide-bike { position: absolute; left: -20px; bottom: 25px; width: 40px; height: 26px; pointer-events: none; transform-origin: 50% 100%; }
 .guide-bike .tyre { fill: var(--night); stroke: var(--paint); stroke-width: 2.4; }
 .guide-bike .frame { fill: #2b7fd0; stroke: var(--paint); stroke-width: 1; }
 .guide-bike .seat { fill: #1c2fae; }
 
-.motor { position: absolute; right: var(--pad); top: 76px; width: min(340px, calc(100vw - 2 * var(--pad))); background: #060a26f0; padding: 20px 22px 14px; font-weight: 500; font-size: 15px; line-height: 1.4; }
+.motor { position: absolute; right: var(--pad); top: 76px; width: min(340px, calc(100vw - 2 * var(--pad))); background: #060a26f0; padding: 20px 22px 14px; font-weight: 500; font-size: 15px; line-height: 1.4; box-sizing: border-box; max-height: calc(100% - 90px - var(--guide)); overflow: auto; }
 .motor p { margin: 0 0 10px; }
 .motor-title { font: 850 23px / 1.05 var(--display); font-stretch: 90%; }
 .motor ul { list-style: none; margin: 14px 0 0; padding: 0; }
@@ -196,6 +198,37 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .viewer-side { padding: 0 var(--pad) max(18px, env(safe-area-inset-bottom)); }
   .viewer-words { max-height: 26vh; overflow: auto; }
   .viewer-turn { margin-top: 14px; }
+}
+/* A phone on its side. */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --guide: 48px; }
+  .top { padding-top: 10px; }
+  .tool { min-height: 36px; }
+  .opening { right: auto; bottom: calc(var(--guide) + 24px); }
+  .lead { font-size: 25px; }
+  #layer .lead-sum { margin-top: 8px; font-size: 14px; max-width: 30ch; }
+  .go { left: auto; right: var(--pad); bottom: calc(var(--guide) + 26px); }
+  .apart { top: 56px; }
+  .apart-big { font-size: 23px; }
+  .tag-text { font-size: 13px; }
+  .gauge { top: 60px; }
+  .gauge-num { font-size: 58px; }
+  .gauge-to, .place-note { margin-top: 6px !important; font-size: 15px; }
+  .say { left: var(--pad); right: auto; bottom: calc(var(--guide) + 32px); width: 41vw; font-size: 15px; }
+  .say.long { font-size: 13.5px; line-height: 1.34; }
+  .say.short { font-size: 25px; }
+  .say-road, .say-road.right { top: 58px; bottom: auto; left: var(--pad); right: auto; width: auto; max-width: 40vw; padding: 16px 20px 12px; border-radius: 11px; outline-width: 2px; outline-offset: -6px; }
+  .say-road.right { left: auto; right: var(--pad); }
+  .end { bottom: calc(var(--guide) + 22px); }
+  .end-title { font-size: 76px; }
+  .end-sum { margin-top: 10px; font-size: 15px; max-width: none; }
+  .end-again { margin-top: 10px; min-height: 40px; font-size: 16px; }
+  .end-made { margin-top: 10px; font-size: 12.5px; }
+  .viewer[open] { grid-template-columns: minmax(0, 1fr) 42vw; grid-template-rows: none; }
+  .viewer-hold { padding: 14px var(--pad); }
+  .viewer-side { padding: 0 var(--pad) 14px 0; }
+  .viewer-words { max-height: 38vh; overflow: auto; font-size: 15px; }
+  .viewer-turn { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .go { animation: none; }

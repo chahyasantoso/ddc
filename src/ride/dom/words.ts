@@ -40,7 +40,7 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
   const first = stops[0]?.name ?? "";
   const last = stops.at(-1)?.name ?? "";
   const lead = h("p", "lead", {}, first === last ? "Naik Vario." : `Dari ${first} ke ${last}, naik Vario.`);
-  const sum = h("p", "lead-sum", {}, `Menuju Dicoding Developer Conference. ${stops.length} perhentian, ${count} foto, ±${total} km.`);
+  const sum = h("p", "lead-sum", {}, `Menuju Dicoding Developer Conference. ${stops.length} perhentian, ${count} foto${total ? `, ±${total} km` : ""}.`);
   const go = h("p", "go", {}, "Gulir untuk berangkat");
   const opening = h("div", "opening", {}, lead, sum);
   put(layer, opening, go);
@@ -74,7 +74,9 @@ export function createWords(world: World, layer: HTMLElement, road: Road, island
   LABELS.forEach(({ part, text, from: [dx, dy], phone }, i) => {
     const mover = road.parts.get(part);
     if (!mover || (!size.wide && !phone)) return;
-    const [x, y] = size.wide ? [dx, dy] : phone!;
+    // On a phone held sideways there is little height to spread the labels over.
+    const near = size.height < 520 ? 0.5 : 1;
+    const [x, y] = size.wide ? [dx * near, dy * near] : phone!;
     const side = x < 0 ? "left" : "right";
     const words = h("span", `tag-text ${side}`, {}, text);
     const line = svg("svg", { class: "tag-line", width: 1, height: 1 }, svg("line", { x1: 0, y1: 0, x2: x, y2: y }), svg("circle", { r: 3.5 }));

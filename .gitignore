@@ -32,3 +32,6 @@ pnpm-debug.log*
 
 # user-uploaded photos (local dev storage)
 public/uploads/
+
+# Python
+__pycache__/

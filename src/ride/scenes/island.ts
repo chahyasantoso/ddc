@@ -7,6 +7,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Group,
+  HemisphereLight,
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
@@ -104,6 +105,10 @@ void main() {
   float shine = pow(max(dot(reflect(-s, wave), view), 0.), 60.);
   sea += sun * shine * power * 1.1 * exp(-length(cameraPosition - vAt) / 9.);
   sea = mix(sea, mix(horizon, zenith, .4), .5 * pow(1. - max(view.y, 0.), 4.));
+
+  // The map ends in open water: its lines are gone before its edge.
+  vec2 rim = min(vUv, 1. - vUv);
+  sea = mix(deep, sea, smoothstep(0., .05, rim.x) * smoothstep(0., .1, rim.y));
 
   vec3 col = mix(sea, ground, land);
   col += line * (1. - land) * smoothstep(.06, .0, sqrt(away)) * .35;
@@ -422,6 +427,9 @@ export async function createIsland(world: World, relief: Relief): Promise<Island
   const bike = new Group();
   bike.name = "bike";
   scene.add(bike);
+  // At the end it stands alone over the whole island at night, so it gets a light of its own. (Only the bike is lit by lamps here.)
+  const lamp = new HemisphereLight(0xfff0d6, 0x8a7cc0, 0);
+  scene.add(lamp);
   void model("vario-mini").then((mini) => {
     const turned = new Object3D();
     turned.add(mini.clone());
@@ -521,6 +529,8 @@ export async function createIsland(world: World, relief: Relief): Promise<Island
     {},
     { time: ride },
   );
+  const shine = engine.element(setters(lamp, { glow: (v) => (lamp.intensity = v) }), { glow: 0 });
+  shine.run((t) => ({ glow: 13 * smooth(end.from + 0.2, end.from + 1.4, t) }), {}, { time: ride });
 
   const line2 = engine.element(setters(road, { km: (v) => (done.value = v) }), { km: 0 });
   line2.run((t) => ({ km: kmAt(t) }), {}, { time: ride });
@@ -552,7 +562,9 @@ export async function createIsland(world: World, relief: Relief): Promise<Island
   });
 
   // Only mountains within sight of the road get a name.
-  const near = PEAKS.filter((peak) => {
+  const near = PEAKS.filter((peak, k) => {
+    // Two summits this close would write over each other.
+    if (PEAKS.some((other, j) => j < k && kmBetween(other, peak) < 9)) return false;
     const p = toWorld(peak);
     for (let i = 0; i < n; i += 6) if (Math.hypot(route.points[i * 2]! - p.x, route.points[i * 2 + 1]! - p.z) < 5.5) return true;
     return false;

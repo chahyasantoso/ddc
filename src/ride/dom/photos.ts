@@ -24,6 +24,7 @@ export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot
       const small = sized(beat.shot.url, wide);
       img.onerror = () => {
         if (img.src !== beat.shot.url && small !== beat.shot.url) img.src = beat.shot.url;
+        else img.removeAttribute("src");
       };
       img.src = small;
     });

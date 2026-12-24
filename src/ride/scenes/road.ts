@@ -117,15 +117,45 @@ export async function createRoad(world: World, photos: Photos): Promise<Road> {
   world3.add(bike);
   let lamp = new Vector3(0.6, 0.85, 0);
   vario.updateMatrixWorld(true);
+  // Mirrors and chrome show the road around them: each ray is bounced, then met with the sky or the ground.
+  const chrome = new ShaderMaterial({
+    uniforms: shared,
+    vertexShader: /* glsl */ `varying vec3 vAt; varying vec3 vN2; void main() { vec4 w = modelMatrix * vec4(position, 1.); vAt = w.xyz; vN2 = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: /* glsl */ `varying vec3 vAt; varying vec3 vN2; ${HAZE}
+void main() {
+  vec3 v = normalize(vAt - cameraPosition), n = normalize(vN2);
+  vec3 r = reflect(v, faceforward(n, v, n));
+  // The two mirrors are set for the rider and curved outwards: the road behind fits in each.
+  if (abs(n.x) > .95 && abs(vAt.y - 1.19) < .06 && abs(abs(vAt.z) - .285) < .1)
+    r = normalize(vec3(-1., (vAt.y - 1.183) * 6., (vAt.z - sign(vAt.z) * .285) * 6. + sign(vAt.z) * .06));
+  vec3 flat2 = normalize(vec3(r.x, .02, r.z));
+  vec3 col = heaven(vec3(r.x, max(r.y, 0.), r.z));
+  float turn = atan(r.z, -r.x);
+  float ridge = .035 + .05 * pow(.5 + .5 * sin(turn * 4.3 + 1.), 2.) + .02 * sin(turn * 11.);
+  col = mix(col, mix(heaven(flat2), mix(low, deep, .4), .45), smoothstep(ridge + .006, ridge - .006, r.y));
+  if (r.y < 0.) {
+    float k = -vAt.y / r.y;
+    vec3 p = vAt + r * k;
+    float off = abs(p.z), soft = .02 + k * .012;
+    vec3 tar = mix(vec3(.05, .05, .065), heaven(flat2), .12) * (.5 + .5 * min(power, 1.)) ;
+    tar = mix(tar, vec3(.95, .52, .03) * .8, smoothstep(.09 + soft, .07, off) * step(fract((p.x + travel) / 7.), .42));
+    tar = mix(tar, vec3(.7), smoothstep(.08 + soft, .06, abs(off - 3.05)));
+    vec3 side = mix(low, mid, .6) * .5;
+    col = mix(mix(tar, side, smoothstep(3.35, 3.5 + soft, off)), heaven(flat2), 1. - exp(-pow(k / 70., 1.5)));
+  }
+  gl_FragColor = vec4(mix(col * .92, deep * .22, dim), 1.);
+  #include <colorspace_fragment>
+}`,
+    side: 2,
+  });
   const dims: MeshStandardMaterial[] = [];
   vario.traverse((o) => {
     if (!isMesh(o)) return;
     const mat = o.material as MeshStandardMaterial;
     if (!dims.includes(mat)) dims.push(mat);
-    if (mat.name === "kaca") {
-      mat.metalness = 1;
-      mat.roughness = 0.04;
-      mat.color.set(0xdfe8f2);
+    if (mat.name === "krom") {
+      o.material = chrome;
+      return;
     }
     if (mat.name === "lampu") {
       const box = new Box3().setFromObject(o);
@@ -138,14 +168,18 @@ export async function createRoad(world: World, photos: Photos): Promise<Road> {
   if (rider) rider.visible = false;
   // The needle turns about the dial's own axis, which leans back towards the rider.
   const needle = named.get("jarum");
+  const dial = new Object3D();
+  dial.name = "putar";
   if (needle) {
     const pivot = new Object3D();
     pivot.name = "jarum";
     pivot.position.copy(needle.position);
     pivot.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), new Vector3(-0.7, 0.714, 0).normalize());
     vario.add(pivot);
+    // A layer of its own to turn in, so that the turn is about the dial's axis and not the needle's.
+    pivot.add(dial);
     pivot.updateMatrixWorld(true);
-    pivot.attach(needle);
+    dial.attach(needle);
     needle.name = "jarum-besi";
     named.set("jarum", needle);
   }
@@ -374,7 +408,7 @@ export async function createRoad(world: World, photos: Photos): Promise<Road> {
     const [bx, by, bz] = to.by;
     const [rx, ry, rz] = to.turn ?? [0, 0, 0];
     const wheel = name.startsWith("roda");
-    const host = name === "jarum" ? node.parent! : node;
+    const host = name === "jarum" ? dial.parent! : node;
     const el = engine.element(host, { x: 0, y: 0, z: 0, rotateX: 0, rotateY: 0, rotate: 0 });
     el.run(
       (t) => {
@@ -401,10 +435,10 @@ export async function createRoad(world: World, photos: Photos): Promise<Road> {
   if (needle) {
     // The needle shows how fast you scroll.
     const pace = engine.value(0);
-    addEventListener("scroll", () => pace.set(Math.min(1, Math.abs(stage.pos.speed) / 2.6)), { passive: true });
-    addEventListener("scrollend", () => pace.set(0));
-    const swing = engine.element(needle, { rotate: 0 });
-    swing.run((n) => ({ rotate: -Math.min(1.05, Math.max(0, n)) * 190 }), {}, { time: stage.calm ? pace : engine.smooth(pace, { stiffness: 60, damping: 9 }) });
+    engine.watch(ride, () => pace.set(Math.min(1, Math.abs(ride.speed) / 2.6)));
+    const swing = engine.element(dial, { rotate: 210 });
+    // 0 to 120 km/h is 210 degrees of the dial, clockwise; the model's needle points at 120.
+    swing.run((n) => ({ rotate: 210 * (1 - Math.min(1.08, Math.max(-0.02, n))) }), {}, { time: stage.calm ? pace : engine.smooth(pace, { stiffness: 60, damping: 9 }) });
   }
 
   type.forEach(({ mesh }, i) => {

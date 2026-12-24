@@ -11,7 +11,7 @@ export function createEnd(world: World, ui: HTMLElement, pilot: Pilot): void {
   const end = score.parts.at(-1)!;
   const count = stops.reduce((n, s) => n + s.shots.length, 0);
   const title = h("h2", "end-title", {}, "Sampai.");
-  const sum = h("p", "end-sum", {}, `±${Math.round(route.km)} km, ${stops.length} perhentian, ${count} foto. Terima kasih sudah ikut membonceng.`);
+  const sum = h("p", "end-sum", {}, `${route.km > 1 ? `±${Math.round(route.km)} km, ` : ""}${stops.length} perhentian, ${count} foto. Terima kasih sudah ikut membonceng.`);
   const again = h("button", "end-again", { type: "button" }, "Ulangi dari awal");
   again.addEventListener("click", () => pilot.to(0));
   const link = (text: string, href: string) => h("a", "", { href, target: "_blank", rel: "noopener" }, text);

@@ -39,6 +39,7 @@ export interface Told {
 async function build(): Promise<void> {
   const root = document.documentElement;
   const { stops: told } = JSON.parse($("ddc-data").textContent!) as { stops: Told[] };
+  if (!told.length) return void root.classList.remove("ride");
   const bar = (share: number) => $("start").style.setProperty("--done", String(share));
   let done = 0;
   const step = (n: number) => bar((done += n));
@@ -118,6 +119,12 @@ async function build(): Promise<void> {
     if (!shot) return;
     e.preventDefault();
     viewer.open(shot);
+  });
+  // Tabbing through those links takes the ride along, so the focus is never on something out of sight.
+  $("story").addEventListener("focusin", (e) => {
+    const link = e.target as HTMLElement;
+    const beat = pilot.beats.find((b) => String(b.shot.id) === link.dataset["shot"]);
+    if (link.matches(":focus-visible")) pilot.to(beat ? beat.at + 0.12 : score.length);
   });
 
   bar(1);

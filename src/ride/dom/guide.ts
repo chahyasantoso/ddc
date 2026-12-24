@@ -65,11 +65,17 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
     pilot.to(((e.clientX - r.left) / r.width) * score.length);
   });
 
-  // A stop too close to the next one shows its letters alone, and its name when it is the one you are at.
-  stage.onResize(() => {
+  // A stop too close to the next one shows its letters alone. The stop you are at always has its name, and covers who is under it.
+  let here = -1;
+  const need = (k: number) => 34 + stops[k]!.name.length * 9;
+  const settle = () => {
     const at = stops.map((_, k) => share(score.stopAt[k]!) * nav.clientWidth);
-    buttons.forEach((b, k) => b.classList.toggle("tight", ((at[k + 1] ?? nav.clientWidth + 30) - at[k]!) < 34 + stops[k]!.name.length * 9));
-  });
+    buttons.forEach((b, k) => {
+      b.classList.toggle("tight", (at[k + 1] ?? nav.clientWidth + 30) - at[k]! < need(k));
+      b.classList.toggle("under", here >= 0 && k > here && at[k]! - at[here]! < need(here));
+    });
+  };
+  stage.onResize(settle);
 
   const past = engine.element(done, { done: 0 });
   past.run((t) => ({ done: share(t) }), {}, { time: ride });
@@ -81,7 +87,9 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
   engine.derive(marker, [past, box], (p, b) => {
     const u = p["done"]!;
     const slope = (lift(Math.min(1, u + 0.006)) - lift(Math.max(0, u - 0.006))) / (0.012 * b["width"]!);
-    return { x: u * b["width"]!, y: -lift(u), rotate: (-Math.atan(slope) * 180) / Math.PI };
+    // Kept whole at both ends of a narrow screen.
+    const x = Math.min(b["width"]! - 8, Math.max(8, u * b["width"]!));
+    return { x, y: -lift(u), rotate: (-Math.atan(slope) * 180) / Math.PI };
   });
 
   // Buttons.
@@ -115,7 +123,8 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
     if (k !== where) {
       buttons[where]?.removeAttribute("aria-current");
       buttons[k]?.setAttribute("aria-current", "location");
-      where = k;
+      where = here = k;
+      settle();
     }
     const now = seen() !== undefined;
     if (now !== photo) look.classList.toggle("on", (photo = now));
