@@ -121,6 +121,8 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
   const motor = h("button", "tool", { type: "button", "aria-expanded": "false", "aria-controls": "mesin" }, "Mesin");
   put(ui, h("div", "top", {}, mark, h("div", "tools", {}, look, auto, motor)));
 
+  let ahead: ReturnType<typeof seen>;
+  let wait = 0;
   let where = -1;
   let photo = false;
   engine.watch(ride, (t) => {
@@ -133,7 +135,14 @@ export function createGuide(world: World, ui: HTMLElement, pilot: Pilot, island:
       where = here = k;
       settle();
     }
-    const now = seen() !== undefined;
+    const shot = seen();
+    if (shot !== ahead) {
+      ahead = shot;
+      clearTimeout(wait);
+      // Not for photos that only rush by.
+      if (shot) wait = window.setTimeout(() => viewer.ready(shot), 150);
+    }
+    const now = shot !== undefined;
     if (now !== photo) look.classList.toggle("on", (photo = now));
     ui.classList.toggle("off", t < 0.25);
   });

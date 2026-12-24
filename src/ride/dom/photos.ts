@@ -11,7 +11,7 @@ import type { Box } from "./viewer";
 export function createPrints(world: World, layer: HTMLElement, open: (shot: Shot, from: Box) => void): void {
   const { stage, score } = world;
   const { engine, ride, size } = stage;
-  const wide = size.phone ? 900 : 1100;
+  const wide = size.phone ? 1080 : 1100;
 
   /** An image that is fetched once the ride comes near it. */
   const image = (beat: Beat): HTMLImageElement => {
