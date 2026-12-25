@@ -23,13 +23,15 @@ Each layer only knows the ones above it.
 
 | Layer | Files | What it holds |
 |---|---|---|
-| Data | `theme.ts` `sections.ts` `captions.ts` `pictures.ts` `story.ts` | Colours, which section shows which photo, the photos and captions from the database, which copy of a picture to ask for |
+| Data | `load.ts` `theme.ts` `sections.ts` `captions.ts` `pictures.ts` `story.ts` | Colours, which section shows which photo, the photos and captions from the database, which copy of a picture to ask for |
 | Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
 | Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop |
 | World | `movers.ts` `acts.ts` `hold.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, and the one gerak engine with its writers and the scroll |
 | Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all 48 photos |
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, and the place of each |
 | Page | `look.ts` `viewer.ts` `frame.ts` `main.ts` | Tapping, the photo held up, what goes round the story, and the one place where all parts are put together |
+
+`fold/` is a proposal that `/roda` does not use yet: photos that fold up, fly and open into a new gallery. `/roda-contoh` shows it. `folding.ts` is the geometry, `sheet.ts` draws it, `flights.ts` has the ways to fly, `album.ts` is the gallery, `sample.ts` the page.
 
 `never.ts` has `assertNever`, the end of every switch over a union.
 

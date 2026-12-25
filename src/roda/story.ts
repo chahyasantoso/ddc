@@ -8,7 +8,7 @@ export interface Photo {
   readonly caption: string;
   readonly stop: string;
 }
-interface Stop {
+export interface Stop {
   name: string;
   shots: { id: number; url: string; caption: string }[];
 }
