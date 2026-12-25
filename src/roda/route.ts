@@ -1,6 +1,6 @@
 /** The wheel's way through the whole story: where it is, how large, how it is turned, and what it is just now. Pure numbers. */
 import { clamp, mix } from "gerak/moves";
-import { plateOn, turnedAt } from "./barrel";
+import { plateOn, turnedAt } from "./table";
 import { hop, io, seg, spring, TAU } from "./curves";
 import { ROLLS, sheetAt } from "./grounds";
 import { assertNever } from "./never";
@@ -188,7 +188,7 @@ function nasgor(p: Plan, v: number): Orb {
       floor: 1 - seg(u, 0, 0.15),
     };
   }
-  const top = plateOn(p.barrel, W, H);
+  const top = plateOn(p.table, W, H);
   if (v < V.tableEnd) {
     const t = io(seg(v, V.table, V.tableIn));
     return {

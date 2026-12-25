@@ -8,7 +8,8 @@ import { STOPS } from "../plan";
 import type { Round } from "../round";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
-import { Ghost, type World } from "../world";
+import { Ghost } from "../movers";
+import type { World } from "../world";
 
 /** Returns what the title does when the page opens. */
 export function title(w: World, { orb }: Round) {

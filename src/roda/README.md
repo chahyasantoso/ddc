@@ -8,7 +8,7 @@ The DDC photo story as paper theatre. One wheel rolls from Surabaya to Bandung a
 |---|---|---|
 | `opening.ts` | RODA, then the list | Drops in, then turns through all seven words |
 | `gaspol.ts` | GASPOL, Surabaya | Is the O, then runs the street over |
-| `nasgor.ts` | NASGOR, Nganjuk | Pulls the night in like a curtain and becomes the plate, on a barrel that turns with the photos around it |
+| `nasgor.ts` | NASGOR, Nganjuk | Pulls the night in like a curtain and becomes the plate, in the middle of a turning table with the photos around it |
 | `wonosobo.ts` | WONOSOBO | Unrolls the market from the top. Four baskets are the Os, then hop onto the mat |
 | `soto.ts` | SOTO, Purwokerto | Lands, and the shock stands the food stall up. The plate splits in two for the two Os |
 | `gomblang.ts` | GOMBLANG | Swings on the sign, then goes over the falls |
@@ -24,9 +24,9 @@ Each layer only knows the ones above it.
 | Layer | Files | What it holds |
 |---|---|---|
 | Data | `theme.ts` `sections.ts` `captions.ts` `pictures.ts` `story.ts` | Colours, which section shows which photo, the photos and captions from the database, which copy of a picture to ask for |
-| Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `barrel.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
+| Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
 | Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop |
-| World | `world.ts` `acts.ts` | The one gerak engine with its writers, the scroll, and which nodes the browser holds |
+| World | `movers.ts` `acts.ts` `hold.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, and the one gerak engine with its writers and the scroll |
 | Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all 48 photos |
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, and the place of each |
 | Page | `look.ts` `viewer.ts` `frame.ts` `main.ts` | Tapping, the photo held up, what goes round the story, and the one place where all parts are put together |
@@ -41,7 +41,7 @@ Looks and stacking order are in `src/styles/roda.css`. The paper props are drawn
 2. Add its colours to `theme.ts`, its photos to `SECTIONS` (`sections.ts`), and its ground to `grounds.ts`.
 3. Set its word in `plan.ts`, and add it to `STOPS` for the list.
 4. Add a leg to `LEGS` in `route.ts` and say what the wheel does there. The compiler asks for the missing case.
-5. Write `scenes/<name>.ts`: ground, letters, props, captions, and where photo `k` is at the moment `m`.
+5. Write `scenes/<name>.ts`: ground, letters, props, captions, and where photo `k` is at the moment `m`. With a `grip`, its photos can be pulled: letters and props then give way by themselves, anything else asks `brushed` (`hold.ts`).
 6. Add it to the list in `main.ts`.
 7. Go through the list at the end of DESIGN.md.
 

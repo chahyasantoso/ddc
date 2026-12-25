@@ -1,6 +1,6 @@
 /** BYUR! has no O: the wheel is still at the bottom. The photos float in a ring until the plug is pulled. */
 import { mix, seeded } from "gerak/moves";
-import { splash } from "../splash";
+import { splash, spray } from "../splash";
 import { io, out, type Pose, seg, spring, TAU } from "../curves";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import { createPaper, heightFor, put, say } from "../paper";
@@ -138,6 +138,7 @@ export function byur(w: World): PhotoScene {
     from: V.pool - 6,
     to: V.shut,
     print: { kind: "card" },
+    grip: { kind: "pull", over: WHEEL_LEVEL + 30, trail: (x, y) => spray(w, chance, x, y) },
     at(k, { v, float }) {
       const q = floating(k, v, float),
         d = drained(plan, v, q.x!, q.y!, k * 1.2);

@@ -1,5 +1,5 @@
 /** Every place on the page, for one window: where the words stand, and what the wheel does between them. Pure numbers. */
-import { type Barrel, createBarrel } from "./barrel";
+import { type Table, createTable } from "./table";
 import { type Face, letterWidth, setColumn, setWord, type Slot, type Word } from "./lettering";
 import { CARD } from "./route";
 
@@ -22,7 +22,7 @@ export interface Plan {
   column: Slot[]; // the O of each row
   roll: number;
   ground: number; // the rolling wheel's radius, and where the road is
-  barrel: Barrel; // the turning table of NASGOR
+  table: Table; // the turning table of NASGOR
   pool: Slot;
   hub: Slot; // the wheel in the middle of all photos
   near: number; // how far the last zoom goes
@@ -118,7 +118,7 @@ export function createPlan(face: Face, W: number, H: number, tall: number): { pl
     column: list.map((w, i) => w.slots[STOPS[i]!.text.slice(0, STOPS[i]!.o).split("O").length - 1]!),
     roll: phone ? W * 0.34 : H * 0.29,
     ground: H * (phone ? 0.93 : 0.92),
-    barrel: createBarrel(W, H, phone),
+    table: createTable(W, H, phone),
     pool: { x: W / 2, y: H * (phone ? 0.6 : 0.635), r: phone ? W * 0.2 : H * 0.145 },
     hub: { x: W / 2, y: H * 0.5, r: hub },
     near: card / (CARD * hub),

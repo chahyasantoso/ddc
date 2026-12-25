@@ -117,6 +117,7 @@ export function wonosobo(w: World, { orb, serve }: Round): PhotoScene {
     from: V.market,
     to: V.soto + 14,
     print: { kind: "paper", act, width: () => wide()[1] },
+    grip: { kind: "pull", over: 39 },
     /** Laid out on the mat like the goods beside it. Each stands up when it is its turn. */
     at(k, { v }) {
       const { W, H, phone } = plan,

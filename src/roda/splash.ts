@@ -42,3 +42,19 @@ export function splash({ engine }: World, chance: () => number, s: Splash) {
     });
   }
 }
+
+/** The few drops that a photo throws up when the visitor pulls it through water. */
+export const spray = (w: World, chance: () => number, x: number, y: number) =>
+  splash(w, chance, {
+    liquid: "water",
+    count: 4,
+    x,
+    y,
+    wide: w.plan.H * 0.16,
+    r: [2, w.plan.phone ? 8 : 11],
+    fan: 2,
+    power: [w.plan.H * 0.25, w.plan.H * 0.7],
+    spread: 0.8,
+    ms: 750,
+    gravity: w.plan.H * 2.4,
+  });

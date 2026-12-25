@@ -7,7 +7,8 @@ import { type Kind, KINDS, orbAt } from "./route";
 import { type Cut, dish, spinner, tube, wheel } from "./things";
 import { V } from "./timeline";
 import type { Turn } from "./turn";
-import { Ghost, type Mover, type World } from "./world";
+import { Ghost, type Mover } from "./movers";
+import type { World } from "./world";
 
 /** What is cut out of the ride's own photos, by photo id. */
 const CUTS = {
@@ -42,7 +43,7 @@ const shadowAt = (r: number, lift: number, wide: number, flat: number) => ({
 const darkness = (lift: number) => mix(0.42, 0.18, clamp(lift, 0, 1));
 
 export async function createRound(w: World, turn: Turn): Promise<Round> {
-  const { engine, plan, three, gaze, page, story } = w;
+  const { engine, plan, three, gaze, page, hold, story } = w;
   const cutOut = async (cut: Cut) =>
     dish(cut, await three.picture(sized(story.photo(cut.photo)?.url ?? "", cut.of[0])).catch(() => three.blank()));
   const dishes = Object.fromEntries(
@@ -88,8 +89,12 @@ export async function createRound(w: World, turn: Turn): Promise<Round> {
     };
   });
   const loading = w.awake(V.codeIn - 30, V.ring + 40); // the spinner turns by itself, in steps
-  const spun = engine.derive(spin, [orb, turn.push, page, loading], (o, h, p, t) => ({
-    rotate: -o.roll! - (p.v! > V.near ? turn.degrees(h.x!) : 0) - (o.kind === waiting ? Math.floor(t.t! * 11) * 36 : 0),
+  const spun = engine.derive(spin, [orb, turn.push, page, loading, hold.table], (o, h, p, t, table) => ({
+    rotate:
+      -o.roll! +
+      hold.tableTurn(table.x!) -
+      (p.v! > V.near ? turn.degrees(h.x!) : 0) -
+      (o.kind === waiting ? Math.floor(t.t! * 11) * 36 : 0),
   }));
   engine.derive(shade, [orb], (o) => {
     const l = o.lift!,

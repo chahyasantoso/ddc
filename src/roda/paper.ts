@@ -3,9 +3,11 @@ import { clamp, kick } from "gerak/moves";
 import type { Act } from "./acts";
 import { giveWay, out, type Pose, seg, wake } from "./curves";
 import { type Ground, ROLLS, sheetOff } from "./grounds";
+import { brushed } from "./hold";
 import type { Letter, Slot, Word } from "./lettering";
 import { V } from "./timeline";
-import type { Mover, World } from "./world";
+import type { Mover } from "./movers";
+import type { World } from "./world";
 
 /** How large each prop's picture is, width over height. */
 const RATIO = {
@@ -51,6 +53,9 @@ export interface Prop {
   dim?: boolean;
 }
 
+/** Too large, or too far off, to give way to a photo in the visitor's hand. */
+const FIRM: ReadonlySet<Picture> = new Set(["gunung", "rimba", "gapura", "gapura-tinggi", "tenda", "lampu"]);
+
 /** A node's place and size. Numbers are px. */
 type Box = Record<string, number | string>;
 export function put(node: HTMLElement, box: Box) {
@@ -80,7 +85,7 @@ export const plus = (a: Pose, b: Pose): Pose => ({
 const LIP = { right: "", left: "lip-l", down: "lip-d" } as const;
 
 export function createPaper(w: World, act: Act) {
-  const { engine, plan, face, gaze, fit } = w;
+  const { engine, plan, face, gaze, fit, hold } = w;
 
   /** The ground of a scene, rolled in by the wheel. `inner` is what is printed on it. */
   const sheet = (k: Ground, z: number, inner = "") => {
@@ -122,9 +127,20 @@ export function createPaper(w: World, act: Act) {
         });
       }),
     );
-    const moved = engine.deriveAll(nodes, inputs, (...p) =>
-      at.map((i, k) => pose(word().letters[i]!, k, at.length, ...(p as Pose[]))),
-    );
+    const moved = engine.deriveAll(nodes, [...inputs, ...hold.presses], (...all) => {
+      const p = all.slice(0, inputs.length),
+        presses = all.slice(inputs.length);
+      return at.map((i, k) => {
+        const l = word().letters[i]!,
+          q = pose(l, k, at.length, ...p),
+          x = q.x ?? 0,
+          y = q.y ?? 0;
+        return {
+          ...q,
+          ...plus({ x, y, rotate: q.rotate ?? 0 }, brushed(presses, l.x + x, l.y + y - l.h / 2, plan.H * 0.2)),
+        };
+      });
+    });
     return {
       /** The wheel lands at `from`, and the letters hop, the nearest ones first. */
       jolt(from, power) {
@@ -163,17 +179,20 @@ export function createPaper(w: World, act: Act) {
           wide = q.h * RATIO[q.src];
         put(node, { left: q.x - wide / 2, top: q.foot - q.h, width: wide, height: q.h });
       });
-      engine.derive(node, [clock, gaze], (p, g) => {
+      engine.derive(node, [clock, gaze, ...hold.presses], (p, g, ...presses) => {
         const q = list()[i]!,
           up = wake(stands(p.v!, q)),
           bye = leaves(p.v!, q, i),
           sway = g.x! * (q.sway ?? 0);
+        const lean = FIRM.has(q.src)
+          ? 0
+          : brushed(presses, q.x + (bye.x ?? 0), q.foot + (bye.y ?? 0) - q.h / 2, plan.H * 0.26).rotate;
         return {
           z: bye.z ?? q.z,
           perspective: plan.H * 1.6,
           x: (bye.x ?? 0) + sway,
           y: bye.y ?? 0,
-          rotate: (bye.rotate ?? 0) + sway * 0.1,
+          rotate: (bye.rotate ?? 0) + sway * 0.1 + lean,
           rotateX: up.rotateX! + (bye.rotateX ?? 0),
           opacity: up.opacity! * (bye.opacity ?? 1),
         };

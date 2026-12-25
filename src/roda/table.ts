@@ -1,12 +1,12 @@
-/** The round table of NASGOR: a barrel that turns, with the plate on top and the photos in a ring around it. All of it shares one
- *  axis and one point of view, so each photo is bent exactly as far as the ring it stands on. Pure numbers. */
+/** The turning table of NASGOR: the plate in the middle, and the photos in a ring around it. All of it shares one axis and one point of
+ *  view, so each photo is bent exactly as far as the ring it stands on. Pure numbers. */
 import { clamp } from "gerak/moves";
 import { eyeDistance, io, RAD, seg } from "./curves";
 import { SECTIONS } from "./sections";
 import { V } from "./timeline";
 
 /** Its place on the page and its sizes, in px. */
-export interface Barrel {
+export interface Table {
   /** The middle of the round cloth that it stands on. */
   readonly x: number;
   readonly y: number;
@@ -14,10 +14,9 @@ export interface Barrel {
   /** How far from the axis the photos stand, and how wide each one is. */
   readonly ring: number;
   readonly card: number;
-  /** The wooden barrel: how thick it is, and how high. The plate lies on it. */
-  readonly r: number;
-  readonly high: number;
+  /** The plate: its radius, and how high over the cloth it floats. */
   readonly plate: number;
+  readonly high: number;
 }
 
 /** How far down the eye looks on it, in degrees. */
@@ -36,7 +35,7 @@ export function turnedAt(v: number): number {
 
 /** Where a point shows that is `away` px from the axis, `angle` radians from the front and `up` px above the cloth. `depth` is how far
  *  it comes out of the page, and `near` is how much larger that makes it. */
-export function onBarrel(b: Barrel, W: number, H: number, angle: number, away: number, up: number) {
+export function onTable(b: Table, W: number, H: number, angle: number, away: number, up: number) {
   const eye = eyeDistance(H),
     front = Math.cos(angle) * away,
     depth = front * UPRIGHT + up * LYING,
@@ -46,14 +45,14 @@ export function onBarrel(b: Barrel, W: number, H: number, angle: number, away: n
   return { x: W / 2 + (x - W / 2) * near, y: H / 2 + (y - H / 2) * near, depth, near };
 }
 
-/** Where the plate lies, in the terms of the wheel's place. */
-export function plateOn(b: Barrel, W: number, H: number) {
-  const { x, y, near } = onBarrel(b, W, H, 0, 0, b.high);
+/** Where the plate floats, in the terms of the wheel's place. */
+export function plateOn(b: Table, W: number, H: number) {
+  const { x, y, near } = onTable(b, W, H, 0, 0, b.high);
   return { x, y, r: b.plate * near, tiltX: 90 - LOOK };
 }
 
 /** On a phone it stands between the word and the caption: as wide as the window allows, or as the room between them does. */
-export function createBarrel(W: number, H: number, phone: boolean): Barrel {
+export function createTable(W: number, H: number, phone: boolean): Table {
   if (!phone)
     return {
       x: W * 0.6,
@@ -61,7 +60,6 @@ export function createBarrel(W: number, H: number, phone: boolean): Barrel {
       cloth: H * 0.38,
       ring: H * 0.28,
       card: H * 0.285,
-      r: H * 0.165,
       high: H * 0.335,
       plate: H * 0.215,
     };
@@ -72,7 +70,6 @@ export function createBarrel(W: number, H: number, phone: boolean): Barrel {
     cloth: w * 0.45,
     ring: w * 0.33,
     card: w * 0.36,
-    r: w * 0.19,
     high: w * 0.41,
     plate: w * 0.24,
   };

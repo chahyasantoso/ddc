@@ -587,6 +587,18 @@ html.ready #start {
 .card.wide img {
   aspect-ratio: 4 / 3;
 }
+/* A photo that can be pulled, and the empty node over one that is drawn in 3D. */
+#stage > .handle {
+  pointer-events: auto;
+}
+#stage > .handle:active {
+  cursor: grabbing;
+}
+.pad {
+  width: 100px;
+  height: 100px;
+  margin: -50px 0 0 -50px;
+}
 #stage.over {
   cursor: zoom-in;
 }

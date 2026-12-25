@@ -1,5 +1,5 @@
 /** What every scene is built from: the engine, its clocks, the places for this window, and the acts. */
-import { createEngine, type Element as Moved, type Engine, type Signal } from "gerak";
+import { createEngine, type Engine, type Signal } from "gerak";
 import {
   createCanvasWriter,
   createDomWriter,
@@ -18,18 +18,13 @@ import { Object3D } from "three";
 import { type Act, createActs } from "./acts";
 import { CARD_KEYS } from "./cards";
 import { type Drop, drawDrop } from "./drops";
+import { createHold, type Hold } from "./hold";
 import type { Face } from "./lettering";
+import { Ghost, type Mover, type Thing } from "./movers";
 import { createPlan, type Plan, type Words } from "./plan";
 import { createStage, type Stage } from "./stage";
 import type { Story } from "./story";
 import { V } from "./timeline";
-
-/** A thing the page moves but never shows: numbers that others derive from. */
-export class Ghost {
-  constructor(readonly name: string) {}
-}
-export type Thing = HTMLElement | Object3D | Drop | Ghost;
-export type Mover = Moved<Thing>;
 
 /** The page's level of the wheel. Paper and photos with a lower one lie behind it. */
 export const WHEEL_LEVEL = 100;
@@ -51,6 +46,8 @@ export interface World {
   readonly scroll: ReturnType<typeof scrollValue>;
   /** Where the pointer is, from -0.5 to 0.5. It stays 0 on a touch screen. */
   readonly gaze: Mover;
+  /** The visitor's hand on the photos, for whatever gives way to it. */
+  readonly hold: Hold;
   /** `v` as of the last frame. */
   now(): number;
   /** A stretch of the scroll, and what shows only there. */
@@ -185,6 +182,7 @@ export function createWorld(story: Story, face: Face): World {
     smooth,
     scroll,
     gaze,
+    hold: createHold(engine, page, plan),
     resize,
     now: () => v,
     act: acts.act,

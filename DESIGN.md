@@ -9,7 +9,7 @@ It was written for RODA, the ride at `/roda`. [What holds everywhere](#what-hold
 One wheel rolls from Surabaya to Bandung and is the letter O of every word on the way. The page is paper, the wheel is not.
 
 1. **The round thing is real, everything else is flat paper.** Real means 3D, or cut out of the ride's own photos. Paper means flat colour, clean cut edges and a soft shadow.
-2. **Nothing moves unless the wheel causes it.** It pulls, rolls over, lands on, pushes or drains. If you can't say what the wheel did, the move doesn't belong here.
+2. **Nothing moves unless the wheel causes it.** It pulls, rolls over, lands on, pushes or drains. If you can't say what the wheel did, the move doesn't belong here. The one exception is the visitor's own hand, see [The hand](#the-hand).
 3. **Each stop has one word, one colour and one round thing.**
 
 A new scene, prop or effect has to pass all three.
@@ -56,8 +56,8 @@ The photos are the story. Everything else makes room for them.
 | Flat print | GASPOL, WONOSOBO, SOTO, BASO, NGODING | White edge, soft shadow, stands and falls like the other paper |
 | Curved print | NASGOR, the falls, the pool, the last wheel | A card with a thickness that bends and catches light |
 
-- **A curve needs a reason you can see.** In NASGOR the photos stand around a barrel, so each one is bent exactly as far as that ring is round. On the falls the air bends them, in the pool the water does, on the last wheel the rim does. A photo that bends on its own looks broken.
-- **One scene, one point of view.** Things that stand together share an axis and an eye. What lies down leans back, so you look down on it. `barrel.ts` holds this for NASGOR.
+- **A curve needs a reason you can see.** In NASGOR the photos stand in a ring on a turning table, so each one is bent exactly as far as that ring is round. The ring itself is never drawn: only the photos and the plate in the middle show it. On the falls the air bends them, in the pool the water does, on the last wheel the rim does. A photo that bends on its own looks broken.
+- **One scene, one point of view.** Things that stand together share an axis and an eye. What lies down leans back, so you look down on it. `table.ts` holds this for NASGOR.
 - The edge is 11/260 of the width. Portraits show at 3:4, landscapes at 4:3.
 - Any photo opens with a tap: the same picture grows out of its place, with its caption. Next and previous stay in the section. On the last wheel they go through all 48.
 - Never show an empty or a wrong picture while one loads. Show the small copy that the page already has.
@@ -77,11 +77,26 @@ The photos are the story. Everything else makes room for them.
 - The scroll is the only timeline. `V` in `timeline.ts` has every moment in hundredths of a screen, and scrolling back plays it backwards.
 - Weight comes first. Heavy things ease in and out (`io`), thrown things slow down (`out`), paper springs past its place once (`spring`). Only letters that the wheel has hit may wobble.
 - Things in a group follow each other by 2 to 7 hundredths of a screen, nearest to the wheel first. They never start together.
-- Cards fly along a path that belongs to the place they settle in: a spiral around the barrel, a fan out of the bowl, a ring on the water, the rim of the wheel.
+- Cards fly along a path that belongs to the place they settle in: a spiral around the plate, a fan out of the bowl, a ring on the water, the rim of the wheel.
 - A scene change has layers that move at their own speed. What is near passes fast, what is far hardly moves. GOMBLANG into the falls is the example: dark leaves rush past, bushes slide apart, far trees stand almost still.
 - Something from the old scene goes on into the next. Usually it's the wheel, turned into the next round thing.
 - Only small things may move without the scroll: steam, water, the spinner, photos that sway or float.
 - Give each photo a rest in front, long enough to read its caption, before the next one comes.
+
+## The hand
+
+A visitor can play with the photos. It's an extra to find, never something the story needs.
+
+| Scene | What a pull does |
+|---|---|
+| GASPOL, WONOSOBO, SOTO, BASO | The photo comes along. Letters dodge it, plants, parasols and bottles bend away, the paper umbrellas spin |
+| GOMBLANG's falls, BYUR! | The same, and it throws up water |
+| NASGOR | The table turns, with its photos, cloth and plate |
+| NGODING, the last wheel | Nothing new: there the photos have their seats, and the wheel turns by hand already |
+
+- What gives way is paper. The wheel, the food and the large things far off stay as they are.
+- Let go, and everything returns to where the scroll has it. What was pushed swings past its place once.
+- A tap still opens the photo. On a touch screen a swipe up always scrolls, also when it starts on a photo. Only a swipe that starts sideways pulls.
 
 ## Words
 
@@ -89,7 +104,7 @@ The photos are the story. Everything else makes room for them.
 - Everyday words over brochure words. English stays where chahya would use it (selfie, deadline, developer).
 - Chahya's own captions win over anything written for chahya. New ones need chahya's yes before they go live.
 - Don't name a shop or a person that chahya hasn't named.
-- Buttons and hints say what happens: "Ketuk foto buat zoom."
+- Buttons and hints say what happens: "Ketuk foto: zoom. Geser: iseng."
 
 ## Phones first
 
@@ -102,7 +117,7 @@ The photos are the story. Everything else makes room for them.
 
 - With reduced motion set, the scroll still tells the story, but nothing moves by itself.
 - Without WebGL, or if RODA fails to start, the plain story shows: every photo with its caption, in order. Screen readers get that one too.
-- Everything that works by touch works by mouse and by keyboard: arrows, Enter, Escape.
+- Everything that works by touch works by mouse and by keyboard: arrows, Enter, Escape. Pulling a photo about is the exception, as it shows nothing that you would miss.
 
 ## What holds everywhere
 

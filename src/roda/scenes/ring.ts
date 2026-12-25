@@ -9,7 +9,8 @@ import { CARD, RIM, spinAt, zoomAt } from "../route";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import type { Turn } from "../turn";
-import { Ghost, type World } from "../world";
+import { Ghost } from "../movers";
+import type { World } from "../world";
 
 export interface Ring extends PhotoScene {
   /** The photo that stands in the middle now. */

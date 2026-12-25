@@ -167,6 +167,7 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
     from: V.renteng,
     to: V.jungle + 98,
     print: { kind: "paper", act, width: () => strip(plan, 0).w * (plan.phone ? 1.5 : 1.13) },
+    grip: { kind: "pull", over: 49 },
     /** Two photos to a strip, folded up over each other. The strip drops open and swings. */
     at(k, { v, sway }) {
       const { W, H, phone } = plan,

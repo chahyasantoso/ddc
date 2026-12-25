@@ -4,6 +4,7 @@ import { hop, out, RAD, seg, spring, turnOf, wake } from "../curves";
 import { splash } from "../splash";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import type { Slot } from "../lettering";
+import { brushed } from "../hold";
 import { createPaper, dodge, put, roundBox, say } from "../paper";
 import type { Round } from "../round";
 import { waterAt } from "../route";
@@ -13,7 +14,7 @@ import { V } from "../timeline";
 import type { World } from "../world";
 
 export function baso(w: World, { orb }: Round): PhotoScene {
-  const { engine, plan, words, gaze, story } = w,
+  const { engine, plan, words, gaze, hold, story } = w,
     act = w.act(V.drain - 4, V.code + 66),
     paper = createPaper(w, act);
   const clock = w.between(V.drain, V.code + 60),
@@ -60,17 +61,19 @@ export function baso(w: World, { orb }: Round): PhotoScene {
     () => ({ z: 142 }),
   );
 
-  /** Payung geulis, the painted paper umbrella of Tasikmalaya. The bowl lands and it springs open. */
+  /** Payung geulis, the painted paper umbrella of Tasikmalaya. The bowl lands and it springs open. A photo pulled past it spins it. */
   const umbrella = (at: () => Slot, late: number, way: number) => {
     const node = act.make("payung", `<img src="/roda/payung.webp" alt="" decoding="sync">`);
     w.fit(() => put(node, roundBox(at())));
-    engine.derive(node, [clock, gaze], (p, g) => {
-      const u = seg(p.v!, V.payung + late, V.payung + 34 + late);
+    engine.derive(node, [clock, gaze, ...hold.presses], (p, g, ...presses) => {
+      const u = seg(p.v!, V.payung + late, V.payung + 34 + late),
+        { x, y, r } = at(),
+        spun = brushed(presses, x, y, r * 1.4, 3).rotate;
       return {
         z: 141,
         x: g.x! * -14,
         scale: Math.max(0.001, spring(u, 1.7)),
-        rotate: way * (-150 * (1 - out(u)) + 40 * seg(p.v!, V.payung, V.basoEnd)),
+        rotate: way * (-150 * (1 - out(u)) + 40 * seg(p.v!, V.payung, V.basoEnd)) + spun,
         opacity: u > 0 ? 1 : 0,
       };
     });
@@ -130,6 +133,7 @@ export function baso(w: World, { orb }: Round): PhotoScene {
     from: V.pop,
     to: V.code + 50,
     print: { kind: "paper", act, width: () => wide()[1] },
+    grip: { kind: "pull", over: 157 },
     /** Out of the soup like baso, and into a fan around the bowl. */
     at(k, { v }) {
       const { H, phone, bowl: c } = plan,

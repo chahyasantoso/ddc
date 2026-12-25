@@ -287,49 +287,6 @@ export function dish(cut: Cut, photo: Texture): Group {
   return all;
 }
 
-/** The sides of a barrel: staves with a dark line between them. */
-function staves(): Texture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 64;
-  const c = canvas.getContext("2d")!,
-    n = 20,
-    wide = canvas.width / n;
-  for (let i = 0; i < n; i++) {
-    c.fillStyle = `hsl(${27 + ((i * 7) % 5)} 52% ${43 + ((i * 11) % 7) * 1.7}%)`;
-    c.fillRect(i * wide, 0, wide, canvas.height);
-    c.fillStyle = "#4a2a14";
-    c.fillRect(i * wide, 0, 3, canvas.height);
-  }
-  return Object.assign(new CanvasTexture(canvas), { colorSpace: SRGBColorSpace, anisotropy: 8 });
-}
-
-/** A wooden barrel, `high` times as high as its radius. It stands behind the page: its top is at z = 0 and faces +z. */
-export function barrel(high: number): Group {
-  const all = new Group();
-  const wood = new MeshStandardMaterial({ map: staves(), roughness: 0.72 }),
-    top = new MeshStandardMaterial({ color: 0x8a5528, roughness: 0.8 }),
-    iron = new MeshStandardMaterial({ color: 0x3b3f45, roughness: 0.45, metalness: 0.7 });
-  const bulge = (u: number) => 0.86 + 0.14 * Math.sin(Math.PI * u); // u runs from the top down
-  const between = (from: number, to: number, more: number, n: number) =>
-    Array.from({ length: n + 1 }, (_, i): [number, number] => {
-      const u = to + ((from - to) * i) / n; // from the bottom up, so that the outside is the front
-      return [bulge(u) + more, -u * high];
-    });
-  all.add(new Mesh(lathe(between(0, 1, 0, 16)), wood));
-  all.add(
-    new Mesh(
-      lathe([
-        [bulge(0), 0],
-        [0, 0],
-      ]),
-      top,
-    ),
-  );
-  for (const u of [0.06, 0.26, 0.74, 0.94]) all.add(new Mesh(lathe(between(u - 0.03, u + 0.03, 0.018, 2)), iron));
-  return all;
-}
-
 /** An old inner tube, the raft of every river in Java. */
 export function tube(): Group {
   const all = new Group();

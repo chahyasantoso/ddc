@@ -3,7 +3,8 @@ import { clamp, createHand, snapTo, springTo } from "gerak/moves";
 import { RAD } from "./curves";
 import { RIM, spinAt } from "./route";
 import { V } from "./timeline";
-import { Ghost, type Mover, type World } from "./world";
+import { Ghost, type Mover } from "./movers";
+import type { World } from "./world";
 
 export interface Turn {
   /** What the hand adds to the wheel, as `x` in px along its rim. */

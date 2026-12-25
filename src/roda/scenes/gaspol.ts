@@ -4,6 +4,7 @@ import { out, seg, wake } from "../curves";
 import type { PhotoScene } from "../gallery";
 import { hidden, pose } from "../gallery";
 import { inWake, swept, thrown } from "../grounds";
+import { brushed } from "../hold";
 import { createPaper, dodge, plus, type Prop, put, say } from "../paper";
 import type { Plan } from "../plan";
 import type { Round } from "../round";
@@ -37,7 +38,7 @@ const street = ({ H, W, phone, ground }: Plan): Prop[] => {
 };
 
 export function gaspol(w: World, { orb }: Round): PhotoScene {
-  const { engine, plan, words, gaze, story } = w,
+  const { engine, plan, words, gaze, hold, story } = w,
     act = w.act(V.coral - 4, V.night + 100),
     paper = createPaper(w, act);
   const clock = w.between(V.coral, V.night + 96);
@@ -81,15 +82,16 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
       wide = h * RIDER.shape;
     put(doll, { left: dollX() - wide / 2, top: plan.ground + plan.H * 0.03 - h, width: wide, height: h });
   });
-  engine.derive(doll, [clock, gaze], (p, g) => {
+  engine.derive(doll, [clock, gaze, ...hold.presses], (p, g, ...presses) => {
     const up = wake(seg(p.v!, V.coralIn + 6, V.coralIn + 26)),
-      bye = swept(plan, "night", 25, p.v!, dollX(), plan.H * 0.7, 2);
+      bye = swept(plan, "night", 25, p.v!, dollX(), plan.H * 0.7, 2),
+      lean = brushed(presses, dollX(), plan.ground - plan.H * 0.2, plan.H * 0.26, 0.5).rotate;
     return {
       z: bye.z ?? 15,
       perspective: plan.H * 1.6,
       x: (bye.x ?? 0) + g.x! * 18,
       y: bye.y ?? 0,
-      rotate: bye.rotate ?? 0,
+      rotate: (bye.rotate ?? 0) + lean,
       rotateX: up.rotateX!,
       rotateY: g.x! * 9,
       opacity: up.opacity!,
@@ -99,7 +101,11 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
   say(
     w,
     "say-gas",
-    { title: "Surabaya", text: story.caption(RIDER.photo), hint: `${w.touch ? "Ketuk" : "Klik"} foto buat zoom.` },
+    {
+      title: "Surabaya",
+      text: story.caption(RIDER.photo),
+      hint: `${w.touch ? "Ketuk" : "Klik"} foto: zoom. Geser: iseng.`,
+    },
     V.coralIn + 30,
     V.coralEnd - 6,
     COLOR.ink,
@@ -111,6 +117,7 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
     from: V.coralIn,
     to: V.night + 96,
     print: { kind: "paper", act, width },
+    grip: { kind: "pull", over: 19 },
     /** Flung off the tyre, along the way it turns. */
     at(k, { v }) {
       const { W, H, phone, gaspol: s } = plan,

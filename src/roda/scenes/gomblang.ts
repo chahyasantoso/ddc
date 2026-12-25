@@ -1,13 +1,15 @@
 /** GOMBLANG, the waterfall. The jungle opens in layers, near ones fast and far ones slow, and the wheel goes over the falls. */
-import { clamp } from "gerak/moves";
+import { clamp, seeded } from "gerak/moves";
 import { io, seg, wake } from "../curves";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import { inWake } from "../grounds";
+import { brushed } from "../hold";
 import { createPaper, heightFor, type Picture, type Prop, put, say } from "../paper";
 import type { Plan } from "../plan";
 import type { Round } from "../round";
 import { SECTIONS } from "../sections";
 import { COLOR } from "../theme";
+import { spray } from "../splash";
 import { V } from "../timeline";
 import { WHEEL_LEVEL, type World } from "../world";
 
@@ -111,13 +113,14 @@ const LEDGE: readonly (readonly [number, number, Picture])[] = [
 ];
 
 export function gomblang(w: World, { orb }: Round): PhotoScene {
-  const { engine, plan, words, gaze } = w,
+  const { engine, plan, words, gaze, hold } = w,
     act = w.act(V.jungle - 4, V.pool + 12),
     paper = createPaper(w, act);
   const clock = w.between(V.jungle, V.pool + 6),
     time = w.awake(V.fall, V.pool + 10),
     wakes = inWake(plan, "jungle");
-  const gone = (v: number) => camera(plan, v);
+  const gone = (v: number) => camera(plan, v),
+    chance = seeded(7);
 
   paper.sheet("jungle", 50);
   const letters = paper.letters(
@@ -194,7 +197,7 @@ export function gomblang(w: World, { orb }: Round): PhotoScene {
         wide = h / heightFor(src, 1);
       put(node, { left: plan.W * x - wide / 2, top: plan.H - h, width: wide, height: h });
     });
-    engine.derive(node, [clock, gaze], (p, g) => {
+    engine.derive(node, [clock, gaze, ...hold.presses], (p, g, ...presses) => {
       const foot = (plan.H * screens - gone(p.v!)) * (near ? 1.45 : 1); // how far its foot still is below the screen's
       const up = wake(clamp(-foot / (plan.H * 0.3), 0, 1)),
         by = near * side * plan.W * 0.14 * clamp(-foot / plan.H - 0.45, 0, 1);
@@ -203,7 +206,7 @@ export function gomblang(w: World, { orb }: Round): PhotoScene {
         perspective: 1200,
         x: g.x! * (near ? 44 : 20) + by,
         y: foot,
-        rotate: -side * 16,
+        rotate: -side * 16 + brushed(presses, plan.W * x + by, plan.H * 0.85 + foot, plan.H * 0.3).rotate,
         rotateX: up.rotateX!,
         opacity: foot < -plan.H * 1.6 ? 0 : up.opacity!,
       };
@@ -224,6 +227,7 @@ export function gomblang(w: World, { orb }: Round): PhotoScene {
     from: V.fall,
     to: V.pool - 6,
     print: { kind: "card" },
+    grip: { kind: "pull", over: WHEEL_LEVEL + 30, trail: (x, y) => spray(w, chance, x, y) },
     soon: { from: V.jungle, to: V.shut, ids: () => SECTIONS.gomblang },
     /** Down the falls after the wheel, blown about. Every third one falls on this side of the wheel. */
     at(k, { v, gust }) {

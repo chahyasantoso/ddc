@@ -3,13 +3,15 @@ import { sized } from "../ride/text";
 import type { Act } from "./acts";
 import { photoCards } from "./cards";
 import { eyeDistance, type Pose, RAD } from "./curves";
+import { brushed, type Grip } from "./hold";
 import { assertNever } from "./never";
 import { put } from "./paper";
 import type { Glimpse } from "./pictures";
 import { isSmallScreen, type Photo, sceneCopy, sceneWidth } from "./story";
 import { V } from "./timeline";
 import { gust, type Turn } from "./turn";
-import { Ghost, type World } from "./world";
+import { Ghost } from "./movers";
+import type { World } from "./world";
 
 /** What a photo's place may depend on. */
 export interface Moment {
@@ -37,6 +39,8 @@ export interface PhotoScene {
   readonly from: number;
   readonly to: number;
   readonly print: Print;
+  /** What a pull at one of its photos does. Without this they can only be tapped. */
+  readonly grip?: Grip;
   /** The photos whose sharp pictures should come before they show large, from `from` on. */
   readonly soon?: { readonly from: number; readonly to: number; ids(): readonly number[] };
   at(k: number, m: Moment): Pose;
@@ -70,6 +74,8 @@ export const pose = (x: number, y: number, w: number, more: Pose = {}): Pose => 
 
 const EARLY = V.soto; // the flat prints up to here are loaded before anything else
 const RETRY = 4000;
+/** How large an empty node over a card is in the style sheet, in px. */
+const PAD = 100;
 
 export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[]) {
   const {
@@ -77,6 +83,7 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
     plan,
     page,
     three,
+    hold,
     story: { photos },
   } = w;
   const indexOf = (id: number) => photos.findIndex((p) => p.id === id);
@@ -87,12 +94,41 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
       return k < 0 ? [] : [{ scene, k }];
     }),
   );
-  const placeOf = (i: number, m: Moment, kind?: Print["kind"]): Pose => {
-    const role = roles[i]!.find(
-      ({ scene }) => m.v > scene.from && m.v <= scene.to && (!kind || scene.print.kind === kind),
-    );
+  const roleOf = (i: number, v: number) => roles[i]!.find(({ scene }) => v > scene.from && v <= scene.to);
+  /** Where its scene has photo i. */
+  const placeOf = (i: number, m: Moment): Pose => {
+    const role = roleOf(i, m.v);
     return role ? role.scene.at(role.k, m) : hidden;
   };
+  /** The same with the visitor's hands in it: a photo comes along with one, or gives way to one that passes. */
+  const handled = (i: number, m: Moment, pulls: readonly Pose[], presses: readonly Pose[]): Pose => {
+    const q = placeOf(i, m),
+      grip = roleOf(i, m.v)?.scene.grip;
+    if (!q.opacity || grip?.kind !== "pull") return q;
+    const h = pulls.find((p) => p.photo === i);
+    if (!h) {
+      const by = brushed(presses, q.x!, q.y!, plan.H * 0.16, 0.45);
+      return { ...q, x: q.x! + by.x, y: q.y! + by.y, rotate: q.rotate! + by.rotate };
+    }
+    const away = h.on! > 0.05 || Math.hypot(h.x!, h.y!) > 1;
+    return {
+      ...q,
+      x: q.x! + h.x!,
+      y: q.y! + h.y!,
+      z: away ? grip.over : q.z!,
+      rotate: q.rotate! + h.lean! * 12,
+      rotateY: q.rotateY! + h.lean! * 24,
+      bend: q.bend! + h.lean! * 0.7,
+    };
+  };
+  /** Of what a scene draws in one way only. */
+  const drawnAs = (kind: Print["kind"], i: number, v: number) => roleOf(i, v)?.scene.print.kind === kind;
+
+  /** The poses of the hands, as they come in at the end of a list of inputs. */
+  const split = (hands: Pose[]): [Pose[], Pose[]] => [
+    hands.slice(0, hold.pulls.length),
+    hands.slice(hold.pulls.length),
+  ];
 
   // --- What moves them ----------------------------------------------------------------------------------------------------
   const sway = w.awake(V.renteng, V.jungle + 60),
@@ -128,8 +164,8 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
   void cards.fill(photos.map((_, i) => i));
   engine.deriveAll(
     cards.cards,
-    [page, float, turn.push, turn.late, turn.tug, up, arrived],
-    (p, t, push, late, tug, l) => {
+    [page, float, turn.push, turn.late, turn.tug, up, arrived, hold.table, ...hold.pulls, ...hold.presses],
+    (p, t, push, late, tug, l, _arrived, _table, ...hands) => {
       const m: Moment = {
         v: p.v!,
         sway: 0,
@@ -140,7 +176,7 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
       };
       const large = p.v! < V.ring || p.v! > V.near ? 1 : 0;
       return photos.map((_, i) => {
-        const q = l.n === i ? hidden : placeOf(i, m, "card");
+        const q = l.n !== i && drawnAs("card", i, m.v) ? handled(i, m, ...split(hands)) : hidden;
         // What comes out of the page looks larger, so it is made that much smaller to show at its size.
         const far = 1 - q.depth! / eyeDistance(plan.H);
         return {
@@ -166,6 +202,7 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
   interface Flat {
     i: number;
     photo: Photo;
+    act: Act;
     node: HTMLElement;
     image: HTMLImageElement;
     width: number;
@@ -182,6 +219,7 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
           const one: Flat = {
             i,
             photo,
+            act: print.act,
             node,
             image: node.querySelector("img")!,
             width: 0,
@@ -218,8 +256,8 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
   setTimeout(() => flats.filter((f) => !f.early).forEach(load), 1800);
   engine.deriveAll(
     flats.map((f) => f.node),
-    [page, sway, up],
-    (p, s, l) => {
+    [page, sway, up, ...hold.pulls, ...hold.presses],
+    (p, s, l, ...hands) => {
       const m: Moment = { v: p.v!, sway: s.t!, float: 0, gust: 0, turned: 0, isWide };
       return flats.map(({ i, width }) => {
         const {
@@ -228,25 +266,73 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
           depth: _depth,
           stands: _stands,
           ...q
-        } = l.n === i ? hidden : placeOf(i, m, "paper");
+        } = l.n !== i && drawnAs("paper", i, m.v) ? handled(i, m, ...split(hands)) : hidden;
         return { ...q, scale: q.scale! / (q.opacity ? width : 1) };
       });
     },
   );
 
-  // --- For whoever wants to look closer -----------------------------------------------------------------------------------------
+  // --- Where they are now -----------------------------------------------------------------------------------------------------
+  const thisMoment = (): Moment => ({
+    v: page.pose().v!,
+    sway: sway.pose().t!,
+    float: float.pose().t!,
+    gust: 0,
+    turned: turn.degrees(turn.push.pose().x!),
+    isWide,
+  });
+  const ifShown = (q: Pose) => (q.opacity ? q : undefined);
   /** Where photo i shows now, whichever way it is drawn. */
-  const whereIs = (i: number): Pose | undefined => {
-    const q = placeOf(i, {
-      v: page.pose().v!,
-      sway: sway.pose().t!,
-      float: float.pose().t!,
-      gust: 0,
-      turned: turn.degrees(turn.push.pose().x!),
-      isWide,
-    });
-    return q.opacity ? q : undefined;
+  const whereIs = (i: number): Pose | undefined =>
+    ifShown(
+      handled(
+        i,
+        thisMoment(),
+        hold.pulls.map((h) => h.pose()),
+        hold.presses.map((h) => h.pose()),
+      ),
+    );
+
+  // --- For the visitor's hand ---------------------------------------------------------------------------------------------------
+  const take = (node: HTMLElement, i: number, grip: Grip) => {
+    node.classList.add("handle");
+    hold.attach(node, { photo: i, grip, place: () => ifShown(placeOf(i, thisMoment())) });
   };
+  for (const { ids, from, to, print, grip } of scenes) {
+    if (!grip) continue;
+    const mine = ids.map(indexOf).filter((i) => i >= 0);
+    switch (print.kind) {
+      case "paper":
+        flats
+          .filter(({ i, act }) => act === print.act && mine.includes(i))
+          .forEach(({ node, i }) => take(node, i, grip));
+        break;
+      case "card": {
+        // The canvas has no nodes to take hold of, so each card gets an empty one that goes where it goes.
+        const act = w.act(from, to),
+          pads = mine.map(() => act.make("pad"));
+        pads.forEach((node, k) => take(node, mine[k]!, grip));
+        engine.deriveAll(pads, [w.between(from - 1, to + 1), float, hold.table, ...hold.pulls, ...hold.presses], () =>
+          mine.map((i) => {
+            const q = whereIs(i) ?? hidden;
+            return {
+              x: q.x!,
+              y: q.y!,
+              z: q.z!,
+              rotate: q.rotate!,
+              scaleX: (q.scale! / PAD) * Math.max(0.2, Math.cos(q.rotateY! * RAD)),
+              scaleY: ((q.scale! * (isWide(i) ? 0.771 : 1.305)) / PAD) * Math.max(0.2, Math.cos(q.rotateX! * RAD)),
+            };
+          }),
+        );
+        break;
+      }
+      default:
+        assertNever(print);
+    }
+  }
+
+  // --- For whoever wants to look closer -----------------------------------------------------------------------------------------
   /** Whether a point is on a photo with the pose `q`, give or take a few px. */
   const isOn = (i: number, q: Pose, x: number, y: number) => {
     const a = -q.rotate! * RAD,
@@ -271,7 +357,7 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
     },
     /** The photos that share the page with photo i now. */
     among(i: number): readonly number[] {
-      const role = roles[i]!.find(({ scene }) => w.now() > scene.from && w.now() <= scene.to);
+      const role = roleOf(i, w.now());
       return role ? role.scene.ids.map(indexOf).filter((n) => n >= 0) : [i];
     },
     /** The best picture of photo i that is loaded already. */
