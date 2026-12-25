@@ -6,7 +6,7 @@ import { EDGE } from "../cards";
 import type { Pose } from "../curves";
 import { assertNever } from "../never";
 import { copyFor } from "../pictures";
-import { type Flight, fly, flyHome, flyOut, foldingFor, type Place, type Trip } from "./flights";
+import { company, type Flight, type Fly, fly, flyHome, flyOut, type Place, shapeFor, type Trip } from "./flights";
 import type { Sheet } from "./sheet";
 
 /** A photo that the gallery can show. */
@@ -215,7 +215,7 @@ export function createAlbum({ engine, parent, air }: Options) {
       k = Math.max(iw / small.naturalWidth, ih / small.naturalHeight),
       [sw, sh] = [iw / k, ih / k];
     c.drawImage(small, (small.naturalWidth - sw) / 2, (small.naturalHeight - sh) / 2, sw, sh, edge, edge, iw, ih);
-    return { name: "sheet", picture, folding: foldingFor(look.flight, high) };
+    return { kind: "sheet", name: "sheet", picture, shape: shapeFor(look.flight, high) };
   };
   const tripOf = (shot: Shot): Trip => {
     const { x, y, w } = fit(shot),
@@ -228,6 +228,12 @@ export function createAlbum({ engine, parent, air }: Options) {
       W,
       H,
     };
+  };
+  /** Sends the photo off as a sheet of paper, and what goes along with it. */
+  const launch = (shot: Shot, trip: Trip, how: Fly) => {
+    if (engine.motionReduced()) return;
+    engine.element(sheetOf(shot), {}).remove(fly, how);
+    company(trip).forEach((one) => engine.element(one, {}).remove(fly, { ...how, at: one.at }));
   };
   /** How large the ground's circle has to be to cover the window from a place. */
   const reach = ({ x, y }: Place) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20;
@@ -266,7 +272,7 @@ export function createAlbum({ engine, parent, air }: Options) {
     ground.run(easeTo, { to: { hr: reach(trip.from) }, ms: 520 * look.slow });
     tyre.run(easeTo, { to: { rotate: (tyre.pose().rotate ?? 0) + 120 }, ms: out.ms });
     shot.lift(true);
-    if (!engine.motionReduced()) engine.element(sheetOf(shot), out.at(0)).remove(fly, out);
+    launch(shot, trip, out);
     become({ kind: "arriving", ...next, timer: after(out.ms - 20, () => land(next)) });
     root.focus({ preventScroll: true });
   };
@@ -300,7 +306,7 @@ export function createAlbum({ engine, parent, air }: Options) {
     [bon, ...buttons].forEach((b) => b.run(easeTo, { to: { scale: 0.001 }, ms: 160 }));
     ground.run(be, { hx: trip.from.x, hy: trip.from.y, hr: reach(trip.from) });
     ground.run(easeTo, { to: { hr: 0 }, ms: home.ms * 0.8 }, later(home.ms * 0.2));
-    if (!engine.motionReduced()) engine.element(sheetOf(shot), home.at(1)).remove(fly, home);
+    launch(shot, trip, home);
     become({
       kind: "leaving",
       timer: after(home.ms, () => {

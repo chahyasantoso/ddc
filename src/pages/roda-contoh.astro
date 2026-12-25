@@ -26,8 +26,9 @@ const data = JSON.stringify({ stops: await loadStops(env) }).replace(/</g, '\\u0
     <form id="how">
       <fieldset>
         <legend>Cara foto terbang</legend>
-        <label><input type="radio" name="flight" value="plane" checked /><span>Pesawat kertas</span></label>
+        <label><input type="radio" name="flight" value="plane" checked /><span>Pesawat</span></label>
         <label><input type="radio" name="flight" value="letter" /><span>Surat</span></label>
+        <label><input type="radio" name="flight" value="wind" /><span>Angin</span></label>
       </fieldset>
       <label class="slow"><input type="checkbox" name="slow" /><span>Pelan</span></label>
     </form>

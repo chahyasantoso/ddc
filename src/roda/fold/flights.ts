@@ -1,11 +1,13 @@
-/** How a photo gets from its small place on the page to the large one, and back: folded on the way. */
+/** How a photo gets from its small place on the page to the large one, and back: folded or bent on the way. */
 import type { Move } from "gerak";
 import { clamp, mix, type Path, path } from "gerak/moves";
 import { io, out, type Pose, seg } from "../curves";
 import { assertNever } from "../never";
-import { type Folding, letter, paperPlane } from "./folding";
+import { letter, paperPlane } from "./folding";
+import type { Shape } from "./sheet";
 
-export type Flight = "plane" | "letter";
+export const FLIGHTS = ["plane", "letter", "wind"] as const;
+export type Flight = (typeof FLIGHTS)[number];
 
 /** A place for a photo: its middle, its width in px, and how it lies there. */
 export interface Place {
@@ -26,15 +28,18 @@ export interface Trip {
 }
 
 /** How long each takes from the page to the large place, in ms. The way back is shorter: by then you have seen it. */
-const LONG: Record<Flight, number> = { plane: 1500, letter: 950 };
+const LONG: Record<Flight, number> = { plane: 1500, letter: 950, wind: 1650 };
 const BACK = 0.62;
 
-export function foldingFor(flight: Flight, high: number): Folding {
+/** What happens to a sheet `high` times as high as it is wide. */
+export function shapeFor(flight: Flight, high: number): Shape {
   switch (flight) {
     case "plane":
-      return paperPlane(high);
+      return { kind: "folds", folding: paperPlane(high) };
     case "letter":
-      return letter(high);
+      return { kind: "folds", folding: letter(high) };
+    case "wind":
+      return { kind: "blows", high };
     default:
       return assertNever(flight);
   }
@@ -131,12 +136,107 @@ function letterAt({ from, to, H }: Trip): (u: number) => Pose {
   };
 }
 
+/** The radius of the swirl, in px. */
+const swirlOf = ({ W, H }: Trip) => Math.min(W * 0.25, H * 0.22);
+/** Where a swirl begins: over the page to `side`, and round from its top, -1, or its bottom, 1, whichever is nearer. */
+const swirlFrom = ({ from, W, H }: Trip) => ({ side: from.x < W / 2 ? 1 : -1, end: from.y < H * 0.37 ? -1 : 1 });
+/** Across the page, round in one swirl, and into its place. */
+function swirl(trip: Trip): Path {
+  const { from, to, W, H } = trip,
+    { side, end } = swirlFrom(trip),
+    r = swirlOf(trip),
+    x = W / 2 + side * W * 0.03,
+    y = H * 0.37;
+  const k = r * 0.5523; // a quarter of a circle as one curve
+  const [near, far] = [y + end * r, y - end * r];
+  return path([
+    { x0: from.x, y0: from.y, x1: mix(from.x, x, 0.35), y1: from.y, x2: x - k * 1.3 * side, y2: near, x3: x, y3: near },
+    { x0: x, y0: near, x1: x + k * side, y1: near, x2: x + r * side, y2: y + k * end, x3: x + r * side, y3: y },
+    { x0: x + r * side, y0: y, x1: x + r * side, y1: y - k * end, x2: x + k * side, y2: far, x3: x, y3: far },
+    { x0: x, y0: far, x1: x - k * 2.2 * side, y1: far, x2: to.x - side * W * 0.24, y2: to.y, x3: to.x, y3: to.y },
+  ]);
+}
+
+/** A gust lifts the photo by its corner and swirls it round. Then it sinks into its place and smooths out. */
+function windAt(trip: Trip): (u: number) => Pose {
+  const { from, to, W } = trip,
+    { side, end } = swirlFrom(trip),
+    way = swirl(trip);
+  return (u) => {
+    const at = way.sample(mix(seg(u, 0.06, 0.94), io(seg(u, 0.06, 0.94)), 0.75)),
+      blows = io(seg(u, 0, 0.16)) * (1 - io(seg(u, 0.7, 1))),
+      sinks = Math.sin(Math.PI * 2 * seg(u, 0.66, 1)) * (1 - seg(u, 0.66, 1));
+    return {
+      x: at.x + side * sinks * W * 0.05,
+      y: at.y,
+      scale: grow(from.w, to.w, io(seg(u, 0.22, 0.96))),
+      // It turns the same way round as it swirls.
+      rotate: mix(from.rotate, to.rotate - side * end * 360, io(seg(u, 0.06, 0.94))),
+      turnY: side * (360 * io(seg(u, 0.1, 0.78)) + 16 * sinks),
+      tiltX: 34 * Math.sin(Math.PI * 2 * seg(u, 0.08, 0.9)) * blows,
+      bend: 1.05 * blows + 0.42 * Math.sin(Math.PI * seg(u, 0.62, 1)),
+      wave: u * 23,
+      curl: 2.3 * Math.sin(Math.PI * seg(u, 0, 0.5)) - 1.3 * Math.sin(Math.PI * seg(u, 0.42, 0.95)),
+      axis: 48 + 210 * io(seg(u, 0.1, 0.95)),
+      lift: Math.sin(Math.PI * u) ** 0.7,
+    };
+  };
+}
+
 function flightOf(trip: Trip): (u: number) => Pose {
   switch (trip.flight) {
     case "plane":
       return planeAt(trip);
     case "letter":
       return letterAt(trip);
+    case "wind":
+      return windAt(trip);
+    default:
+      return assertNever(trip.flight);
+  }
+}
+
+/** A line that the wind draws in the air, along the way of the photo. */
+export interface Streak {
+  readonly kind: "streak";
+  readonly name: string;
+  readonly way: Path;
+  /** How far beside the way it runs, and how thick it is, in px. */
+  readonly beside: number;
+  readonly thick: number;
+  /** Where on the way it starts and ends at a share of the flight, as `tail` and `head`. */
+  readonly at: (u: number) => Pose;
+}
+/** How far beside the photo each one runs, as a share of the swirl's radius, and how far behind it. */
+const STREAKS = [
+  [-0.62, 0.02],
+  [-0.24, 0.1],
+  [0.2, 0.05],
+  [0.52, 0.13],
+] as const;
+function streaks(trip: Trip): Streak[] {
+  const way = swirl(trip);
+  return STREAKS.map(([beside, late]) => ({
+    kind: "streak",
+    name: "streak",
+    way,
+    beside: beside * swirlOf(trip),
+    thick: Math.max(2, trip.to.w * 0.009),
+    at: (u) => ({
+      z: -1,
+      head: mix(0.08, 0.94, io(seg(u, 0.02 + late, 0.8 + late))),
+      tail: mix(0.08, 0.94, io(seg(u, 0.12 + late, 0.86 + late))),
+    }),
+  }));
+}
+/** What flies along with the photo. */
+export function company(trip: Trip): readonly Streak[] {
+  switch (trip.flight) {
+    case "plane":
+    case "letter":
+      return [];
+    case "wind":
+      return streaks(trip);
     default:
       return assertNever(trip.flight);
   }

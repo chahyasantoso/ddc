@@ -31,7 +31,7 @@ Each layer only knows the ones above it.
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, and the place of each |
 | Page | `look.ts` `viewer.ts` `frame.ts` `main.ts` | Tapping, the photo held up, what goes round the story, and the one place where all parts are put together |
 
-`fold/` is a proposal that `/roda` does not use yet: photos that fold up, fly and open into a new gallery. `/roda-contoh` shows it. `folding.ts` is the geometry, `sheet.ts` draws it, `flights.ts` has the ways to fly, `album.ts` is the gallery, `sample.ts` the page.
+`fold/` is a proposal that `/roda` does not use yet: photos that fold up or swirl in the wind, and open into a new gallery. `/roda-contoh` shows it. `folding.ts` and `wind.ts` are the geometry of paper that folds and paper that bends, `sheet.ts` draws it, `flights.ts` has the ways to fly, `album.ts` is the gallery, `sample.ts` the page.
 
 `never.ts` has `assertNever`, the end of every switch over a union.
 

@@ -12,7 +12,8 @@ import { SECTIONS } from "../sections";
 import { readStory, sceneCopy } from "../story";
 import type { COLOR } from "../theme";
 import { createAlbum, type Look, type Shot } from "./album";
-import { drawSheet, type Sheet } from "./sheet";
+import { FLIGHTS, type Streak } from "./flights";
+import { drawInAir, type Sheet } from "./sheet";
 
 type Color = keyof typeof COLOR;
 interface Table {
@@ -35,9 +36,9 @@ const air = Object.assign(document.createElement("canvas"), { className: "air" }
 const engine = createEngine({
   clock: createFrameClock(),
   writer: routeWriters(
-    (n: HTMLElement | Sheet): n is HTMLElement => isDomNode(n),
+    (n: HTMLElement | Sheet | Streak): n is HTMLElement => isDomNode(n),
     createDomWriter() as never,
-    createCanvasWriter<Sheet>({ canvas: air, draw: drawSheet }) as never,
+    createCanvasWriter<Sheet | Streak>({ canvas: air, draw: drawInAir }) as never,
   ) as never,
 });
 obeyReducedMotion(engine);
@@ -45,7 +46,7 @@ const album = createAlbum({ engine, parent: document.body, air });
 const how = document.querySelector<HTMLFormElement>("#how")!;
 const look = (): Look => {
   const chosen = new FormData(how);
-  return { flight: chosen.get("flight") === "letter" ? "letter" : "plane", slow: chosen.has("slow") ? 3 : 1 };
+  return { flight: FLIGHTS.find((f) => f === chosen.get("flight")) ?? "plane", slow: chosen.has("slow") ? 3 : 1 };
 };
 
 for (const { section, title, ground, word } of TABLES) {
