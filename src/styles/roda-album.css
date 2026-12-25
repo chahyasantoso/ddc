@@ -1,0 +1,196 @@
+/* The photo gallery of RODA: a pile of prints on a table in the colour of the scene. The colours with a name come from
+   src/roda/theme.ts, and --ground from the scene. How it should look: DESIGN.md. */
+#stage > .album {
+  --print: var(--ink);
+  --sign: var(--cream);
+  inset: 0;
+  height: 100lvh;
+  z-index: 220;
+  overflow: hidden;
+  overflow: clip; /* or a focus could scroll it aside */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#stage > .album.dark {
+  --print: var(--cream);
+  --sign: var(--ink);
+}
+#stage > .album[hidden] {
+  display: none;
+}
+html.looking #mark {
+  visibility: hidden;
+}
+.album:focus {
+  outline: 0;
+}
+.album > * {
+  position: absolute;
+}
+/* Over the prints, which have levels 1 to 5. */
+.album > :is(.slip, .bon, button) {
+  z-index: 6;
+}
+.album .ground {
+  inset: 0;
+  background: var(--ground);
+  clip-path: circle(calc(var(--hr) * 1px) at calc(var(--hx) * 1px) calc(var(--hy) * 1px));
+  cursor: zoom-out;
+}
+/* The wheel, printed on the table. It turns when a photo passes. */
+.album .tyre {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 150vmin;
+  height: 150vmin;
+  margin: -62vmin 0 0 -75vmin;
+  border: 17vmin solid var(--print);
+  border-radius: 50%;
+  opacity: 0.09;
+}
+.album .tyre::before,
+.album .tyre::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.album .tyre::before {
+  inset: -21vmin;
+  border: 4.2vmin dashed var(--print);
+}
+.album .tyre::after {
+  inset: 5vmin;
+  border: 3vmin dotted var(--print);
+}
+.album .print {
+  margin: 0;
+  background: var(--paper);
+  box-shadow: 0 10px 26px rgba(20, 12, 4, 0.3);
+  will-change: transform;
+  cursor: grab;
+}
+.album .print :is(canvas, img) {
+  position: absolute;
+  left: var(--edge);
+  top: var(--edge);
+  width: calc(100% - 2 * var(--edge));
+  height: calc(100% - 2 * var(--edge));
+  object-fit: cover;
+}
+.album .print img {
+  animation: sharpen 0.2s;
+}
+@keyframes sharpen {
+  from {
+    opacity: 0;
+  }
+}
+.album .slip {
+  padding: 14px 18px 26px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(14px, 2.1svh, 20px);
+  line-height: 1.4;
+  font-weight: 500;
+  filter: drop-shadow(0 6px 8px rgba(20, 12, 4, 0.22));
+  /* torn off, like the receipt of a warung */
+  --tooth: 12px;
+  -webkit-mask: conic-gradient(from -45deg at 50% calc(100% - var(--tooth) / 2), #0000, #000 1deg 89deg, #0000 90deg)
+    50% calc(100% + 1px) / var(--tooth) 100%;
+}
+.album .slip b {
+  display: block;
+  margin-bottom: 4px;
+  font: 400 1.3em/1.2 "Bowlby One";
+}
+.album .slip p {
+  margin: 0;
+}
+.album .bon {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 5px 12px rgba(20, 12, 4, 0.28);
+  pointer-events: none;
+}
+.album .bon svg {
+  position: absolute;
+  inset: 0;
+}
+.album .bon text {
+  font: 700 11.5px "Gabarito Variable";
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  fill: var(--ink);
+}
+.album .bon path {
+  fill: none;
+}
+.album .bon span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 calc(var(--size) * 0.24) / 1 "Bowlby One";
+}
+.album .long span {
+  font-size: calc(var(--size) * 0.18);
+}
+.album button {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--print);
+  cursor: pointer;
+}
+.album button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border: solid var(--sign);
+  border-width: 0 0 4px 4px;
+  transform: translate(-32%, -50%) rotate(45deg);
+}
+.album .next::before {
+  transform: translate(-68%, -50%) rotate(225deg);
+}
+.album .shut {
+  left: max(3vw, 14px);
+  top: 14px;
+}
+.album .shut::before {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background:
+    linear-gradient(var(--sign) 0 0) 50% / 4px 100% no-repeat,
+    linear-gradient(var(--sign) 0 0) 50% / 100% 4px no-repeat;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.album :is(.prev, .next) {
+  top: calc(var(--row) - 52px);
+}
+.album .prev {
+  right: calc(max(3vw, 14px) + 64px);
+}
+.album .next {
+  right: max(3vw, 14px);
+}
+.album button:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+.album .air {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9;
+  pointer-events: none;
+}
