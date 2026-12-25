@@ -6,6 +6,7 @@ import {
   BoxGeometry, CanvasTexture, Color, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, type Object3D, PlaneGeometry, ShaderMaterial,
   SRGBColorSpace, Texture, Vector3, Vector4, type WebGLRenderer,
 } from "three";
+import type { Glimpse } from "./pictures";
 
 const CELL = { w: 160, h: 214, across: 8 };
 /** The white edge round a photo, and how thick the card is, as shares of its width. */
@@ -97,6 +98,8 @@ export const CARD_KEYS = {
   axis: (o: Object3D, a: number) => each(o, "uAxis", a),
   shown: (o: Object3D, a: number) => { o.visible = a > 0; },
   large: (o: Object3D, a: number) => { o.userData.large = a > 0; },
+  /** Which card lies over which: the higher one. */
+  level: (o: Object3D, a: number) => parts(o).forEach((m, k) => { m.renderOrder = a * 1000 + o.userData.index * 2 + k; }),
 };
 
 export function photoCards({ renderer, count, url, sharp, arrived }: Options) {
@@ -117,9 +120,11 @@ export function photoCards({ renderer, count, url, sharp, arrived }: Options) {
   const cards = Array.from({ length: count }, (_, i) => {
     const all = new Group(), dark = new Mesh(plane, shadowMaterial()), card = new Mesh(box, cardMaterial());
     all.name = `photo-${i}`;
+    all.userData.index = i;
     all.add(dark, card);
     all.visible = false;
-    [dark, card].forEach((m, k) => { m.renderOrder = i * 2 + k; m.frustumCulled = false; });
+    [dark, card].forEach((m) => { m.frustumCulled = false; });
+    CARD_KEYS.level(all, 0);
     return all;
   });
   const showSmall = (i: number) => {
@@ -189,6 +194,12 @@ export function photoCards({ renderer, count, url, sharp, arrived }: Options) {
 
   return {
     cards, shape, fill,
+    /** The best picture of photo i that is here now. */
+    glimpse(i: number): Glimpse {
+      const s = held.get(i);
+      if (s?.map) return { image: s.map.image as ImageBitmap, x: 0, y: 0, w: s.w, h: s.h };
+      return { image: sheet, ...cell(i), w: CELL.w, h: shape[i]! > 1 ? CELL.w * 0.75 : CELL.h };
+    },
     /** Sees to the sharp pictures, before each frame: those that show large, then those that will soon. */
     tend(dpr: number, soon: readonly number[]) {
       turn++;

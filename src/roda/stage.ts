@@ -34,8 +34,11 @@ export function createStage(canvas: HTMLCanvasElement) {
     }
   };
   const pictures = new Map<string, Promise<Texture>>();
+  const layers = { behind, front };
   return {
-    scene, behind, front, camera, render, renderer,
+    scene, camera, render, renderer,
+    /** Moves `o` to the layer behind the wheel or the one in front of it. */
+    put(o: Object3D, layer: keyof typeof layers) { if (o.parent !== layers[layer]) layers[layer].add(o); },
     /** Runs `fn` at the start of every drawing. */
     beforeEach(fn: () => void) { before = fn; },
     /** `tall` is the height the page is laid out for; the canvas may be taller once a phone's address bar goes away. */

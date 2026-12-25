@@ -10,6 +10,7 @@ import { CircleGeometry, Group, Mesh, MeshBasicMaterial, Object3D } from "three"
 import { sized } from "../ride/text";
 import { CARD_KEYS, photoCards } from "./cards";
 import { type Drop, drawDrop } from "./drops";
+import { type Glimpse, WIDTHS } from "./pictures";
 import { createStage } from "./stage";
 import {
   CARD, COLOR, giveWay, goodAt, type Ground, hop, io, KINDS, knocked, type Letter, orbAt, out, type Plan, type Pose, RIM, ROLLS, seg,
@@ -50,7 +51,12 @@ const LIST = [
 ];
 const SBY = [9, 10], NGJ = [11, 12, 13], WSB = [16, 14, 15], PWT = [17, 18, 19, 20, 21, 22], TSM = [40, 41, 42, 43, 39];
 const BDG = [44, 45, 46, 47, 48, 49, 50, 53, 52, 54, 55, 56, 57], LAYAR = [44, 47, 48, 54, 57]; // the second ones take turns on the big screen
+/** The page's level of the wheel. Paper and photos with a lower one lie behind it. */
+const WHEEL_LEVEL = 100;
 const CURUG = [24, 25, 31, 27, 32, 33, 26, 34, 35, 36, 37, 38];
+/** The photos of each section by id, in the order in which they show. */
+const SECTIONS = { sby: SBY, ngj: NGJ, wsb: WSB, pwt: PWT, curug: CURUG, tsm: TSM, bdg: BDG };
+type Section = keyof typeof SECTIONS;
 
 // --- Making nodes ----------------------------------------------------------------------------------------------------
 /** A stretch of the scroll and all that shows only there. Outside it the browser lets go of every drawing in it: a phone has room
@@ -142,7 +148,13 @@ async function start() {
   const drops = createCanvasWriter<Drop>({ canvas: wet, draw: drawDrop });
   const solid = createThreeWriter({
     render: three.render, view: { camera: three.camera, canvas: gl },
-    custom: { kind: (o, k) => { o.children[0]!.children.forEach((c, i) => (c.visible = i === k)); }, dark: (o, a) => three.darken(o, a), ...CARD_KEYS },
+    custom: {
+      ...CARD_KEYS,
+      kind: (o, k) => { o.children[0]!.children.forEach((c, i) => (c.visible = i === k)); },
+      dark: (o, a) => three.darken(o, a),
+      // A card behind the wheel is drawn before it, one in front after it.
+      level: (o, z) => { CARD_KEYS.level(o, z); three.put(o, z > WHEEL_LEVEL ? "front" : "behind"); },
+    },
   });
   type Node = HTMLElement | Object3D | Drop | Ghost;
   const unseen = { write() {}, detach() {} };
@@ -385,23 +397,33 @@ async function start() {
   when(V.nightIn, () => jolt(nasgor, () => words.nasgor, () => plan.nasgor, 1.0));
 
   // --- Paper that stands up in the wheel's wake ------------------------------------------------------------------------------
-  interface Prop { src: string; x: number; foot: number; h: number; z: number; sway?: number; flip?: boolean; late?: number }
-  const RATIO: Record<string, number> = { tanaman: 928 / 428, kelapa: 438 / 598, rumah: 648 / 364, tugu: 268 / 628, awan: 358 / 178, tenda: 1228 / 788, lampu: 1228 / 218, pakis: 548 / 448, "pakis-muda": 548 / 448, pisang: 648 / 668, monstera: 648 / 628, gapura: 1228 / 928, "gapura-tinggi": 828 / 1348, cipratan: 828 / 528, gunung: 1228 / 548, parasol: 548 / 748, kaleng: 388 / 508, botol: 248 / 368, uap: 348 / 488 };
-  const paper = (k: Ground | "soto", props: () => Prop[], v: Moved<Node>, leave: (v: number, x: number, i: number) => Pose) => {
+  interface Prop {
+    src: string; x: number; foot: number; h: number; z: number; sway?: number; flip?: boolean; late?: number;
+    /** How far it goes for each px the camera goes down: below 1 it is far off, above 1 it is close by. */
+    depth?: number;
+    /** How far it slides out to its own side when the jungle opens, as a share of the page's width. */
+    aside?: number;
+    /** So close to the eye that it is out of the light. */
+    dim?: boolean;
+  }
+  const RATIO: Record<string, number> = { tanaman: 928 / 428, kelapa: 438 / 598, rumah: 648 / 364, tugu: 268 / 628, awan: 358 / 178, tenda: 1228 / 788, lampu: 1228 / 218, pakis: 548 / 448, "pakis-muda": 548 / 448, pisang: 1108 / 688, monstera: 648 / 628, gapura: 1228 / 928, rimba: 1428 / 548, "gapura-tinggi": 828 / 1348, cipratan: 828 / 528, gunung: 1228 / 548, parasol: 548 / 748, kaleng: 388 / 508, botol: 248 / 368, uap: 348 / 488 };
+  const paper = (k: Ground | "soto", props: () => Prop[], v: Moved<Node>, leave: (v: number, q: Prop, i: number) => Pose) => {
     props().forEach((_, i) => {
-      const node = make("paper", `<img src="/roda/${props()[i]!.src}.webp" alt="" decoding="sync">`);
+      const node = make(props()[i]!.dim ? "paper dim" : "paper", `<img src="/roda/${props()[i]!.src}.webp" alt="" decoding="sync">`);
       const place = () => { const q = props()[i]!; const w = q.h * RATIO[q.src]!; node.style.cssText += `;left:${q.x - w / 2}px;top:${q.foot - q.h}px;width:${w}px;height:${q.h}px`; if (q.flip) (node.firstElementChild as HTMLElement).style.transform = "scaleX(-1)"; };
       place();
       refit.push(place);
       engine.derive(node, [v, gaze], (p, g) => {
         const q = props()[i]!;
         const up = wake(wakes(k, q.x, q.foot, p.v!, q.late ?? 0, 18));
-        const bye = leave(p.v!, q.x, i);
+        const bye = leave(p.v!, q, i);
         return { z: bye.z ?? q.z, perspective: plan.H * 1.6, x: (bye.x ?? 0) + g.x! * (q.sway ?? 0), y: bye.y ?? 0, rotate: (bye.rotate ?? 0) + g.x! * (q.sway ?? 0) * 0.1, rotateX: up.rotateX!, opacity: up.opacity! * (bye.opacity ?? 1) };
       });
     });
   };
   const sweep = (k: Ground, over: number) => (v: number, x: number, i: number, y = plan.H * 0.7): Pose => (v < V[k] ? {} : { ...thrown(k, x, y, v, i), z: over });
+  /** The same for a prop. */
+  const swept = (k: Ground, over: number) => (v: number, q: Prop, i: number) => sweep(k, over)(v, q.x, i);
   /** The place in a word that its round thing leaves empty while it is out on the page. */
   const hole = (cls: string, slot: () => Slot, v: Moved<Node>, from: number, leave: (v: number, c: Slot) => Pose) => {
     const node = make(`hole ${cls}`);
@@ -488,7 +510,7 @@ async function start() {
     return phone
       ? [{ src: "kaleng", x: W * 0.86, foot: H * 0.95, h: H * 0.09, z: 45, late: 8 }, { src: "botol", x: W * 0.71, foot: H * 0.95, h: H * 0.07, z: 45, late: 5 }]
       : [{ src: "kaleng", x: W * 0.465, foot: H * 0.935, h: H * 0.23, z: 45, sway: 8, late: 4 }, { src: "botol", x: W * 0.395, foot: H * 0.94, h: H * 0.18, z: 46, sway: 12, late: 2 }];
-  }, sotV, sweep("jungle", 54));
+  }, sotV, swept("jungle", 54));
   // Steam over both plates.
   const steamT = awake(V.sotoIn, V.jungle);
   [0, 1, 2, 3].forEach((k) => {
@@ -519,6 +541,7 @@ async function start() {
   });
 
   const DEEP = 4.4; // screens from the gate to the pool
+  const GATE = 0.78; // how far off the gate stands, with the word on it
   const cam = (v: number) => plan.H * DEEP * seg(v, V.fall + 4, V.splash) ** 1.35;
   act = ACT.jungle;
   const junV = between(V.jungle, V.pool + 6);
@@ -526,7 +549,7 @@ async function start() {
     const v = p.v!;
     const up = wake(wakes("jungle", l.x, l.y, v, 5 + i));
     const hang = Math.sin(seg(v, V.loose, V.fall + 20) * 9 + i) * 3 * seg(v, V.loose, V.loose + 8);
-    return { z: 56, perspective: plan.H * 1.4, y: -cam(v), rotate: hang, rotateX: up.rotateX!, opacity: v > V.fall + 130 ? 0 : up.opacity! };
+    return { z: 56, perspective: plan.H * 1.4, y: -cam(v) * GATE, rotate: hang, rotateX: up.rotateX!, opacity: v > V.fall + 130 ? 0 : up.opacity! };
   });
   when(V.jungleIn, () => jolt(gomblang, () => words.gomblang, () => plan.gomblang, 0.5));
 
@@ -537,7 +560,7 @@ async function start() {
     return phone
       ? [{ src: "awan", x: W * 0.8, foot: H * 0.09, h: H * 0.06, z: 11 }, { src: "tugu", x: W * 0.12, foot: f, h: H * 0.34, z: 11 }, { src: "rumah", x: W * 0.76, foot: f, h: H * 0.16, z: 11 }, { src: "tanaman", x: W * 0.36, foot: f + 4, h: H * 0.13, z: 13 }, { src: "kelapa", x: W * 0.97, foot: f + 6, h: H * 0.4, z: 13, sway: 14 }]
       : [{ src: "awan", x: W * 0.2, foot: H * 0.13, h: H * 0.13, z: 11, sway: -10 }, { src: "awan", x: W * 0.62, foot: H * 0.1, h: H * 0.09, z: 11, sway: -16, flip: true }, { src: "tugu", x: W * 0.265, foot: f, h: H * 0.58, z: 11 }, { src: "rumah", x: W * 0.11, foot: f, h: H * 0.3, z: 12 }, { src: "tanaman", x: W * 0.46, foot: f + 4, h: H * 0.27, z: 12 }, { src: "rumah", x: W * 0.83, foot: f, h: H * 0.27, z: 12, flip: true }, { src: "kelapa", x: W * 0.62, foot: f + 6, h: H * 0.5, z: 11, sway: 10 }, { src: "kelapa", x: W * 0.985, foot: f + 8, h: H * 0.5, z: 13, sway: 22, flip: true }];
-  }, gasV, sweep("night", 23));
+  }, gasV, swept("night", 23));
 
   act = ACT.nasgor;
   paper("night", () => {
@@ -545,18 +568,44 @@ async function start() {
     return phone
       ? [{ src: "lampu", x: W * 0.62, foot: W * 0.16, h: W * 0.17, z: 21 }, { src: "tenda", x: W * 0.5, foot: H * 0.775, h: H * 0.27, z: 22 }]
       : [{ src: "lampu", x: W * 0.36, foot: W * 0.08, h: W * 0.09, z: 21 }, { src: "lampu", x: W * 0.86, foot: W * 0.08, h: W * 0.09, z: 21, flip: true }, { src: "tenda", x: t.x, foot: H * 0.95, h: H * 0.54, z: 22 }];
-  }, nasV, sweep("market", 33));
+  }, nasV, swept("market", 33));
 
-  const lift = (v: number): Pose => ({ y: -cam(v), opacity: v > V.fall + 150 ? 0 : 1 });
+  /** The camera goes down past the plants. The near ones rush by and slide apart, the far ones hardly stir. */
+  const parted = (v: number, q: Prop): Pose => ({
+    x: Math.sign(q.x - plan.W / 2) * (q.aside ?? 0) * plan.W * io(seg(v, V.fall - 10, V.fall + 66)),
+    y: -cam(v) * (q.depth ?? 1),
+    opacity: v > V.fall + 150 ? 0 : 1,
+  });
   act = ACT.jungle;
   paper("jungle", () => {
     const { H, W, phone } = plan;
-    const list: Prop[] = [phone ? { src: "gapura-tinggi", x: W / 2, foot: H * 0.95, h: W * 0.98 / RATIO["gapura-tinggi"]!, z: 55 } : { src: "gapura", x: W / 2, foot: H * 0.95, h: H * 0.93, z: 55 }];
-    const plants: Prop[] = phone
-      ? [{ src: "pisang", x: W * 0.02, foot: H * 0.72, h: H * 0.4, z: 52, sway: 8 }, { src: "pisang", x: W * 1.0, foot: H * 0.66, h: H * 0.36, z: 52, sway: 8, flip: true }, { src: "monstera", x: W * 0.94, foot: H * 1.02, h: H * 0.3, z: 120, sway: 22 }, { src: "pakis", x: W * 0.1, foot: H * 1.02, h: H * 0.25, z: 120, sway: 20 }, { src: "pakis-muda", x: W * 0.55, foot: H * 1.04, h: H * 0.16, z: 121, sway: 30 }]
-      : [{ src: "pisang", x: W * 0.09, foot: H * 0.98, h: H * 0.86, z: 52, sway: 8 }, { src: "pisang", x: W * 0.92, foot: H * 0.96, h: H * 0.8, z: 52, sway: 8, flip: true }, { src: "kelapa", x: W * 0.2, foot: H * 0.95, h: H * 0.8, z: 51, sway: 5 }, { src: "kelapa", x: W * 0.8, foot: H * 0.95, h: H * 0.7, z: 51, sway: 5, flip: true }, { src: "monstera", x: W * 0.9, foot: H * 1.05, h: H * 0.52, z: 120, sway: 26 }, { src: "pakis", x: W * 0.08, foot: H * 1.05, h: H * 0.42, z: 120, sway: 24 }, { src: "pakis-muda", x: W * 0.27, foot: H * 1.06, h: H * 0.28, z: 121, sway: 34 }, { src: "pakis-muda", x: W * 0.72, foot: H * 1.07, h: H * 0.26, z: 121, sway: 36, flip: true }];
-    return [...list, ...plants];
-  }, junV, lift);
+    return phone
+      ? [
+        { src: "rimba", x: W / 2, foot: H * 1.02, h: H * 0.46, z: 51, depth: 0.25 },
+        { src: "gapura-tinggi", x: W / 2, foot: H * 0.95, h: W * 0.98 / RATIO["gapura-tinggi"]!, z: 55, depth: GATE },
+        { src: "pisang", x: W * 0.02, foot: H * 0.72, h: H * 0.4, z: 52, sway: 8, depth: 0.5, aside: 0.12 },
+        { src: "pisang", x: W * 1.0, foot: H * 0.66, h: H * 0.36, z: 52, sway: 8, flip: true, depth: 0.5, aside: 0.12 },
+        { src: "monstera", x: W * 0.94, foot: H * 1.02, h: H * 0.3, z: 120, sway: 22, depth: 1.25, aside: 0.5 },
+        { src: "pakis", x: W * 0.1, foot: H * 1.02, h: H * 0.25, z: 120, sway: 20, depth: 1.3, aside: 0.55 },
+        { src: "pakis-muda", x: W * 0.55, foot: H * 1.04, h: H * 0.16, z: 121, sway: 30, depth: 1.5, aside: 0.7 },
+        { src: "pisang", x: W * 0.2, foot: H * 2.0, h: H * 0.56, z: 122, sway: 40, depth: 2.3, aside: 0.62, dim: true },
+        { src: "monstera", x: W * 0.86, foot: H * 2.25, h: H * 0.5, z: 122, sway: 40, depth: 2.3, aside: 0.5, dim: true },
+      ]
+      : [
+        { src: "rimba", x: W / 2, foot: H * 0.98, h: Math.max(H * 0.72, W * 0.42), z: 51, depth: 0.25 },
+        { src: "gapura", x: W / 2, foot: H * 0.95, h: H * 0.93, z: 55, depth: GATE },
+        { src: "pisang", x: W * 0.09, foot: H * 0.98, h: H * 0.86, z: 52, sway: 8, depth: 0.55, aside: 0.1 },
+        { src: "pisang", x: W * 0.92, foot: H * 0.96, h: H * 0.8, z: 52, sway: 8, flip: true, depth: 0.55, aside: 0.1 },
+        { src: "kelapa", x: W * 0.2, foot: H * 0.95, h: H * 0.8, z: 51, sway: 5, depth: 0.4, aside: 0.05 },
+        { src: "kelapa", x: W * 0.8, foot: H * 0.95, h: H * 0.7, z: 51, sway: 5, flip: true, depth: 0.4, aside: 0.05 },
+        { src: "monstera", x: W * 0.9, foot: H * 1.05, h: H * 0.52, z: 120, sway: 26, depth: 1.25, aside: 0.3 },
+        { src: "pakis", x: W * 0.08, foot: H * 1.05, h: H * 0.42, z: 120, sway: 24, depth: 1.3, aside: 0.3 },
+        { src: "pakis-muda", x: W * 0.27, foot: H * 1.06, h: H * 0.28, z: 121, sway: 34, depth: 1.5, aside: 0.45 },
+        { src: "pakis-muda", x: W * 0.72, foot: H * 1.07, h: H * 0.26, z: 121, sway: 36, flip: true, depth: 1.5, aside: 0.45 },
+        { src: "pisang", x: W * 0.22, foot: H * 2.1, h: H * 0.98, z: 122, sway: 60, depth: 2.3, aside: 0.42, dim: true },
+        { src: "monstera", x: W * 0.84, foot: H * 2.3, h: H * 0.95, z: 122, sway: 60, depth: 2.3, aside: 0.36, dim: true },
+      ];
+  }, junV, parted);
 
   // --- You, cut out of your own photo ---------------------------------------------------------------------------------------
   act = ACT.gaspol;
@@ -596,7 +645,7 @@ async function start() {
       return { z: 60, x: g.x! * 20, y: c < plan.H ? plan.H - c : -((c - plan.H) % (T * k)), opacity: p.v! > V.fall && p.v! < V.pool + 4 ? 1 : 0 };
     });
   };
-  const falls = make("falls", [["air-3", 0.2, 26], ["air-3", 0.8, 31], ["air-2", 0.33, 40], ["air-2", 0.67, 44], ["air-1", 0.5, 62]].map(([s, x]) => `<i style="--x:${x};background-image:url('/roda/${s}.webp')" class="${s}"></i>`).join(""));
+  const falls = make("falls", [["air-3", 0.2, 26], ["air-3", 0.8, 31], ["air-2", 0.33, 40], ["air-2", 0.67, 44], ["air-1", 0.5, 62]].map(([s, x]) => `<i style="--hx:${x};background-image:url('/roda/${s}.webp')" class="${s}"></i>`).join(""));
   engine.derive(falls, [junV], (p) => ({ z: 58, y: Math.max(0, plan.H - cam(p.v!)), opacity: p.v! > V.fall && p.v! < V.pool + 4 ? 1 : 0 }));
   [...falls.children].forEach((n, i) => engine.derive(n as HTMLElement, [fallT, junV], (t, p) => {
     const tile = 900 * (plan.phone ? 0.6 : 1);
@@ -615,10 +664,11 @@ async function start() {
     place();
     refit.push(place);
     engine.derive(node, [junV, gaze], (p, g) => {
-      const top = plan.H * y - cam(p.v!); // how far its foot still is below the screen's
+      const near = i % 2; // every other one grows on this side of the falls, and goes by faster
+      const top = (plan.H * y - cam(p.v!)) * (near ? 1.45 : 1); // how far its foot still is below the screen's
       const u = clamp(-top / (plan.H * 0.3), 0, 1);
       const up = wake(u);
-      return { z: 61 + (i % 2) * 60, perspective: 1200, x: g.x! * 30, y: top, rotate: x < 0.5 ? 16 : -16, rotateX: up.rotateX!, opacity: top < -plan.H * 1.6 ? 0 : up.opacity! };
+      return { z: 61 + near * 60, perspective: 1200, x: g.x! * (near ? 44 : 20) + near * (x < 0.5 ? -1 : 1) * plan.W * 0.14 * clamp(-top / plan.H - 0.45, 0, 1), y: top, rotate: x < 0.5 ? 16 : -16, rotateX: up.rotateX!, opacity: top < -plan.H * 1.6 ? 0 : up.opacity! };
     });
   });
 
@@ -790,29 +840,38 @@ async function start() {
   // --- The photos ------------------------------------------------------------------------------------------------------------------
   // In the paper scenes a photo is a flat print that stands among the paper. On the falls, in the pool and on the last wheel it is a
   // card with a body, drawn beside the wheel in 3D. There it bends in the wind, and all 48 weigh less than as many flat ones.
-  const home = photos.map((p) => ({ sby: SBY.indexOf(p.id), ngj: NGJ.indexOf(p.id), wsb: WSB.indexOf(p.id), pwt: PWT.indexOf(p.id), curug: CURUG.indexOf(p.id), tsm: TSM.indexOf(p.id), bdg: BDG.indexOf(p.id) }));
+  const perSection = <T>(of: (ids: readonly number[]) => T) => Object.fromEntries(Object.entries(SECTIONS).map(([k, ids]) => [k, of(ids)])) as Record<Section, T>;
+  /** Which photo of each section photo i is, or -1. */
+  const home = photos.map((p) => perSection((ids) => ids.indexOf(p.id)));
+  const members = perSection((ids) => ids.map((id) => photos.findIndex((p) => p.id === id)).filter((i) => i >= 0));
+  const everyone = photos.map((_, i) => i);
   const away = photos.map(() => ({ a: chance() * TAU, r: 0.9 + chance() * 0.5, turn: (chance() - 0.5) * 300 }));
   const small = Math.min(screen.width, screen.height) < 600;
   const solidCards = photoCards({
     renderer: three.renderer, count: photos.length, url: (i, w) => sized(photos[i]!.url, w),
-    sharp: small ? { width: 512, most: 13 } : { width: 720, most: 16 }, arrived: () => { shapes.set(shapes.current + 1); engine.draw(); },
+    sharp: small ? { width: WIDTHS[1], most: 13 } : { width: WIDTHS[2], most: 16 }, arrived: () => { shapes.set(shapes.current + 1); engine.draw(); },
   });
   /** Counts the pictures that came in: their shapes are known only then. */
   const shapes = engine.value(0);
   const shaped = engine.element(new Ghost("shapes"), { n: 0 });
   shaped.run((n) => ({ n }), {}, { time: shapes });
   const shape = solidCards.shape;
-  solidCards.cards.forEach((o, i) => (CURUG.indexOf(photos[i]!.id) % 3 > 0 ? three.behind : three.front).add(o));
-  let soon: number[] = [];
-  three.beforeEach(() => solidCards.tend(Math.min(devicePixelRatio || 1, 2), soon));
-  void solidCards.fill(photos.map((_, i) => i));
+  solidCards.cards.forEach((o) => three.put(o, "front"));
+  /** The photos that will show large in a moment, so that their sharp pictures come ahead of them. */
+  const soon = (): readonly number[] => {
+    if (now > V.near - 30) return [0, 1, -1, 2, -2, 3].map((d) => (lit.n + d + N) % N);
+    if (now > V.jungle && now < V.shut) return members.curug;
+    return now > V.night && now < V.market ? members.ngj : [];
+  };
+  three.beforeEach(() => solidCards.tend(Math.min(devicePixelRatio || 1, 2), soon()));
+  void solidCards.fill(everyone);
 
   // The flat prints: how wide each gets at most in its scene, so that none is drawn larger than it shows.
-  const flatOf = photos.flatMap((_, i) => { const h = home[i]!; const of = h.sby >= 0 ? ACT.gaspol : h.ngj >= 0 ? ACT.nasgor : h.wsb >= 0 ? ACT.wonosobo : h.pwt >= 0 ? ACT.soto : h.tsm >= 0 ? ACT.baso : h.bdg >= 0 ? ACT.ngoding : undefined; return of ? [{ i, of }] : []; });
+  const flatOf = photos.flatMap((_, i) => { const h = home[i]!; const of = h.sby >= 0 ? ACT.gaspol : h.wsb >= 0 ? ACT.wonosobo : h.pwt >= 0 ? ACT.soto : h.tsm >= 0 ? ACT.baso : h.bdg >= 0 ? ACT.ngoding : undefined; return of ? [{ i, of }] : []; });
   const widest = (i: number) => {
     const { W, H, phone } = plan, h = home[i]!;
     if (h.bdg >= 0) return LAYAR.includes(photos[i]!.id) ? screenAt().cw : rowOf(phone ? 2 : 1).w;
-    return h.sby >= 0 ? (phone ? W * 0.33 : H * 0.27) : h.ngj >= 0 ? (phone ? W * 0.42 : H * 0.33) : h.wsb >= 0 ? (phone ? W * 0.43 : H * 0.325) : h.pwt >= 0 ? strip(0).w * (phone ? 1.5 : 1.13) : phone ? W * 0.4 : H * 0.27;
+    return h.sby >= 0 ? (phone ? W * 0.33 : H * 0.27) : h.wsb >= 0 ? (phone ? W * 0.43 : H * 0.325) : h.pwt >= 0 ? strip(0).w * (phone ? 1.5 : 1.13) : phone ? W * 0.4 : H * 0.27;
   };
   const base: number[] = photos.map(() => 260);
   const flat = flatOf.map(({ i, of }) => {
@@ -828,9 +887,9 @@ async function start() {
     if (img.src) return;
     img.onload = () => { flat[k]!.classList.toggle("wide", img.naturalWidth > img.naturalHeight); void img.decode().catch(() => {}); };
     img.onerror = () => { img.removeAttribute("src"); setTimeout(() => loadFlat(k), 4000); };
-    img.src = sized(photos[i]!.url, small ? 480 : 720);
+    img.src = sized(photos[i]!.url, small ? WIDTHS[1] : WIDTHS[2]);
   };
-  const early: Act[] = [ACT.gaspol, ACT.nasgor, ACT.wonosobo];
+  const early: Act[] = [ACT.gaspol, ACT.wonosobo];
   flatOf.forEach(({ of }, k) => early.includes(of) && loadFlat(k));
   setTimeout(() => flatOf.forEach((_, k) => loadFlat(k)), 1800);
 
@@ -851,8 +910,8 @@ async function start() {
     const b = sweep("night", 26)(v, W * to[0]!, k + 3);
     return pose(x + (b.x ?? 0), y + (b.y ?? 0), w * mix(0.25, 1, e), { z: b.z ?? (u < 0.45 ? 11 : 16), rotate: (1 - e) * -420 + [-5, 6][k]! + (b.rotate ?? 0), rotateY: (1 - e) * 120 });
   };
-  const inNganjuk = (k: number, v: number): Pose => {
-    // Standing on the edge of a turning table.
+  const inNganjuk = (k: number, v: number, wind: number): Pose => {
+    // Standing on the edge of a turning table, and curved with it: bulging out in front, hollow at the back.
     const { W, H, phone, table: t } = plan;
     const u = seg(v, V.table + 22 + k * 7, V.table + 52 + k * 7);
     if (u <= 0) return hidden;
@@ -866,7 +925,7 @@ async function start() {
     const e = out(u);
     const x = t.x + Math.cos(a) * rx, y = t.y + Math.sin(a) * ry + H * 0.055 - w * 0.36;
     const b = sweep("market", 34)(v, x, k + 1, y);
-    return pose(mix(t.x, x, e) + (b.x ?? 0), mix(-H * 0.3, y, e) - Math.sin(Math.PI * e) * H * 0.1 + (b.y ?? 0), w, { z: v >= V.market ? 34 : near > 0.5 ? 110 + Math.round(near * 9) : 25 + Math.round(near * 9), rotate: (1 - e) * 200 + (b.rotate ?? 0), rotateY: -Math.cos(a) * 34 });
+    return pose(mix(t.x, x, e) + (b.x ?? 0), mix(-H * 0.3, y, e) - Math.sin(Math.PI * e) * H * 0.1 + (b.y ?? 0), w, { z: v >= V.market ? 34 : near > 0.5 ? 110 + Math.round(near * 9) : 25 + Math.round(near * 9), rotate: (1 - e) * 200 + (b.rotate ?? 0), rotateX: 20 * e, rotateY: -Math.cos(a) * 38, bend: Math.sin(a) * 1.5 * e + (1 - e) * 1.6 + wind * 0.6, axis: 0.22 * Math.cos(a) + (1 - e) * 0.9 });
   };
   const onMat = (k: number, v: number): Pose => {
     // Laid out on the mat like the goods beside it. Each stands up when it is its turn.
@@ -935,7 +994,8 @@ async function start() {
   };
   const inDrain = (k: number, v: number, t: number): Pose => {
     const q = onPool(k, v, t), d = drained(v, q.x!, q.y!, k * 1.2);
-    return d.u >= 1 ? hidden : { ...q, x: d.x, y: d.y, scale: q.scale! * d.k, rotate: q.rotate! + d.turn, bend: mix(q.bend!, 2.4, d.u) };
+    // The drain is under the tube, so what goes down it goes under the tube too.
+    return d.u >= 1 ? hidden : { ...q, z: d.u > 0 ? WHEEL_LEVEL - 1 : q.z!, x: d.x, y: d.y, scale: q.scale! * d.k, rotate: q.rotate! + d.turn, bend: mix(q.bend!, 2.4, d.u) };
   };
   const N = photos.length;
   const pitch = 360 / N;
@@ -956,7 +1016,6 @@ async function start() {
   const flatAt = (i: number, v: number, sw: number): Pose => {
     const at = home[i]!;
     if (at.sby >= 0 && v > V.coralIn && v < V.night + 96) return inSurabaya(at.sby, v);
-    if (at.ngj >= 0 && v > V.table && v < V.market + 90) return inNganjuk(at.ngj, v);
     if (at.wsb >= 0 && v > V.market && v < V.soto + 14) return onMat(at.wsb, v);
     if (at.pwt >= 0 && v > V.renteng && v < V.jungle + 98) return inWarung(at.pwt, v, sw);
     if (at.tsm >= 0 && v > V.pop && v < V.code + 50) return inFan(at.tsm, v);
@@ -966,6 +1025,7 @@ async function start() {
   /** Where photo i is as a card with a body. */
   const solidAt = (i: number, v: number, t: number, hand: number, gust: number): Pose => {
     const at = home[i]!;
+    if (at.ngj >= 0 && v > V.table && v < V.market + 90) return inNganjuk(at.ngj, v, gust);
     if (v <= V.ring) return at.curug < 0 || v <= V.fall || v >= V.shut ? hidden : v < V.pool - 6 + at.curug * 3.4 ? inFalls(at.curug, v, gust) : inDrain(at.curug, v, t);
     // On the wheel of photos.
     const z = zoomAt(plan, v), deg = ((((i * pitch + spinAt(v) + (v > V.near ? pushed(hand) : 0)) % 360) + 540) % 360) - 180;
@@ -985,22 +1045,19 @@ async function start() {
   engine.deriveAll(flat, [page, warungT, up], (p, sw, l) => flatOf.map(({ i }) => { const q = l.n === i ? hidden : flatAt(i, p.v!, sw.t!); const { bend: _b, axis: _a, ...rest } = q; return { ...rest, scale: q.scale! / (q.opacity ? base[i]! : 1) }; }));
   engine.deriveAll(solidCards.cards, [page, poolT, push, late, wind, up, shaped], (p, t, h, s, g, l) => photos.map((_, i) => {
     const q = l.n === i ? hidden : solidAt(i, p.v!, t.t!, h.x!, gustOf(p.v!, s.v!) + g.a!);
-    return { x: q.x! - plan.W / 2, y: plan.H / 2 - q.y!, scale: q.scale!, rotate: -q.rotate!, rotateX: -q.rotateX!, rotateY: q.rotateY!, bend: q.bend!, axis: q.axis!, shown: q.opacity!, large: p.v! < V.ring || p.v! > V.near ? 1 : 0 };
+    return { x: q.x! - plan.W / 2, y: plan.H / 2 - q.y!, scale: q.scale!, rotate: -q.rotate!, rotateX: -q.rotateX!, rotateY: q.rotateY!, bend: q.bend!, axis: q.axis!, shown: q.opacity!, level: q.z!, large: p.v! < V.ring || p.v! > V.near ? 1 : 0 };
   }));
-  // Sharp pictures are asked for a little before the cards that need them come by.
-  when(V.jungle, () => { soon = CURUG.map((id) => photos.findIndex((p) => p.id === id)); three.render(); });
-  when(V.shut, () => { soon = []; });
 
   // --- The last sheet, round like the wheel -----------------------------------------------------------------------------------------
   // It is drawn behind the wheel in 3D: as paper it would be the largest drawing of the whole page.
   const disc = new Mesh(new CircleGeometry(1, 180), new MeshBasicMaterial({ color: COLOR.yellow, toneMapped: false, depthTest: false, depthWrite: false }));
   disc.renderOrder = -1;
-  three.behind.add(disc);
+  three.put(disc, "behind");
   engine.derive(disc, [between(V.ring - 2, V.ringIn + 10)], (p) => {
     const u = io(seg(p.v!, V.ring, V.ring + 46));
     return { x: plan.ngoding.x - plan.W / 2, y: plan.H / 2 - plan.ngoding.y, scale: Math.max(0.0001, Math.hypot(plan.W, plan.tall * 1.05) * u), shown: u > 0 && p.v! < V.ringIn ? 1 : 0 };
   });
-  engine.derive(gl, [page], (p) => ({ z: p.v! > V.ring - 14 ? 180 : p.v! > V.basoEnd ? 170 : p.v! > V.drain ? 150 : p.v! > V.splash + 10 ? 130 : 100 }));
+  engine.derive(gl, [page], (p) => ({ z: p.v! > V.ring - 14 ? 180 : p.v! > V.basoEnd ? 170 : p.v! > V.drain ? 150 : p.v! > V.splash + 10 ? 130 : WHEEL_LEVEL }));
 
   // --- Words to read ----------------------------------------------------------------------------------------------------------------
   const say = (cls: string, html: string, a: number, b: number, color: string) => {
@@ -1029,7 +1086,6 @@ async function start() {
       const n = (((Math.round(-(spinAt(p.v!) + pushed(h.x!)) / pitch) % N) + N) % N);
       if (n !== lit.n) {
         lit.n = n;
-        soon = [0, 1, -1, 2, -2, 3].map((d) => (n + d + N) % N);
         const q = photos[n]!;
         cap2.firstElementChild!.textContent = q.stop;
         cap2.lastElementChild!.textContent = q.caption.replace(/\*/g, "");
@@ -1075,22 +1131,32 @@ async function start() {
     });
     return best;
   };
+  /** The best picture of photo i that is loaded already. */
+  const glimpse = (i: number): Glimpse => {
+    const image = flat[flatOf.findIndex((f) => f.i === i)]?.querySelector("img");
+    return image?.complete && image.naturalWidth ? { image, x: 0, y: 0, w: image.naturalWidth, h: image.naturalHeight } : solidCards.glimpse(i);
+  };
+  /** The photos that share the page with photo i now: those of its section, and on the last wheel all of them. */
+  const among = (i: number) => (now > V.ring ? everyone : Object.values(members).find((m) => m.includes(i)) ?? everyone);
   const viewer = createViewer({
     engine: engine as never, parent: stage, photos: photos.map((p) => ({ ...p, caption: p.caption.replace(/\*/g, "") })), shape: (i) => shape[i]!,
-    url: (i, w) => sized(photos[i]!.url, w), from: whereIs, lift: (i) => lifted.set(i),
+    glimpse, from: whereIs, lift: (i) => lifted.set(i),
   });
+  const look = (i: number) => viewer.open(i, among(i));
   refit.push(() => viewer.refit());
   stage.addEventListener("click", (e) => {
-    if (viewer.up >= 0 || (e.target as HTMLElement).closest(".viewer, .again")) return;
+    if (viewer.isOpen || (e.target as HTMLElement).closest(".viewer, .again")) return;
     // On the last wheel a card at the side comes to the middle first.
     const side = now > V.nearIn ? Math.round((e.clientX - plan.W / 2) / (CARD * plan.hub.r * plan.near * 1.1)) : 0;
     if (side) return turnBy(side);
     const i = photoAt(e.clientX, e.clientY);
-    if (i >= 0) viewer.open(i);
+    if (i >= 0) look(i);
   });
-  if (!touch) stage.addEventListener("pointermove", (e) => { if (viewer.up < 0 && !handOnWheel.held) stage.classList.toggle("over", (now > V.nearIn ? e.clientY < plan.top + plan.hub.r : true) && photoAt(e.clientX, e.clientY) >= 0); }, { passive: true });
-  addEventListener("keydown", (e) => { if (viewer.up < 0 && now > V.nearIn && e.key === "Enter" && (e.target === document.body || e.target === document.documentElement)) viewer.open(lit.n); });
-  addEventListener("keydown", (e) => { if (viewer.up < 0 && now > V.nearIn && (e.key === "ArrowRight" || e.key === "ArrowLeft")) turnBy(e.key === "ArrowRight" ? 1 : -1); });
+  // The large picture is on its way from the moment a finger comes down.
+  stage.addEventListener("pointerdown", (e) => { const i = photoAt(e.clientX, e.clientY); if (i >= 0) viewer.expect(i); }, { passive: true });
+  if (!touch) stage.addEventListener("pointermove", (e) => { if (!viewer.isOpen && !handOnWheel.held) stage.classList.toggle("over", (now > V.nearIn ? e.clientY < plan.top + plan.hub.r : true) && photoAt(e.clientX, e.clientY) >= 0); }, { passive: true });
+  addEventListener("keydown", (e) => { if (!viewer.isOpen && now > V.nearIn && e.key === "Enter" && (e.target === document.body || e.target === document.documentElement)) look(lit.n); });
+  addEventListener("keydown", (e) => { if (!viewer.isOpen && now > V.nearIn && (e.key === "ArrowRight" || e.key === "ArrowLeft")) turnBy(e.key === "ArrowRight" ? 1 : -1); });
   const again = make("again", "Dari Surabaya lagi", "button") as HTMLButtonElement;
   engine.derive(again, [between(V.end - 40, V.end)], (p) => { const u = seg(p.v!, V.end - 34, V.end - 16); return { z: u > 0 ? 195 : 0, opacity: u, y: 30 * (1 - out(u)), scale: 1 }; });
   again.addEventListener("click", () => { scrollTo({ top: 0, behavior: "instant" }); scroll.value.set(0, { jump: true }); });

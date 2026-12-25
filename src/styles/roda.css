@@ -82,9 +82,12 @@ html.ready #start { opacity: 0; visibility: hidden; }
 .hole.in-baso { background: #b01f52; }
 .cloth { border-radius: 50%; background: #0d5a58; box-shadow: 0 10px 0 #042628; background-image: radial-gradient(closest-side, #e4362b 0 70%, #fff3dc 70.6% 84%, #e4362b 84.6% 93%, #fff3dc 93.6%); }
 
+.paper.dim img { filter: brightness(0.42) saturate(0.8); }
 .cliff { width: 560px; height: calc(100lvh + 1400px); background: url(/roda/tebing.webp) 0 0 / 560px 1400px repeat-y; left: max(-60px, calc(50vw - 760px)) !important; }
 .cliff-r { left: auto !important; right: max(-60px, calc(50vw - 760px)); rotate: y 180deg; }
 .brow { width: 100%; height: 190px; margin-top: -120px; background: url(/roda/pakis.webp) 0 0 / 232px 190px repeat-x, url(/roda/pakis-muda.webp) 116px 14px / 232px 190px repeat-x; }
+/* The turf that hangs over the edge of the falls. */
+.brow::after { content: ""; position: absolute; left: 0; right: 0; top: 188px; height: 30px; background: radial-gradient(circle at 50% 0, #1d8a4a 22px, #17693f 23px 27px, transparent 28px) 0 0 / 50px 30px repeat-x; }
 .falls { width: 100%; height: 100%; overflow: hidden; background: #0b7f8b; }
 .falls i { position: absolute; top: 0; left: calc(50% + (var(--hx) - 0.5) * min(100vw, 1100px)); height: calc(100lvh + 900px); background-repeat: repeat-y; will-change: transform; filter: none; }
 .air-1 { width: 260px; margin-left: -130px; }
@@ -132,11 +135,12 @@ html.looking #mark { visibility: hidden; }
 .viewer > * { position: absolute; }
 .viewer .dim { inset: 0; background: rgba(18, 14, 8, 0.9); will-change: opacity; cursor: zoom-out; }
 .viewer .held { background: #fffaf0; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); will-change: transform; cursor: zoom-out; touch-action: pan-y; }
-.viewer .held img { position: absolute; left: var(--edge); top: var(--edge); width: calc(100% - 2 * var(--edge)); height: calc(100% - 2 * var(--edge)); object-fit: cover; }
-.viewer .sharp { opacity: 0; transition: opacity 0.2s; }
-.viewer .sharp.in { opacity: 1; }
+.viewer .held :is(canvas, img) { position: absolute; left: var(--edge); top: var(--edge); width: calc(100% - 2 * var(--edge)); height: calc(100% - 2 * var(--edge)); object-fit: cover; }
+.viewer .held img { animation: sharpen 0.2s; }
+@keyframes sharpen { from { opacity: 0; } }
 .viewer .note { color: var(--cream); font-size: clamp(15px, 2.4svh, 24px); line-height: 1.4; font-weight: 500; }
 .viewer .note b { display: block; margin-bottom: 6px; font: 400 1.25em/1.2 "Bowlby One"; color: var(--yellow); }
+.viewer .note small { display: block; margin-bottom: 6px; opacity: 0.7; font-size: 0.85em; }
 .viewer .note p { margin: 0; }
 .viewer button { width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--yellow); cursor: pointer; }
 .viewer button::before { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; border: solid var(--ink); border-width: 0 0 4px 4px; transform: translate(-32%, -50%) rotate(45deg); }

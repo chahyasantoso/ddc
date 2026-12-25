@@ -155,7 +155,7 @@ fern("pakis-muda", "#3c9a3a", "#8ccb3f", 6, 23);
     for (let i = 3; i < n - 1; i += 1) v += `<path d="M${spine[i].map(P).join(" ")}L${up[Math.min(n, i + 1)].map(P).join(" ")}M${spine[i].map(P).join(" ")}L${dn[Math.min(n, i + 1)].map(P).join(" ")}" stroke="rgba(255,255,220,.17)" stroke-width="2"/>`;
     return sheet(poly([...up, ...dn.reverse()], dark) + poly([...up, ...spine.slice().reverse()], light) + v + `<path d="M${spine.map((p) => p.map(P).join(" ")).join("L")}" fill="none" stroke="#d6e88a" stroke-width="6" stroke-linecap="round"/>`, 4);
   };
-  add("pisang", 620, 640, banana(300, 630, 540, -118, -52, "#0b5a3a", "#137a48") + banana(310, 630, 540, -62, 58, "#0b5a3a", "#137a48") + banana(300, 632, 500, -142, -30, "#137a48", "#3fa04a") + banana(320, 632, 490, -36, 34, "#137a48", "#3fa04a") + banana(308, 634, 560, -92, 14, "#1d8a4a", "#6cbb4a"));
+  add("pisang", 1080, 660, `<g transform="translate(236 20)">${banana(300, 630, 540, -118, -52, "#0b5a3a", "#137a48") + banana(310, 630, 540, -62, 58, "#0b5a3a", "#137a48") + banana(300, 632, 500, -142, -30, "#137a48", "#3fa04a") + banana(320, 632, 490, -36, 34, "#137a48", "#3fa04a") + banana(308, 634, 560, -92, 14, "#1d8a4a", "#6cbb4a")}</g>`);
 }
 {
   // Monstera leaves on long stems.
@@ -170,6 +170,19 @@ fern("pakis-muda", "#3c9a3a", "#8ccb3f", 6, 23);
   };
   const stem = (d) => `<path d="${d}" fill="none" stroke="#2f7d3c" stroke-width="9" stroke-linecap="round"/>`;
   add("monstera", 620, 600, sheet(stem("M300 600C290 480 220 420 160 330") + stem("M310 600C320 470 400 400 470 300") + stem("M306 600C300 480 310 330 316 190"), 2) + mon(180, 340, 1.12, 38, "#0d6a40", "#1c8a4c") + mon(452, 306, 1.12, -40, "#0d6a40", "#1c8a4c") + mon(316, 66, 1.36, 4, "#17804a", "#46a852"));
+}
+{
+  // The far edge of the forest: two rows of treetops, nearly the colour of the dark behind them.
+  const row = (top, base, wide, fill, light) => {
+    let o = "";
+    for (let x = -40; x < 1440; x += wide * between(0.55, 0.8)) {
+      const r = wide * between(0.42, 0.62), y = top + between(-34, 34);
+      const crown = Array.from({ length: 11 }, (_, i) => { const a = (i / 11) * Math.PI * 2, d = r * between(0.84, 1.12); return [x + Math.cos(a) * d, y + Math.sin(a) * d * 0.86]; });
+      o += `<path d="M${P(x)} ${P(y)}V520" stroke="${fill}" stroke-width="${P(wide * 0.09)}"/>` + sheet(blob(crown, fill) + `<g transform="translate(${P(x - r * 0.18)} ${P(y - r * 0.24)}) scale(.62)">${blob(crown.map(([a, b]) => [a - x, b - y]), light)}</g>`, 2);
+    }
+    return o + `<path fill="${fill}" d="M-20 ${base}Q350 ${base - 40} 700 ${base}T1420 ${base - 10}V540H-20Z"/>`;
+  };
+  add("rimba", 1400, 520, row(120, 330, 170, "#0c4833", "#0e5239") + row(250, 400, 130, "#0f5a3c", "#126744"));
 }
 {
   // The bamboo gate. Its boards are the letters, which the page hangs on it.
@@ -349,7 +362,7 @@ const names = Object.keys(props).filter((n) => !only.length || only.includes(n))
 const grain = `<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 -.2"/><feComposite in2="SourceAlpha" operator="in" result="n"/><feBlend in="SourceGraphic" in2="n" mode="soft-light" result="b"/><feComposite in="b" in2="SourceAlpha" operator="in"/></filter>`;
 const PAD = 14;
 const flush = new Set(["tebing", "air-1", "air-2", "air-3", "ombak-1", "ombak-2", "kursi", "sawah"]); // these repeat, so they keep their exact size
-const bare = new Set(["ombak-1", "ombak-2", "kursi", "uap", "sawah"]); // these have no grain
+const bare = new Set(["ombak-1", "ombak-2", "kursi", "uap", "sawah", "rimba"]); // these have no grain
 const bowlby = new URL("../../node_modules/@fontsource/bowlby-one/files/bowlby-one-latin-400-normal.woff2", import.meta.url).href;
 const html = `<style>@font-face{font-family:"Bowlby One";src:url(${bowlby})}</style><body style="margin:0;background:transparent">${names.map((n) => { const p = props[n], q = flush.has(n) ? 0 : PAD; return `<div id="${n}" style="width:${p.w + q * 2}px;height:${p.h + q * 2}px;overflow:hidden"><svg xmlns="http://www.w3.org/2000/svg" width="${p.w + q * 2}" height="${p.h + q * 2}" viewBox="${-q} ${-q} ${p.w + q * 2} ${p.h + q * 2}"><defs>${grain}</defs><g${bare.has(n) ? "" : ' filter="url(#grain)"'}>${p.inner}</g></svg></div>`; }).join("")}</body>`;
 const dir = mkdtempSync(join(tmpdir(), "roda-"));
