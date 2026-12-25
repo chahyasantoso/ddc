@@ -15,7 +15,9 @@ Three rules:
 | `score.ts` | Numbers only: the scroll timeline `V` (hundredths of a screen), the wheel's path, how words are set, where photos land, how paper wakes and is knocked over |
 | `main.ts` | The scenes: letters, sheets, paper, the falls, the 48 photos, the hand on the wheel |
 | `things.ts` | The round things: wheel, inner tube, dishes made from photos, spinner |
-| `stage.ts` | The Three stage. One unit is one CSS px at z = 0, so letters and wheel share coordinates |
+| `stage.ts` | The Three stage, in three layers: behind the wheel, the wheel, in front. One unit is one CSS px at z = 0, so letters and wheel share coordinates |
+| `cards.ts` | Photos as 3D cards that bend, used on the falls, in the pool and on the last wheel |
+| `viewer.ts` | A photo held up to be looked at: tap one to open it |
 | `drops.ts` | Drops of water and soup, drawn on a canvas |
 | `captions.ts` | Approved captions for photos that have none in the database yet |
 | `../styles/roda.css` | Looks and stacking order |
@@ -36,7 +38,16 @@ The ride photos are loaded from Cloudinary by photo id and are not in this repo.
 | GOMBLANG, BYUR! | Curug Gomblang | Swings on the sign, goes over the falls and comes up as an inner tube |
 | BASO | Tasikmalaya | The pool drains into the tube, which flips over into the bowl |
 | NGODING | Bandung | Stamps the page, which flips over tile by tile. The O is a loading spinner |
-| All photos | | Gathers the 48 photos on its rim. Drag, tap or use the arrow keys to turn it |
+| All photos | | Gathers the 48 photos on its rim. Drag, tap a card at the side or use the arrow keys to turn it |
+
+## What a phone can hold
+
+A phone's browser has little memory for drawings, and leaves out what does not fit: photos go missing. So:
+
+- Every node belongs to an act (`during` and `ACT` in `main.ts`), the stretch of the scroll it shows in. Outside it, gerak's `writer.drawing(node, "none")` has the browser let go of it. Set `act` before you `make` a node.
+- A flat card is only as large as it shows (`widest`), and nothing on the page is a paper sheet larger than the screen.
+- All 3D cards share one sheet of small pictures. The few that show large get a sharp picture each, at most 13 on a phone.
+- To see a phone's limits on a computer, start Chromium with `--force-gpu-mem-available-mb=64`.
 
 ## Working on it
 

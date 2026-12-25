@@ -6,8 +6,9 @@ import {
 } from "gerak/dom";
 import { clamp, createHand, kick, mix, seeded, snapTo, springTo, throwOut } from "gerak/moves";
 import { createThreeWriter } from "gerak/three";
-import { Group, Object3D } from "three";
+import { CircleGeometry, Group, Mesh, MeshBasicMaterial, Object3D } from "three";
 import { sized } from "../ride/text";
+import { CARD_KEYS, photoCards } from "./cards";
 import { type Drop, drawDrop } from "./drops";
 import { createStage } from "./stage";
 import {
@@ -15,6 +16,7 @@ import {
   setColumn, setWord, sheetAt, type Slot, spinAt, TAU, turnOf, V, wake, waterAt, type Word, zoomAt,
 } from "./score";
 import { type Cut, dish, spinner, tube, wheel } from "./things";
+import { createViewer } from "./viewer";
 
 interface Shot { id: number; url: string; caption: string }
 interface Stop { name: string; shots: Shot[] }
@@ -51,11 +53,18 @@ const BDG = [44, 45, 46, 47, 48, 49, 50, 53, 52, 54, 55, 56, 57], LAYAR = [44, 4
 const CURUG = [24, 25, 31, 27, 32, 33, 26, 34, 35, 36, 37, 38];
 
 // --- Making nodes ----------------------------------------------------------------------------------------------------
+/** A stretch of the scroll and all that shows only there. Outside it the browser lets go of every drawing in it: a phone has room
+ *  for a scene or two, not for the whole ride. */
+interface Act { from: number; to: number; nodes: HTMLElement[]; on: boolean }
+const acts: Act[] = [];
+let act: Act;
+const during = (from: number, to: number): Act => { acts.push(act = { from, to, nodes: [], on: true }); return act; };
 const make = (cls: string, html = "", tag = "div") => {
   const node = document.createElement(tag);
   node.className = cls;
   node.innerHTML = html;
   stage.appendChild(node);
+  act.nodes.push(node);
   return node;
 };
 
@@ -118,6 +127,13 @@ async function start() {
   // --- Engine ----------------------------------------------------------------------------------------------------------
   const gl = document.querySelector<HTMLCanvasElement>("#gl")!;
   const wet = document.querySelector<HTMLCanvasElement>("#wet")!;
+  // A scene goes on for a while under the sheet that covers it, so each act ends a little after the next one's sheet is in place.
+  const ACT = {
+    roda: during(-1, V.gone + 60), list: during(V.list - 8, V.coral + 84), gaspol: during(V.coral - 4, V.night + 100), nasgor: during(V.night - 4, V.market + 100),
+    wonosobo: during(V.market - 4, V.soto + 34), soto: during(V.soto - 6, V.jungle + 100), jungle: during(V.jungle - 4, V.pool + 12), pool: during(V.splash - 44, V.shut + 10),
+    baso: during(V.drain - 4, V.code + 66), ngoding: during(V.code - 6, V.ring + 52), wheel: during(V.near - 60, V.end + 1),
+  };
+  during(V.splash - 10, V.serve + 60).nodes.push(wet);
   const three = createStage(gl);
   const looking = new URLSearchParams(location.search).has("frames");
   let now = 0;
@@ -126,7 +142,7 @@ async function start() {
   const drops = createCanvasWriter<Drop>({ canvas: wet, draw: drawDrop });
   const solid = createThreeWriter({
     render: three.render, view: { camera: three.camera, canvas: gl },
-    custom: { kind: (o, k) => { o.children[0]!.children.forEach((c, i) => (c.visible = i === k)); }, dark: (o, a) => three.darken(o, a) },
+    custom: { kind: (o, k) => { o.children[0]!.children.forEach((c, i) => (c.visible = i === k)); }, dark: (o, a) => three.darken(o, a), ...CARD_KEYS },
   });
   type Node = HTMLElement | Object3D | Drop | Ghost;
   const unseen = { write() {}, detach() {} };
@@ -152,8 +168,16 @@ async function start() {
   const page = engine.element(new Ghost("page"), { v: 0 });
   page.run((n) => ({ v: n * V.end }), {}, { time: smooth });
   const mark = document.querySelector<HTMLElement>("#mark")!;
+  let built = false; // until every scene has its nodes
+  const settle = (v: number) => built && acts.forEach((a) => {
+    const on = v >= a.from && v <= a.to;
+    if (on === a.on) return;
+    a.on = on;
+    a.nodes.forEach((node) => dom.drawing(node, on ? "auto" : "none"));
+  });
   engine.watch(smooth, (n) => {
     now = n * V.end;
+    settle(now);
     mark.classList.toggle("pale", (now > V.night + 50 && now < V.market + 6) || (now > V.jungle + 14 && now < V.ring + 26));
   });
   /** The scroll, held to one scene's own stretch: outside it the scene costs nothing. */
@@ -223,9 +247,13 @@ async function start() {
     engine.derive(still, [v], (p) => go(-off(p.v!)));
     return node;
   };
+  act = ACT.gaspol;
   sheet("coral", 10, `<div class="road"></div>`);
+  act = ACT.nasgor;
   sheet("night", 20, `<div class="pave"></div>`);
+  act = ACT.wonosobo;
   sheet("market", 30, `<div class="street"></div><div class="mat"></div>`);
+  act = ACT.jungle;
   sheet("jungle", 50, "");
 
   /** When the wheel in front of sheet `k` reaches a place, and how far what it hits there has flown since. */
@@ -275,6 +303,7 @@ async function start() {
   const when = (at: number, fn: () => void) => engine.cross(smooth, at / V.end, (d) => d === "forward" && fn());
 
   // RODA
+  act = ACT.roda;
   const introV = between(0, V.gone + 40);
   const intro = engine.element(new Ghost("intro"), { u: 0 });
   const roda = setLetters(() => words.roda, COLOR.ink, [introV, orb, intro], (l, i, _n, p, o, s) => {
@@ -287,6 +316,7 @@ async function start() {
   });
 
   // The list
+  act = ACT.list;
   const listV = between(V.list - 4, V.coral + 80);
   const rowTime = (r: number) => V.drop + r * V.row;
   LIST.forEach((item, r) => {
@@ -330,6 +360,7 @@ async function start() {
     const t = (k === "soto" ? V.soto + 12 + (Math.hypot(x - plan.W / 2, (y - plan.H) * 0.6) / plan.W) * 34 : reach(k, x, y) + 7) + late;
     return seg(v, t, t + len);
   };
+  act = ACT.gaspol;
   const gasV = between(V.coral, V.night + 96);
   const gaspol = setLetters(() => words.gaspol, COLOR.cream, [gasV, orb], (l, i, _n, p, o) => {
     const v = p.v!;
@@ -341,6 +372,7 @@ async function start() {
   });
   when(V.coralIn, () => jolt(gaspol, () => words.gaspol, () => plan.gaspol, 1.15));
 
+  act = ACT.nasgor;
   const nasV = between(V.night, V.market + 90);
   const nasgor = setLetters(() => words.nasgor, COLOR.yolk, [nasV, orb], (l, i, _n, p, o) => {
     const v = p.v!;
@@ -357,7 +389,7 @@ async function start() {
   const RATIO: Record<string, number> = { tanaman: 928 / 428, kelapa: 438 / 598, rumah: 648 / 364, tugu: 268 / 628, awan: 358 / 178, tenda: 1228 / 788, lampu: 1228 / 218, pakis: 548 / 448, "pakis-muda": 548 / 448, pisang: 648 / 668, monstera: 648 / 628, gapura: 1228 / 928, "gapura-tinggi": 828 / 1348, cipratan: 828 / 528, gunung: 1228 / 548, parasol: 548 / 748, kaleng: 388 / 508, botol: 248 / 368, uap: 348 / 488 };
   const paper = (k: Ground | "soto", props: () => Prop[], v: Moved<Node>, leave: (v: number, x: number, i: number) => Pose) => {
     props().forEach((_, i) => {
-      const node = make("paper", `<img src="/roda/${props()[i]!.src}.webp" alt="" decoding="async">`);
+      const node = make("paper", `<img src="/roda/${props()[i]!.src}.webp" alt="" decoding="sync">`);
       const place = () => { const q = props()[i]!; const w = q.h * RATIO[q.src]!; node.style.cssText += `;left:${q.x - w / 2}px;top:${q.foot - q.h}px;width:${w}px;height:${q.h}px`; if (q.flip) (node.firstElementChild as HTMLElement).style.transform = "scaleX(-1)"; };
       place();
       refit.push(place);
@@ -399,6 +431,7 @@ async function start() {
   };
 
   // --- WONOSOBO: a market mat, and what lies on it ----------------------------------------------------------------------------
+  act = ACT.wonosobo;
   const mktV = between(V.market, V.soto + 30);
   /** Paper that falls back flat from the shock when the wheel lands for SOTO. */
   const fallen = (v: number) => 88 * seg(v, V.soto, V.soto + 13) ** 2;
@@ -428,6 +461,7 @@ async function start() {
   }, mktV, (v) => ({ rotateX: fallen(v), opacity: v > V.soto + 13 ? 0 : 1 }));
 
   // --- SOTO: the wheel lands, and the whole backdrop stands up from it ------------------------------------------------------------
+  act = ACT.soto;
   const sotV = between(V.soto - 2, V.jungle + 90);
   const backdrop = make("sheet soto", `<div class="still"><div class="counter"></div></div>`);
   engine.derive(backdrop, [sotV], (p) => {
@@ -486,6 +520,7 @@ async function start() {
 
   const DEEP = 4.4; // screens from the gate to the pool
   const cam = (v: number) => plan.H * DEEP * seg(v, V.fall + 4, V.splash) ** 1.35;
+  act = ACT.jungle;
   const junV = between(V.jungle, V.pool + 6);
   const gomblang = setLetters(() => words.gomblang, COLOR.bamboo, [junV, orb], (l, i, _n, p) => {
     const v = p.v!;
@@ -495,6 +530,7 @@ async function start() {
   });
   when(V.jungleIn, () => jolt(gomblang, () => words.gomblang, () => plan.gomblang, 0.5));
 
+  act = ACT.gaspol;
   paper("coral", () => {
     const { H, phone, ground: g, W } = plan;
     const f = g - H * 0.035;
@@ -503,6 +539,7 @@ async function start() {
       : [{ src: "awan", x: W * 0.2, foot: H * 0.13, h: H * 0.13, z: 11, sway: -10 }, { src: "awan", x: W * 0.62, foot: H * 0.1, h: H * 0.09, z: 11, sway: -16, flip: true }, { src: "tugu", x: W * 0.265, foot: f, h: H * 0.58, z: 11 }, { src: "rumah", x: W * 0.11, foot: f, h: H * 0.3, z: 12 }, { src: "tanaman", x: W * 0.46, foot: f + 4, h: H * 0.27, z: 12 }, { src: "rumah", x: W * 0.83, foot: f, h: H * 0.27, z: 12, flip: true }, { src: "kelapa", x: W * 0.62, foot: f + 6, h: H * 0.5, z: 11, sway: 10 }, { src: "kelapa", x: W * 0.985, foot: f + 8, h: H * 0.5, z: 13, sway: 22, flip: true }];
   }, gasV, sweep("night", 23));
 
+  act = ACT.nasgor;
   paper("night", () => {
     const { H, W, phone, table: t } = plan;
     return phone
@@ -511,6 +548,7 @@ async function start() {
   }, nasV, sweep("market", 33));
 
   const lift = (v: number): Pose => ({ y: -cam(v), opacity: v > V.fall + 150 ? 0 : 1 });
+  act = ACT.jungle;
   paper("jungle", () => {
     const { H, W, phone } = plan;
     const list: Prop[] = [phone ? { src: "gapura-tinggi", x: W / 2, foot: H * 0.95, h: W * 0.98 / RATIO["gapura-tinggi"]!, z: 55 } : { src: "gapura", x: W / 2, foot: H * 0.95, h: H * 0.93, z: 55 }];
@@ -521,6 +559,7 @@ async function start() {
   }, junV, lift);
 
   // --- You, cut out of your own photo ---------------------------------------------------------------------------------------
+  act = ACT.gaspol;
   const rider = byId.get(10);
   const doll = make("doll", rider ? `<i class="edge"></i><i class="me" style="background-image:url('${rider.url.replace("/upload/", "/upload/c_crop,x_214,y_461,w_452,h_511/f_auto,q_auto/")}')"></i>` : "");
   const dollAt = () => { const h = plan.H * (plan.phone ? 0.37 : 0.56); return { h, w: (h * 452) / 511, x: plan.W * (plan.phone ? 0.37 : 0.455), foot: plan.ground + plan.H * 0.03 }; };
@@ -535,6 +574,7 @@ async function start() {
   });
 
   // --- The table --------------------------------------------------------------------------------------------------------------
+  act = ACT.nasgor;
   const cloth = make("cloth");
   const placeCloth = () => { const t = plan.table, rx = plan.phone ? plan.W * 0.47 : plan.H * 0.55; cloth.style.cssText += `;left:${t.x - rx}px;top:${t.y + plan.H * 0.03 - rx * 0.4}px;width:${rx * 2}px;height:${rx * 0.88}px`; };
   placeCloth();
@@ -546,6 +586,7 @@ async function start() {
   });
 
   // --- The falls ----------------------------------------------------------------------------------------------------------------
+  act = ACT.jungle;
   const fallT = awake(V.fall, V.pool + 10);
   const T = 1400;
   const side = (flip: boolean) => {
@@ -569,7 +610,7 @@ async function start() {
   // Plants on the way down wake as they come by.
   const ledge = [[0.1, 0.7, "pakis-muda"], [0.91, 1.15, "monstera"], [0.06, 1.75, "pisang"], [0.94, 2.3, "pakis"], [0.1, 2.9, "monstera"], [0.92, 3.35, "pakis-muda"], [0.05, 3.8, "pakis"]] as const;
   ledge.forEach(([x, y, src], i) => {
-    const node = make("paper", `<img src="/roda/${src}.webp" alt="" decoding="async">`);
+    const node = make("paper", `<img src="/roda/${src}.webp" alt="" decoding="sync">`);
     const place = () => { const h = plan.phone ? plan.H * 0.2 : plan.H * 0.4, w = h * RATIO[src]!; node.style.cssText += `;left:${plan.W * x - w / 2}px;top:${plan.H - h}px;width:${w}px;height:${h}px`; };
     place();
     refit.push(place);
@@ -582,6 +623,7 @@ async function start() {
   });
 
   // --- BYUR! ----------------------------------------------------------------------------------------------------------------------
+  act = ACT.pool;
   const poolV = between(V.splash - 40, V.shut + 6);
   const waves = [["back", 118, 0], ["front", 122, 1]] as const;
   waves.forEach(([c, z, k]) => {
@@ -637,6 +679,7 @@ async function start() {
   });
 
   // --- BASO: the last of the water closes in on the tube, and the tube is a bowl ----------------------------------------------------
+  act = ACT.baso;
   const basV = between(V.drain, V.code + 60);
   const iris = make("iris");
   engine.derive(iris, [basV], (p) => ({ z: 140, hx: plan.pool.x, hy: plan.pool.y, hr: waterAt(plan, p.v!), opacity: p.v! > V.drain + 12 ? 1 : 0 }));
@@ -652,7 +695,7 @@ async function start() {
   hole("in-baso", () => (plan.phone ? plan.baso : { ...plan.baso, r: 0 }), basV, V.bowl, () => ({ z: 142 }));
   // Payung geulis, the painted paper umbrella of Tasikmalaya. The bowl lands and it springs open behind it.
   const brolly = (at: () => { x: number; y: number; r: number }, late: number, way: number) => {
-    const node = make("payung", `<img src="/roda/payung.webp" alt="" decoding="async">`);
+    const node = make("payung", `<img src="/roda/payung.webp" alt="" decoding="sync">`);
     const place = () => { const c = at(); node.style.cssText += `;left:${c.x - c.r}px;top:${c.y - c.r}px;width:${c.r * 2}px;height:${c.r * 2}px`; };
     place();
     refit.push(place);
@@ -676,6 +719,7 @@ async function start() {
   }));
 
   // --- NGODING: the wheel stamps the page, and it turns over tile by tile -----------------------------------------------------------
+  act = ACT.ngoding;
   const codV = between(V.code - 2, V.ringIn + 6);
   const grid = () => (plan.phone ? { nx: 5, ny: 10 } : { nx: 10, ny: 6 });
   const tiles = Array.from({ length: 60 }, () => make("tile"));
@@ -740,31 +784,59 @@ async function start() {
     const place = () => { const q = rowOf(r), h = q.gap * 0.96 * (260 / 240); node.style.cssText += `;display:${q.n ? "block" : "none"};left:${plan.W / 2 - q.gap * 8 - (q.n % 2 ? q.gap / 2 : 0)}px;width:${q.gap * 17}px;top:${q.y + q.w * 0.06}px;height:${plan.tall}px;background-size:${q.gap}px ${h}px;--tall:${h}px`; };
     place();
     refit.push(place);
-    engine.derive(node, [codV], (p) => { const u = seg(p.v!, V.sit - 20 + r * 6, V.sit + 4 + r * 6); return { z: 164 + r * 2, y: plan.H * 0.4 * (1 - out(u)), opacity: u > 0 && r < (plan.phone ? 3 : 2) ? 1 : 0 }; });
+    engine.derive(node, [codV], (p) => { const u = seg(p.v!, V.sit - 20 + r * 6, V.sit + 4 + r * 6), gone = seg(p.v!, V.codeEnd - 6 + (2 - r) * 2, V.ring - 2); return { z: 164 + r * 2, y: plan.H * (0.4 * (1 - out(u)) + 0.45 * gone * gone), opacity: u > 0 && r < (plan.phone ? 3 : 2) ? 1 : 0 }; });
   });
 
   // --- The photos ------------------------------------------------------------------------------------------------------------------
-  const cards = photos.map((p, i) => {
-    const node = make("card", `<img alt="" decoding="async" draggable="false">`);
-    node.dataset.n = String(i);
-    return node;
-  });
-  const shape: number[] = photos.map(() => 0.75);
-  const loadCard = (i: number) => {
-    const img = cards[i]!.firstElementChild as HTMLImageElement;
-    if (img.src) return;
-    img.onload = () => { if (img.naturalWidth > img.naturalHeight) cards[i]!.classList.add("wide"); shape[i] = img.naturalWidth / img.naturalHeight; };
-    img.src = sized(photos[i]!.url, 520);
-  };
-  const first = new Set([...SBY, ...NGJ, ...WSB]);
-  photos.forEach((p, i) => first.has(p.id) && loadCard(i));
-  setTimeout(() => photos.forEach((_, i) => loadCard(i)), 1800);
-
-  const BASE = 260; // the card's own width in px; poses scale it
+  // In the paper scenes a photo is a flat print that stands among the paper. On the falls, in the pool and on the last wheel it is a
+  // card with a body, drawn beside the wheel in 3D. There it bends in the wind, and all 48 weigh less than as many flat ones.
   const home = photos.map((p) => ({ sby: SBY.indexOf(p.id), ngj: NGJ.indexOf(p.id), wsb: WSB.indexOf(p.id), pwt: PWT.indexOf(p.id), curug: CURUG.indexOf(p.id), tsm: TSM.indexOf(p.id), bdg: BDG.indexOf(p.id) }));
   const away = photos.map(() => ({ a: chance() * TAU, r: 0.9 + chance() * 0.5, turn: (chance() - 0.5) * 300 }));
-  const hidden: Pose = { x: 0, y: 0, z: 0, scale: 0.001, rotate: 0, rotateX: 0, rotateY: 0, perspective: 1200, opacity: 0 };
-  const pose = (x: number, y: number, w: number, more: Pose = {}): Pose => ({ ...hidden, x, y, scale: w / BASE, opacity: 1, ...more });
+  const small = Math.min(screen.width, screen.height) < 600;
+  const solidCards = photoCards({
+    renderer: three.renderer, count: photos.length, url: (i, w) => sized(photos[i]!.url, w),
+    sharp: small ? { width: 512, most: 13 } : { width: 720, most: 16 }, arrived: () => { shapes.set(shapes.current + 1); engine.draw(); },
+  });
+  /** Counts the pictures that came in: their shapes are known only then. */
+  const shapes = engine.value(0);
+  const shaped = engine.element(new Ghost("shapes"), { n: 0 });
+  shaped.run((n) => ({ n }), {}, { time: shapes });
+  const shape = solidCards.shape;
+  solidCards.cards.forEach((o, i) => (CURUG.indexOf(photos[i]!.id) % 3 > 0 ? three.behind : three.front).add(o));
+  let soon: number[] = [];
+  three.beforeEach(() => solidCards.tend(Math.min(devicePixelRatio || 1, 2), soon));
+  void solidCards.fill(photos.map((_, i) => i));
+
+  // The flat prints: how wide each gets at most in its scene, so that none is drawn larger than it shows.
+  const flatOf = photos.flatMap((_, i) => { const h = home[i]!; const of = h.sby >= 0 ? ACT.gaspol : h.ngj >= 0 ? ACT.nasgor : h.wsb >= 0 ? ACT.wonosobo : h.pwt >= 0 ? ACT.soto : h.tsm >= 0 ? ACT.baso : h.bdg >= 0 ? ACT.ngoding : undefined; return of ? [{ i, of }] : []; });
+  const widest = (i: number) => {
+    const { W, H, phone } = plan, h = home[i]!;
+    if (h.bdg >= 0) return LAYAR.includes(photos[i]!.id) ? screenAt().cw : rowOf(phone ? 2 : 1).w;
+    return h.sby >= 0 ? (phone ? W * 0.33 : H * 0.27) : h.ngj >= 0 ? (phone ? W * 0.42 : H * 0.33) : h.wsb >= 0 ? (phone ? W * 0.43 : H * 0.325) : h.pwt >= 0 ? strip(0).w * (phone ? 1.5 : 1.13) : phone ? W * 0.4 : H * 0.27;
+  };
+  const base: number[] = photos.map(() => 260);
+  const flat = flatOf.map(({ i, of }) => {
+    act = of;
+    const node = make("card", `<img alt="" draggable="false" decoding="sync">`);
+    const place = () => { base[i] = Math.round(widest(i)); node.style.setProperty("--w", `${base[i]}px`); };
+    place();
+    refit.push(place);
+    return node;
+  });
+  const loadFlat = (k: number) => {
+    const img = flat[k]!.firstElementChild as HTMLImageElement, i = flatOf[k]!.i;
+    if (img.src) return;
+    img.onload = () => { flat[k]!.classList.toggle("wide", img.naturalWidth > img.naturalHeight); void img.decode().catch(() => {}); };
+    img.onerror = () => { img.removeAttribute("src"); setTimeout(() => loadFlat(k), 4000); };
+    img.src = sized(photos[i]!.url, small ? 480 : 720);
+  };
+  const early: Act[] = [ACT.gaspol, ACT.nasgor, ACT.wonosobo];
+  flatOf.forEach(({ of }, k) => early.includes(of) && loadFlat(k));
+  setTimeout(() => flatOf.forEach((_, k) => loadFlat(k)), 1800);
+
+  const hidden: Pose = { x: 0, y: 0, z: 0, scale: 0.001, rotate: 0, rotateX: 0, rotateY: 0, perspective: 1200, opacity: 0, bend: 0, axis: 0 };
+  /** A photo's place on the page: its middle, how wide it is in px, and for a card with a body how far it bends. */
+  const pose = (x: number, y: number, w: number, more: Pose = {}): Pose => ({ ...hidden, x, y, scale: w, opacity: 1, ...more });
 
   const inSurabaya = (k: number, v: number): Pose => {
     // Flung off the tyre, along the way it turns.
@@ -844,13 +916,13 @@ async function start() {
     const s = screenAt(), e = io(a);
     return pose(mix(q.x, s.cx, e), mix(y, s.cy, e) - Math.sin(Math.PI * e) * plan.H * 0.1, mix(q.w, s.cw, e), { z: 168, rotate: Math.sin(Math.PI * e) * -16 + (1 - e) * (((k * 7) % 5) - 2), rotateY: Math.sin(Math.PI * e) * 50 });
   };
-  const inFalls = (k: number, v: number): Pose => {
+  const inFalls = (k: number, v: number, wind: number): Pose => {
     const { W, H, phone } = plan;
     const u = (v - (V.fall + 34 + k * 15)) / 92;
     if (u <= 0 || u >= 1) return hidden;
     const lane = phone ? [0.3, 0.72, 0.42, 0.66][k % 4]! : [0.27, 0.72, 0.38, 0.63, 0.2, 0.8][k % 6]!;
     const w = (phone ? W * 0.42 : H * 0.34) * (k % 3 === 0 ? 1.12 : 0.94);
-    return pose(W * lane + Math.sin(u * 7 + k * 2.1) * W * (phone ? 0.07 : 0.045), mix(-H * 0.32, H * 1.34, u), w, { z: k % 3 === 0 ? 117 : 64, rotate: Math.sin(u * 6 + k) * 17, rotateX: Math.cos(u * 8 + k) * 30, rotateY: Math.sin(u * 7 + k * 1.3) * 38 });
+    return pose(W * lane + Math.sin(u * 7 + k * 2.1) * W * (phone ? 0.07 : 0.045), mix(-H * 0.32, H * 1.34, u), w, { z: k % 3 === 0 ? 117 : 64, rotate: Math.sin(u * 6 + k) * 17, rotateX: Math.cos(u * 8 + k) * 30, rotateY: Math.sin(u * 7 + k * 1.3) * 38, bend: Math.sin(u * 11 + k * 1.7) * 0.75 + (k % 2 ? 0.35 : -0.35) + wind * 0.7, axis: 0.5 + k * 0.7 + u * 1.6 });
   };
   const onPool = (k: number, v: number, t: number): Pose => {
     const { W, H, phone, pool: c } = plan;
@@ -859,61 +931,80 @@ async function start() {
     const a = (k / 12) * TAU + v * 0.0052 + t * 0.03;
     const x = c.x + Math.cos(a) * (phone ? W * 0.375 : W * 0.35), y = c.y + Math.sin(a) * (phone ? H * 0.265 : H * 0.215);
     const grow = 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2;
-    return pose(x + Math.sin(t * 0.9 + k) * 5, y + Math.cos(t * 1.1 + k * 2) * 6, (phone ? W * 0.215 : H * 0.185) * Math.max(0.001, grow), { z: 125, rotate: Math.sin(t * 0.7 + k * 1.9) * 5 + Math.cos(a) * 9, rotateX: 12 * Math.sin(t * 1.3 + k) });
+    return pose(x + Math.sin(t * 0.9 + k) * 5, y + Math.cos(t * 1.1 + k * 2) * 6, (phone ? W * 0.215 : H * 0.185) * Math.max(0.001, grow), { z: 125, rotate: Math.sin(t * 0.7 + k * 1.9) * 5 + Math.cos(a) * 9, rotateX: 12 * Math.sin(t * 1.3 + k), bend: 0.42 * Math.sin(t * 1.15 + k * 1.4), axis: k * 0.9 + t * 0.12 });
   };
   const inDrain = (k: number, v: number, t: number): Pose => {
     const q = onPool(k, v, t), d = drained(v, q.x!, q.y!, k * 1.2);
-    return d.u >= 1 ? hidden : { ...q, x: d.x, y: d.y, scale: q.scale! * d.k, rotate: q.rotate! + d.turn };
+    return d.u >= 1 ? hidden : { ...q, x: d.x, y: d.y, scale: q.scale! * d.k, rotate: q.rotate! + d.turn, bend: mix(q.bend!, 2.4, d.u) };
   };
   const N = photos.length;
   const pitch = 360 / N;
   const lit = { n: -1 };
   const warungT = awake(V.renteng, V.jungle + 60);
-  engine.deriveAll(cards, [page, poolT, push, warungT], (p, t, h, sw) => {
-    const v = p.v!;
-    const z = v > V.ring ? zoomAt(plan, v) : undefined;
-    const turned = v > V.ring ? spinAt(v) + (v > V.near ? pushed(h.x!) : 0) : 0;
-    return photos.map((_, i) => {
-      const at = home[i]!;
-      if (z === undefined) {
-        if (at.sby >= 0 && v > V.coralIn && v < V.night + 96) return inSurabaya(at.sby, v);
-        if (at.ngj >= 0 && v > V.table && v < V.market + 90) return inNganjuk(at.ngj, v);
-        if (at.wsb >= 0 && v > V.market && v < V.soto + 14) return onMat(at.wsb, v);
-        if (at.pwt >= 0 && v > V.renteng && v < V.jungle + 98) return inWarung(at.pwt, v, sw.t!);
-        if (at.tsm >= 0 && v > V.pop && v < V.code + 50) return inFan(at.tsm, v);
-        if (at.bdg >= 0 && v > V.sit) return inRows(at.bdg, v);
-        if (at.curug >= 0 && v > V.fall && v < V.shut) return v < V.pool - 6 + at.curug * 3.4 ? inFalls(at.curug, v) : inDrain(at.curug, v, t.t!);
-        return hidden;
-      }
-      // On the wheel of photos.
-      const deg = i * pitch + turned;
-      const a = ((deg - 90) * Math.PI) / 180;
-      const R = RIM * plan.hub.r * z.k;
-      const w = CARD * plan.hub.r * z.k;
-      const wide = shape[i]! > 1;
-      const tx = z.x + Math.cos(a) * R, ty = z.y + Math.sin(a) * R;
-      if (z.u > 0.4 && (tx < -w * 1.5 || tx > plan.W + w * 1.5 || ty > plan.H + w * 2)) return hidden;
-      const u = io(seg(v, V.ring + (i / N) * 34, V.ring + 40 + (i / N) * 34));
-      const face = pose(tx, ty, w * (wide ? 1.06 : 1), { z: 184, rotate: ((deg + 540) % 360) - 180 });
-      if (u >= 1) return face;
-      const from = at.bdg >= 0 ? inRows(at.bdg, v) : pose(z.x + Math.cos(away[i]!.a) * plan.W * away[i]!.r, z.y + Math.sin(away[i]!.a) * plan.H * away[i]!.r, plan.phone ? 90 : 150, { rotate: away[i]!.turn });
-      // In along a spiral, not a straight line.
-      const swirl = Math.sin(Math.PI * u) * 0.9, dx = mix(from.x!, tx, u) - z.x, dy = mix(from.y!, ty, u) - z.y;
-      return { ...face, x: z.x + dx * Math.cos(swirl) - dy * Math.sin(swirl), y: z.y + dx * Math.sin(swirl) + dy * Math.cos(swirl), scale: mix(from.scale!, face.scale!, u), rotate: mix(from.rotate!, face.rotate!, u) + 180 * swirl * (1 - u), opacity: 1 };
-    });
-  });
+  // The wind: how far the scroll runs ahead of a slow follower, and how hard a hand pulls the last wheel. It bends the cards.
+  const late = engine.element(new Ghost("late"), { v: 0 });
+  late.run((n) => ({ v: n * V.end }), {}, { time: engine.smooth(scroll.value, { stiffness: 46, damping: 11 }) });
+  const tug = engine.value(0);
+  const wind = engine.element(new Ghost("wind"), { a: 0 });
+  wind.run((a) => ({ a }), {}, { time: engine.smooth(tug, { stiffness: 150, damping: 11 }) });
+  /** The photo that is held up to be looked at. Its place in the scene is empty meanwhile. */
+  const lifted = engine.value(-1);
+  const up = engine.element(new Ghost("up"), { n: -1 });
+  up.run((n) => ({ n }), {}, { time: lifted });
 
-  // --- The last sheet, round like the wheel ------------------------------------------------------------------------------------------
-  const disc = make("disc");
+  /** Where photo i is in its paper scene. */
+  const flatAt = (i: number, v: number, sw: number): Pose => {
+    const at = home[i]!;
+    if (at.sby >= 0 && v > V.coralIn && v < V.night + 96) return inSurabaya(at.sby, v);
+    if (at.ngj >= 0 && v > V.table && v < V.market + 90) return inNganjuk(at.ngj, v);
+    if (at.wsb >= 0 && v > V.market && v < V.soto + 14) return onMat(at.wsb, v);
+    if (at.pwt >= 0 && v > V.renteng && v < V.jungle + 98) return inWarung(at.pwt, v, sw);
+    if (at.tsm >= 0 && v > V.pop && v < V.code + 50) return inFan(at.tsm, v);
+    if (at.bdg >= 0 && v > V.sit && v <= V.ring) return inRows(at.bdg, v);
+    return hidden;
+  };
+  /** Where photo i is as a card with a body. */
+  const solidAt = (i: number, v: number, t: number, hand: number, gust: number): Pose => {
+    const at = home[i]!;
+    if (v <= V.ring) return at.curug < 0 || v <= V.fall || v >= V.shut ? hidden : v < V.pool - 6 + at.curug * 3.4 ? inFalls(at.curug, v, gust) : inDrain(at.curug, v, t);
+    // On the wheel of photos.
+    const z = zoomAt(plan, v), deg = ((((i * pitch + spinAt(v) + (v > V.near ? pushed(hand) : 0)) % 360) + 540) % 360) - 180;
+    const a = ((deg - 90) * Math.PI) / 180, R = RIM * plan.hub.r * z.k, w = CARD * plan.hub.r * z.k;
+    const tx = z.x + Math.cos(a) * R, ty = z.y + Math.sin(a) * R;
+    if (z.u > 0.4 && (tx < -w * 1.5 || tx > plan.W + w * 1.5 || ty > plan.H + w * 2)) return hidden;
+    const u = io(seg(v, V.ring + (i / N) * 34, V.ring + 40 + (i / N) * 34));
+    // Near by they stand round the viewer like a drum: each a little turned away from the one in the middle, and curved with it.
+    const face = pose(tx, ty, w * (shape[i]! > 1 ? 1.06 : 1), { z: 184, rotate: deg, rotateY: clamp(deg / pitch, -3, 3) * 17 * z.u, bend: mix(0.3, 1.05, z.u) + gust * 0.75 * z.u });
+    if (u >= 1) return face;
+    const from = at.bdg >= 0 ? inRows(at.bdg, v) : pose(z.x + Math.cos(away[i]!.a) * plan.W * away[i]!.r, z.y + Math.sin(away[i]!.a) * plan.H * away[i]!.r, plan.phone ? 90 : 150, { rotate: away[i]!.turn });
+    // In along a spiral, not a straight line, and curled up by the speed.
+    const swirl = Math.sin(Math.PI * u) * 0.9, dx = mix(from.x!, tx, u) - z.x, dy = mix(from.y!, ty, u) - z.y;
+    return { ...face, x: z.x + dx * Math.cos(swirl) - dy * Math.sin(swirl), y: z.y + dx * Math.sin(swirl) + dy * Math.cos(swirl), scale: mix(from.scale!, face.scale!, u), rotate: mix(from.rotate!, face.rotate!, u) + 180 * swirl * (1 - u), rotateX: Math.sin(Math.PI * u) * 34, bend: face.bend! * u + Math.sin(Math.PI * u) * 1.5, axis: Math.sin(Math.PI * u) * 0.8 };
+  };
+  const gustOf = (v: number, slow: number) => clamp((v - slow) / 46, -1, 1);
+  engine.deriveAll(flat, [page, warungT, up], (p, sw, l) => flatOf.map(({ i }) => { const q = l.n === i ? hidden : flatAt(i, p.v!, sw.t!); const { bend: _b, axis: _a, ...rest } = q; return { ...rest, scale: q.scale! / (q.opacity ? base[i]! : 1) }; }));
+  engine.deriveAll(solidCards.cards, [page, poolT, push, late, wind, up, shaped], (p, t, h, s, g, l) => photos.map((_, i) => {
+    const q = l.n === i ? hidden : solidAt(i, p.v!, t.t!, h.x!, gustOf(p.v!, s.v!) + g.a!);
+    return { x: q.x! - plan.W / 2, y: plan.H / 2 - q.y!, scale: q.scale!, rotate: -q.rotate!, rotateX: -q.rotateX!, rotateY: q.rotateY!, bend: q.bend!, axis: q.axis!, shown: q.opacity!, large: p.v! < V.ring || p.v! > V.near ? 1 : 0 };
+  }));
+  // Sharp pictures are asked for a little before the cards that need them come by.
+  when(V.jungle, () => { soon = CURUG.map((id) => photos.findIndex((p) => p.id === id)); three.render(); });
+  when(V.shut, () => { soon = []; });
+
+  // --- The last sheet, round like the wheel -----------------------------------------------------------------------------------------
+  // It is drawn behind the wheel in 3D: as paper it would be the largest drawing of the whole page.
+  const disc = new Mesh(new CircleGeometry(1, 180), new MeshBasicMaterial({ color: COLOR.yellow, toneMapped: false, depthTest: false, depthWrite: false }));
+  disc.renderOrder = -1;
+  three.behind.add(disc);
   engine.derive(disc, [between(V.ring - 2, V.ringIn + 10)], (p) => {
     const u = io(seg(p.v!, V.ring, V.ring + 46));
-    const need = Math.hypot(plan.W, plan.H * 1.3);
-    return { z: 172, x: plan.ngoding.x - 1000, y: plan.ngoding.y - 1000, scale: Math.max(0.0001, (need / 1000) * u), opacity: u > 0 ? 1 : 0 };
+    return { x: plan.ngoding.x - plan.W / 2, y: plan.H / 2 - plan.ngoding.y, scale: Math.max(0.0001, Math.hypot(plan.W, plan.tall * 1.05) * u), shown: u > 0 && p.v! < V.ringIn ? 1 : 0 };
   });
   engine.derive(gl, [page], (p) => ({ z: p.v! > V.ring - 14 ? 180 : p.v! > V.basoEnd ? 170 : p.v! > V.drain ? 150 : p.v! > V.splash + 10 ? 130 : 100 }));
 
   // --- Words to read ----------------------------------------------------------------------------------------------------------------
   const say = (cls: string, html: string, a: number, b: number, color: string) => {
+    during(a - 4, b + 18);
     const node = make(`say ${cls}`, html);
     node.style.color = color;
     engine.derive(node, [between(a - 2, b + 14)], (p) => {
@@ -924,7 +1015,7 @@ async function start() {
   };
   const text = (id: number) => (byId.get(id)?.caption ?? "").replace(/[&<>]/g, "").replace(/\*/g, "");
   say("say-open", `<p>Cerita naik Vario dari Surabaya ke Bandung. ${photos.length} foto, satu roda.</p><p class="hint">Gulir, nanti rodanya jalan.</p>`, -1, V.rev + 20, COLOR.ink);
-  say("say-gas", `<b>Surabaya</b><p>${text(10)}</p>`, V.coralIn + 30, V.coralEnd - 6, COLOR.ink);
+  say("say-gas", `<b>Surabaya</b><p>${text(10)}</p><p class="hint">${touch ? "Ketuk" : "Klik"} fotonya kalau mau lihat lebih dekat.</p>`, V.coralIn + 30, V.coralEnd - 6, COLOR.ink);
   NGJ.forEach((id, i) => { const span = (V.tableEnd - 6 - V.tableIn) / 3; const a = V.tableIn + (i - 0.18) * span; say("say-nas", `<b>Nganjuk</b><p>${text(id)}</p>`, a, a + span * (i === 2 ? 0.98 : 0.72), COLOR.cream); });
   say("say-gom", `<b>Purwokerto</b><p>Masuk hutan dulu. Ada yang goyang di papan nama itu.</p>`, V.jungleIn + 6, V.fall - 4, COLOR.cream);
   WSB.forEach((id, i) => say("say-wsb", `<b>Wonosobo</b><p>${text(id)}</p>`, V.stand + 8 + i * V.beat, i === 2 ? V.marketEnd + 12 : V.stand - 4 + (i + 1) * V.beat, COLOR.navy));
@@ -934,10 +1025,11 @@ async function start() {
   const cap2 = say("say-ring", `<b></b><p></p>`, V.nearIn - 6, V.end + 40, COLOR.ink);
   say("say-turn", `<p>Semua foto naik ke satu roda.</p>`, V.ringIn - 6, V.near + 14, COLOR.ink);
   engine.derive(new Ghost("caption"), [page, push], (p, h) => {
-    if (p.v! > V.nearIn - 40) {
+    if (p.v! > V.near - 30) {
       const n = (((Math.round(-(spinAt(p.v!) + pushed(h.x!)) / pitch) % N) + N) % N);
       if (n !== lit.n) {
         lit.n = n;
+        soon = [0, 1, -1, 2, -2, 3].map((d) => (n + d + N) % N);
         const q = photos[n]!;
         cap2.firstElementChild!.textContent = q.stop;
         cap2.lastElementChild!.textContent = q.caption.replace(/\*/g, "");
@@ -947,17 +1039,58 @@ async function start() {
   });
 
   // --- A hand on the wheel -------------------------------------------------------------------------------------------------------------
+  act = ACT.wheel;
   const grip = make("grip");
   engine.derive(grip, [page], (p) => ({ z: p.v! > V.nearIn - 10 ? 188 : 0, y: p.v! > V.nearIn - 10 ? 0 : plan.H * 3 }));
   const stopsNow = () => { const s = spinAt(now), one = (pitch * Math.PI * rimPx()) / 180, off = (-s * Math.PI * rimPx()) / 180; return { x: Array.from({ length: N * 8 }, (_, i) => off + (i - N * 4) * one) }; };
-  drag(grip, { grab: () => handOnWheel.grab(), move: (dx: number) => handOnWheel.move(dx, 0), drop: () => handOnWheel.drop(snapTo, { stops: stopsNow(), slowing: 420 }) } as never, { axis: "x" });
+  let pulled = 0;
+  drag(grip, {
+    grab: () => { pulled = 0; handOnWheel.grab(); },
+    move: (dx: number) => { tug.set(clamp((pulled - dx) / 26, -1.2, 1.2)); pulled = dx; handOnWheel.move(dx, 0); },
+    drop: () => { tug.set(0); handOnWheel.drop(snapTo, { stops: stopsNow(), slowing: 420 }); },
+  } as never, { axis: "x" });
   const turnBy = (n: number) => {
     const here = push.pose().x ?? 0, all = stopsNow().x, one = (pitch * Math.PI * rimPx()) / 180;
     const goal = all.reduce((a, b) => (Math.abs(b - (here - n * one)) < Math.abs(a - (here - n * one)) ? b : a));
     push.run(springTo, { to: { x: goal }, stiffness: 120, damping: 16 }, { lane: handOnWheel.lane });
+    tug.set(Math.sign(n) * 0.8);
+    setTimeout(() => tug.set(0), 150);
   };
-  grip.addEventListener("click", (e) => { const d = (e.clientX - plan.W / 2) / (CARD * plan.hub.r * plan.near * 1.1); if (Math.abs(d) > 0.5) turnBy(Math.round(d)); });
-  addEventListener("keydown", (e) => { if (now > V.nearIn && (e.key === "ArrowRight" || e.key === "ArrowLeft")) turnBy(e.key === "ArrowRight" ? 1 : -1); });
+  // --- A closer look ---------------------------------------------------------------------------------------------------------------
+  /** Where photo i shows now, whichever way it is drawn. */
+  const whereIs = (i: number): Pose | undefined => {
+    const v = page.pose().v!, q = flatAt(i, v, warungT.pose().t!);
+    const at = q.opacity ? q : solidAt(i, v, poolT.pose().t!, push.pose().x!, 0);
+    return at.opacity ? at : undefined;
+  };
+  /** The photo under a point, the topmost one if there are more. */
+  const photoAt = (x: number, y: number) => {
+    let best = -1, high = -1;
+    photos.forEach((_, i) => {
+      const q = whereIs(i);
+      if (!q || q.scale! < 40) return;
+      const a = (-q.rotate! * Math.PI) / 180, dx = x - q.x!, dy = y - q.y!, tall = shape[i]! > 1 ? 0.771 : 1.305;
+      const u = (dx * Math.cos(a) - dy * Math.sin(a)) / (q.scale! * Math.abs(Math.cos((q.rotateY! * Math.PI) / 180)) + 8), w = (dx * Math.sin(a) + dy * Math.cos(a)) / (q.scale! * tall * Math.abs(Math.cos((q.rotateX! * Math.PI) / 180)) + 8);
+      if (Math.abs(u) < 0.5 && Math.abs(w) < 0.5 && q.z! >= high) { best = i; high = q.z!; }
+    });
+    return best;
+  };
+  const viewer = createViewer({
+    engine: engine as never, parent: stage, photos: photos.map((p) => ({ ...p, caption: p.caption.replace(/\*/g, "") })), shape: (i) => shape[i]!,
+    url: (i, w) => sized(photos[i]!.url, w), from: whereIs, lift: (i) => lifted.set(i),
+  });
+  refit.push(() => viewer.refit());
+  stage.addEventListener("click", (e) => {
+    if (viewer.up >= 0 || (e.target as HTMLElement).closest(".viewer, .again")) return;
+    // On the last wheel a card at the side comes to the middle first.
+    const side = now > V.nearIn ? Math.round((e.clientX - plan.W / 2) / (CARD * plan.hub.r * plan.near * 1.1)) : 0;
+    if (side) return turnBy(side);
+    const i = photoAt(e.clientX, e.clientY);
+    if (i >= 0) viewer.open(i);
+  });
+  if (!touch) stage.addEventListener("pointermove", (e) => { if (viewer.up < 0 && !handOnWheel.held) stage.classList.toggle("over", (now > V.nearIn ? e.clientY < plan.top + plan.hub.r : true) && photoAt(e.clientX, e.clientY) >= 0); }, { passive: true });
+  addEventListener("keydown", (e) => { if (viewer.up < 0 && now > V.nearIn && e.key === "Enter" && (e.target === document.body || e.target === document.documentElement)) viewer.open(lit.n); });
+  addEventListener("keydown", (e) => { if (viewer.up < 0 && now > V.nearIn && (e.key === "ArrowRight" || e.key === "ArrowLeft")) turnBy(e.key === "ArrowRight" ? 1 : -1); });
   const again = make("again", "Dari Surabaya lagi", "button") as HTMLButtonElement;
   engine.derive(again, [between(V.end - 40, V.end)], (p) => { const u = seg(p.v!, V.end - 34, V.end - 16); return { z: u > 0 ? 195 : 0, opacity: u, y: 30 * (1 - out(u)), scale: 1 }; });
   again.addEventListener("click", () => { scrollTo({ top: 0, behavior: "instant" }); scroll.value.set(0, { jump: true }); });
@@ -979,6 +1112,8 @@ async function start() {
     scrollTo({ top: place * far(), behavior: "instant" });
     engine.draw();
   });
+  built = true;
+  settle(now);
   await three.warm([body]);
   document.documentElement.classList.add("ready");
   intro.run((t) => (t > 1500 ? null : { u: t / 1300 }), {}, { at: engine.time().current + 120 });

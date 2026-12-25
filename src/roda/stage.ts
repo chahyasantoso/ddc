@@ -20,9 +20,24 @@ export function createStage(canvas: HTMLCanvasElement) {
   scene.add(sun, new AmbientLight(0xffffff, 0.25));
 
   const loader = new TextureLoader().setCrossOrigin("anonymous");
-  const render = () => renderer.render(scene, camera);
+  // Three layers, each over the one before: what lies behind the wheel, the wheel and the dishes, and what flies in front.
+  const behind = new Scene(), front = new Scene();
+  renderer.autoClear = false;
+  let before = () => {};
+  const render = () => {
+    before();
+    renderer.clear();
+    for (const layer of [behind, scene, front]) {
+      if (!layer.children.some((o) => o.visible)) continue;
+      renderer.clearDepth();
+      renderer.render(layer, camera);
+    }
+  };
+  const pictures = new Map<string, Promise<Texture>>();
   return {
-    scene, camera, render,
+    scene, behind, front, camera, render, renderer,
+    /** Runs `fn` at the start of every drawing. */
+    beforeEach(fn: () => void) { before = fn; },
     /** `tall` is the height the page is laid out for; the canvas may be taller once a phone's address bar goes away. */
     resize(width: number, height: number, tall: number, dpr: number) {
       renderer.setPixelRatio(dpr);
@@ -36,11 +51,13 @@ export function createStage(canvas: HTMLCanvasElement) {
       camera.updateProjectionMatrix();
       render();
     },
-    async picture(url: string): Promise<Texture> {
-      const t = await loader.loadAsync(url);
-      t.colorSpace = SRGBColorSpace;
-      t.anisotropy = 8;
-      return t;
+    /** The same picture is loaded, and held in the graphics memory, once. */
+    picture(url: string): Promise<Texture> {
+      const had = pictures.get(url);
+      if (had) return had;
+      const got = loader.loadAsync(url).then((t) => Object.assign(t, { colorSpace: SRGBColorSpace, anisotropy: 8 }));
+      pictures.set(url, got);
+      return got;
     },
     blank(): Texture {
       const t = new DataTexture(new Uint8Array([255, 243, 220, 255]), 1, 1);
