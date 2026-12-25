@@ -7,6 +7,7 @@ import { brushed, type Grip } from "./hold";
 import { assertNever } from "./never";
 import { put } from "./paper";
 import type { Glimpse } from "./pictures";
+import type { Ground } from "./theme";
 import { isSmallScreen, type Photo, sceneCopy, sceneWidth } from "./story";
 import { V } from "./timeline";
 import { gust, type Turn } from "./turn";
@@ -39,6 +40,8 @@ export interface PhotoScene {
   readonly from: number;
   readonly to: number;
   readonly print: Print;
+  /** What its photos lie on when one of them is opened. */
+  readonly ground: Ground;
   /** What a pull at one of its photos does. Without this they can only be tapped. */
   readonly grip?: Grip;
   /** The photos whose sharp pictures should come before they show large, from `from` on. */
@@ -355,10 +358,10 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
       });
       return best;
     },
-    /** The photos that share the page with photo i now. */
-    among(i: number): readonly number[] {
-      const role = roleOf(i, w.now());
-      return role ? role.scene.ids.map(indexOf).filter((n) => n >= 0) : [i];
+    /** The photos that share the page with photo i now, and the ground they are on. Nothing if it is on no page. */
+    among(i: number): { readonly row: readonly number[]; readonly ground: Ground } | undefined {
+      const scene = roleOf(i, w.now())?.scene;
+      return scene && { row: scene.ids.map(indexOf).filter((n) => n >= 0), ground: scene.ground };
     },
     /** The best picture of photo i that is loaded already. */
     glimpse(i: number): Glimpse {

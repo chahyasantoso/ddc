@@ -59,11 +59,20 @@ The photos are the story. Everything else makes room for them.
 - **A curve needs a reason you can see.** In NASGOR the photos stand in a ring on a turning table, so each one is bent exactly as far as that ring is round. The ring itself is never drawn: only the photos show it. The plate stands on the cloth in the middle, and the photo to read stops behind it, so that neither hides the other. On the falls the air bends them, in the pool the water does, on the last wheel the rim does. A photo that bends on its own looks broken.
 - **One scene, one point of view.** Things that stand together share an axis and an eye. What lies down leans back, so you look down on it. `table.ts` holds this for NASGOR.
 - The edge is 11/260 of the width. Portraits show at 3:4, landscapes at 4:3.
-- Any photo opens with a tap: the same picture grows out of its place, with its caption. Next and previous stay in the section. On the last wheel they go through all 48.
 - Never show an empty or a wrong picture while one loads. Show the small copy that the page already has.
 - **People are never altered**: no filters on faces, no cutting apart, no generated pictures. The one cut-out, the rider in GASPOL, follows the outline and changes nothing inside it.
 - Never show a real number plate.
 - The photos stay in Cloudinary. Don't commit them.
+
+### Opening a photo
+
+A tap on any photo opens it. It's the same sheet of paper all the way, never a copy that appears.
+
+- **The wind takes it.** The sheet lifts by a corner, bends in waves that run through it, shows its white back, goes round once and smooths out in its place. Paper bends but never stretches. A few thin lines in the air show the wind. It takes 1.65 seconds, and 1 second back.
+- **It lands on a pile of prints**, on a table in the colour of the scene. The next two photos stick out from under it. Nothing holds them down: no tape, no pins.
+- The wheel is printed on the table, and turns when a photo passes. On dark grounds it's printed in `cream`, on the others in `ink`.
+- The caption is a torn receipt. The round yellow sticker has the place and the count.
+- Only opening and closing are a show. Next and previous take a quarter of a second, and stay in the section. On the last wheel they go through all 48.
 
 ## Paper
 
@@ -80,7 +89,7 @@ The photos are the story. Everything else makes room for them.
 - Cards fly along a path that belongs to the place they settle in: a spiral around the plate, a fan out of the bowl, a ring on the water, the rim of the wheel.
 - A scene change has layers that move at their own speed. What is near passes fast, what is far hardly moves. GOMBLANG into the falls is the example: dark leaves rush past, bushes slide apart, far trees stand almost still.
 - Something from the old scene goes on into the next. Usually it's the wheel, turned into the next round thing.
-- Only small things may move without the scroll: steam, water, the spinner, photos that sway or float.
+- Only small things may move without the scroll: steam, water, the spinner, photos that sway or float. A photo that a visitor opens is the exception.
 - Give each photo a rest in front, long enough to read its caption, before the next one comes.
 
 ## The hand

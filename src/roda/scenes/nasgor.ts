@@ -106,6 +106,7 @@ export function nasgor(w: World, { orb }: Round): PhotoScene {
     ids,
     from: V.table,
     to: V.market + 90,
+    ground: { color: "night", print: "light" },
     print: { kind: "card" },
     grip: { kind: "turn" },
     soon: { from: V.night, to: V.market, ids: () => ids },

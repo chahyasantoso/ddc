@@ -116,6 +116,7 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
     ids: SECTIONS.surabaya,
     from: V.coralIn,
     to: V.night + 96,
+    ground: { color: "coral", print: "dark" },
     print: { kind: "paper", act, width },
     grip: { kind: "pull", over: 19 },
     /** Flung off the tyre, along the way it turns. */

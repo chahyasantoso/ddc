@@ -19,6 +19,12 @@ export const COLOR = {
   paper: "#fffaf0",
 } as const;
 
+/** The colour of a scene's ground, and whether what is printed on it has to be dark or light to show. */
+export interface Ground {
+  readonly color: keyof typeof COLOR;
+  readonly print: "dark" | "light";
+}
+
 /** The colours as CSS variables, for the page's `<html style>`. */
 export const colorVariables = Object.entries(COLOR)
   .map(([name, value]) => `--${name}:${value}`)

@@ -132,6 +132,7 @@ export function baso(w: World, { orb }: Round): PhotoScene {
     ids,
     from: V.pop,
     to: V.code + 50,
+    ground: { color: "pink", print: "dark" },
     print: { kind: "paper", act, width: () => wide()[1] },
     grip: { kind: "pull", over: 157 },
     /** Out of the soup like baso, and into a fan around the bowl. */

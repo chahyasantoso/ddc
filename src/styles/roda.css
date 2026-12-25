@@ -58,6 +58,7 @@ html.failed body {
   inset: 0;
   height: 100lvh;
   overflow: hidden;
+  overflow: clip; /* or a focus could scroll it aside */
   isolation: isolate;
   user-select: none;
   -webkit-user-select: none;
@@ -717,125 +718,6 @@ html.ready #start {
   cursor: pointer;
 }
 
-/* A photo held up to be looked at. */
-#stage > .viewer {
-  inset: 0;
-  height: 100lvh;
-  z-index: 220;
-  touch-action: pan-y;
-}
-.viewer[hidden] {
-  display: none;
-}
-html.looking #mark {
-  visibility: hidden;
-}
-.viewer > * {
-  position: absolute;
-}
-.viewer .dim {
-  inset: 0;
-  background: rgba(18, 14, 8, 0.9);
-  will-change: opacity;
-  cursor: zoom-out;
-}
-.viewer .held {
-  background: var(--paper);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  will-change: transform;
-  cursor: zoom-out;
-  touch-action: pan-y;
-}
-.viewer .held :is(canvas, img) {
-  position: absolute;
-  left: var(--edge);
-  top: var(--edge);
-  width: calc(100% - 2 * var(--edge));
-  height: calc(100% - 2 * var(--edge));
-  object-fit: cover;
-}
-.viewer .held img {
-  animation: sharpen 0.2s;
-}
-@keyframes sharpen {
-  from {
-    opacity: 0;
-  }
-}
-.viewer .note {
-  color: var(--cream);
-  font-size: clamp(15px, 2.4svh, 24px);
-  line-height: 1.4;
-  font-weight: 500;
-}
-.viewer .note b {
-  display: block;
-  margin-bottom: 6px;
-  font: 400 1.25em/1.2 "Bowlby One";
-  color: var(--yellow);
-}
-.viewer .note small {
-  display: block;
-  margin-bottom: 6px;
-  opacity: 0.7;
-  font-size: 0.85em;
-}
-.viewer .note p {
-  margin: 0;
-}
-.viewer button {
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--yellow);
-  cursor: pointer;
-}
-.viewer button::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 13px;
-  height: 13px;
-  border: solid var(--ink);
-  border-width: 0 0 4px 4px;
-  transform: translate(-32%, -50%) rotate(45deg);
-}
-.viewer .next::before {
-  transform: translate(-68%, -50%) rotate(225deg);
-}
-.viewer .shut {
-  right: max(3vw, 14px);
-  top: 14px;
-}
-.viewer .shut::before {
-  width: 22px;
-  height: 22px;
-  border: 0;
-  background:
-    linear-gradient(var(--ink) 0 0) 50% / 4px 100% no-repeat,
-    linear-gradient(var(--ink) 0 0) 50% / 100% 4px no-repeat;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-.viewer .prev,
-.viewer .next {
-  top: calc(100svh - 48px - max(3vw, 14px));
-}
-.viewer .prev {
-  right: calc(max(3vw, 14px) + 60px);
-}
-.viewer .next {
-  right: max(3vw, 14px);
-}
-.viewer:focus {
-  outline: 0;
-}
-.viewer button:focus-visible {
-  outline: 3px solid var(--cream);
-  outline-offset: 3px;
-}
-
 @media (max-aspect-ratio: 9/10) {
   .say {
     font-size: 16px;
@@ -898,19 +780,6 @@ html.looking #mark {
   #stage > .say-wsb {
     top: 78.5svh;
     color: var(--cream) !important;
-  }
-  .viewer .prev,
-  .viewer .next {
-    top: 14px;
-    right: auto;
-    left: 14px;
-  }
-  .viewer .next {
-    left: 74px;
-  }
-  .viewer .note {
-    font-size: min(15px, 1.95svh);
-    line-height: 1.36;
   }
   #stage > .say-pwt {
     top: 65svh;

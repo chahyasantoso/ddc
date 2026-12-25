@@ -186,6 +186,7 @@ export function ngoding(w: World, { orb }: Round): PhotoScene {
     ids,
     from: V.sit,
     to: V.ring,
+    ground: { color: "blue", print: "light" },
     print: {
       kind: "paper",
       act,

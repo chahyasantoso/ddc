@@ -1,23 +1,28 @@
-/** Draws a folded or a bent sheet of paper on a canvas: each piece of it with its part of the photo or the white of the back, lit by how
- *  it stands. */
+/** Draws a sheet of paper in the wind on a canvas: each strip of it with its part of the photo or the white of the back, lit by how it
+ *  stands. */
 import { clamp, mix } from "gerak/moves";
 import { type Pose, RAD } from "../curves";
 import { assertNever } from "../never";
-import type { Streak } from "./flights";
-import { type Facet, folded, type Folding, type Leaf, type Point, type Space } from "./folding";
-import { blown, type Ridge, type Strip } from "./wind";
+import type { Path } from "gerak/moves";
+import { blown, type Point, type Ridge, type Space, type Strip } from "./wind";
 
-/** What can happen to a sheet on its way. */
-export type Shape =
-  | { readonly kind: "folds"; readonly folding: Folding }
-  | { readonly kind: "blows"; readonly high: number };
-/** A photo with its white edge, as a sheet that can fold or bend. */
+/** A photo with its white edge, as a sheet that can bend. */
 export interface Sheet {
   readonly kind: "sheet";
   readonly name: string;
   readonly picture: HTMLCanvasElement;
-  readonly shape: Shape;
 }
+/** A line that the wind draws in the air. */
+export interface Streak {
+  readonly kind: "streak";
+  readonly name: string;
+  readonly way: Path;
+  /** How far beside the way it runs, and how thick it is, in px. */
+  readonly beside: number;
+  readonly thick: number;
+}
+/** What the gallery's canvas can show. */
+export type Airborne = Sheet | Streak;
 
 /** How far the eye is from the sheet, in widths of it. */
 const EYE = 3.4;
@@ -66,26 +71,13 @@ const average = (points: readonly Space[]): Space => {
     sum = points.reduce((s, p) => ({ x: s.x + p.x, y: s.y + p.y, z: s.z + p.z }));
   return { x: sum.x / n, y: sum.y / n, z: sum.z / n };
 };
-/** The middle of the paper, wherever it is folded to: the sheet turns about it. */
-function middleOf({ leaves, high }: Folding, done: number): Space {
-  const sum = { x: 0, y: 0, z: 0 };
-  for (const { corners, moves, area } of leaves.flatMap((l) => l.facets)) {
-    const at = average(corners.map((c) => folded(c, moves, done))),
-      share = area / high;
-    sum.x += at.x * share;
-    sum.y += at.y * share;
-    sum.z += at.z * share;
-  }
-  return sum;
-}
-
 type Side = "picture" | "back";
 /** How bright a piece is: 0 is as bright as the flat photo, below that it is darker. */
 type Light =
   | { readonly kind: "even"; readonly light: number }
   /** From one place on the canvas to another. */
   | { readonly kind: "round"; readonly from: Seen; readonly to: Seen; readonly lights: readonly [number, number] };
-/** A flat piece of the sheet as the eye sees it. */
+/** A strip of the sheet as the eye sees it. */
 interface Piece {
   /** Its corners on the flat sheet, and on the canvas. */
   readonly corners: readonly Point[];
@@ -209,39 +201,6 @@ function drawPiece(c: CanvasRenderingContext2D, picture: HTMLCanvasElement, piec
   }
 }
 
-// --- A folded sheet -------------------------------------------------------------------------------------------------------------------
-
-/** The pieces of a folded sheet, the farthest first. */
-function foldedPieces(folding: Folding, pose: Pose): Piece[] {
-  const { fold = 0, tiltX = 0, turnY = 0 } = pose,
-    view = createView(tiltX, turnY, middleOf(folding, fold));
-  const show = ({ corners, moves }: Facet): Piece => {
-    const at = corners.map((corner) => view.place(folded(corner, moves, fold))),
-      n = facing(at),
-      side = sideOf(n, at[0]!);
-    return { corners, at: at.map(view.see), side, light: { kind: "even", light: lightOn(side, n) } };
-  };
-  /** A leaf from its far side to its near one, and how near its middle is. */
-  const stack = ({ moves, facets }: Leaf) => {
-    const flat = (
-      [
-        [0, 0],
-        [1, 0],
-        [0, 1],
-      ] as const
-    ).map((p) => view.place(folded(p, moves, fold)));
-    const up = sideOf(facing(flat), flat[0]!) === "back" ? 1 : -1,
-      near = average(facets.flatMap((f) => f.corners.map((p) => view.place(folded(p, f.moves, fold))))).z;
-    return { near, pieces: [...facets].sort((a, b) => up * (a.layer - b.layer)).map(show) };
-  };
-  return folding.leaves
-    .map(stack)
-    .sort((a, b) => a.near - b.near)
-    .flatMap((s) => s.pieces);
-}
-
-// --- A sheet in the wind ----------------------------------------------------------------------------------------------------------------
-
 /** The light across a strip, from the one ridge to the other. */
 function lightAcross(view: View, side: Side, [a, b]: Strip["ridges"], along: Space): Light {
   const see = ({ at }: Ridge, by = 0) =>
@@ -258,7 +217,7 @@ function lightAcross(view: View, side: Side, [a, b]: Strip["ridges"], along: Spa
 }
 
 /** The pieces of a sheet in the wind, the farthest first. */
-function blownPieces(high: number, pose: Pose): Piece[] {
+function piecesOf(high: number, pose: Pose): Piece[] {
   const { bend = 0, wave = 0, curl = 0, axis = 0, tiltX = 0, turnY = 0 } = pose,
     { strips, middle, along } = blown(high, { bend, wave, curl, axis }),
     view = createView(tiltX, turnY, middle);
@@ -281,17 +240,6 @@ function blownPieces(high: number, pose: Pose): Piece[] {
     .map((s) => s.piece);
 }
 
-function piecesOf(shape: Shape, pose: Pose): Piece[] {
-  switch (shape.kind) {
-    case "folds":
-      return foldedPieces(shape.folding, pose);
-    case "blows":
-      return blownPieces(shape.high, pose);
-    default:
-      return assertNever(shape);
-  }
-}
-
 const STREAK = "rgba(255,250,240,.75)";
 const STEPS = 20;
 /** `tail` and `head` are where it starts and ends on its way. */
@@ -309,8 +257,7 @@ function drawStreak(c: CanvasRenderingContext2D, { way, beside, thick }: Streak,
   c.stroke();
 }
 
-/** Everything that the gallery's canvas shows. */
-export function drawInAir(c: CanvasRenderingContext2D, thing: Sheet | Streak, pose: Pose) {
+export function drawAirborne(c: CanvasRenderingContext2D, thing: Airborne, pose: Pose) {
   switch (thing.kind) {
     case "sheet":
       return drawSheet(c, thing, pose);
@@ -321,12 +268,11 @@ export function drawInAir(c: CanvasRenderingContext2D, thing: Sheet | Streak, po
   }
 }
 
-/** `tiltX` and `turnY` turn the sheet in degrees, and `lift` is how far it is over the page. `fold` is how much of the folding is done; a
- *  sheet in the wind has the numbers of `Blow` instead. The writer has moved, turned and scaled the canvas already, so that the sheet is
+/** `tiltX` and `turnY` turn the sheet in degrees, `lift` is how far it is over the page, and the numbers of `Blow` bend it. The writer has moved, turned and scaled the canvas already, so that the sheet is
  *  1 wide. */
-function drawSheet(c: CanvasRenderingContext2D, { picture, shape }: Sheet, pose: Pose) {
+function drawSheet(c: CanvasRenderingContext2D, { picture }: Sheet, pose: Pose) {
   const { lift = 0, scale = 1, rotate = 0 } = pose,
-    pieces = piecesOf(shape, pose),
+    pieces = piecesOf(picture.height / picture.width, pose),
     px = 1 / scale;
   // One soft shadow for the whole sheet: a few flat ones over each other.
   const down = -rotate * RAD,

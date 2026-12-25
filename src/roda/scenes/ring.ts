@@ -92,6 +92,7 @@ export function ring(w: World, turn: Turn, last: PhotoScene): Ring {
     ids: photos.map((p) => p.id),
     from: V.ring,
     to: V.end + 1,
+    ground: { color: "yellow", print: "dark" },
     print: { kind: "card" },
     soon: { from: V.near - 30, to: V.end + 1, ids: nearby },
     middle: () => middle,

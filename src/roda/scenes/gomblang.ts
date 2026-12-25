@@ -226,6 +226,7 @@ export function gomblang(w: World, { orb }: Round): PhotoScene {
     ids: SECTIONS.gomblang,
     from: V.fall,
     to: V.pool - 6,
+    ground: { color: "jungle", print: "light" },
     print: { kind: "card" },
     grip: { kind: "pull", over: WHEEL_LEVEL + 30, trail: (x, y) => spray(w, chance, x, y) },
     soon: { from: V.jungle, to: V.shut, ids: () => SECTIONS.gomblang },

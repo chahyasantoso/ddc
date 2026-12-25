@@ -1,9 +1,17 @@
 /** How a sheet of paper bends in the wind. Pure numbers.
  *
  *  Paper bends but does not stretch. So it always bends about straight lines that run side by side, and here those lines lie at any angle
- *  across the sheet. Cut along them, the sheet is a row of narrow strips that are as good as flat. The sheet lies as in `folding.ts`. */
+ *  across the sheet. Cut along them, the sheet is a row of narrow strips that are as good as flat.
+ *
+ *  A sheet is 1 wide and `high` high, with its middle at 0, x to the right and y up as seen from its back. */
 import { RAD } from "../curves";
-import type { Point, Space } from "./folding";
+
+export type Point = readonly [x: number, y: number];
+export interface Space {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
 
 /** What the wind does to the sheet at one moment. */
 export interface Blow {

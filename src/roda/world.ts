@@ -16,6 +16,7 @@ import { clamp } from "gerak/moves";
 import { createThreeWriter } from "gerak/three";
 import { Object3D } from "three";
 import { type Act, createActs } from "./acts";
+import { type Airborne, drawAirborne } from "./album/sheet";
 import { CARD_KEYS } from "./cards";
 import { type Drop, drawDrop } from "./drops";
 import { createHold, type Hold } from "./hold";
@@ -32,6 +33,8 @@ export const WHEEL_LEVEL = 100;
 export interface World {
   readonly stage: HTMLElement;
   readonly gl: HTMLCanvasElement;
+  /** The canvas for what flies over the page while a photo opens. The gallery puts it up and sizes it. */
+  readonly air: HTMLCanvasElement;
   readonly three: Stage;
   readonly story: Story;
   readonly face: Face;
@@ -72,7 +75,8 @@ export function createWorld(story: Story, face: Face): World {
   const stage = find("stage"),
     probe = find("probe"),
     gl = find<HTMLCanvasElement>("gl"),
-    wet = find<HTMLCanvasElement>("wet");
+    wet = find<HTMLCanvasElement>("wet"),
+    air = Object.assign(document.createElement("canvas"), { width: 0, height: 0 });
   const lay = () => createPlan(face, stage.clientWidth, probe.clientHeight, stage.clientHeight);
   const { plan, words } = lay();
   const three = createStage(gl);
@@ -84,7 +88,8 @@ export function createWorld(story: Story, face: Face): World {
     ? createFrameRecorder(createFrameClock(), { part: () => String(Math.floor(v / 100) * 100) })
     : undefined;
   const dom = createDomWriter();
-  const drops = createCanvasWriter<Drop>({ canvas: wet, draw: drawDrop });
+  const drops = createCanvasWriter<Drop>({ canvas: wet, draw: drawDrop }),
+    flying = createCanvasWriter<Airborne>({ canvas: air, draw: drawAirborne });
   const solid = createThreeWriter({
     render: three.render,
     view: { camera: three.camera, canvas: gl },
@@ -109,7 +114,11 @@ export function createWorld(story: Story, face: Face): World {
     routeWriters(
       (n: Thing): n is Object3D => n instanceof Object3D,
       solid as never,
-      routeWriters((n: Thing): n is Ghost => n instanceof Ghost, ghosts as never, drops as never) as never,
+      routeWriters(
+        (n: Thing): n is Ghost => n instanceof Ghost,
+        ghosts as never,
+        routeWriters((n: Thing): n is Airborne => "kind" in n, flying as never, drops as never) as never,
+      ) as never,
     ) as never,
   );
   const engine = createEngine({
@@ -171,6 +180,7 @@ export function createWorld(story: Story, face: Face): World {
   return {
     stage,
     gl,
+    air,
     three,
     story,
     face,

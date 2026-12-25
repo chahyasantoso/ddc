@@ -137,6 +137,7 @@ export function byur(w: World): PhotoScene {
     ids: SECTIONS.gomblang,
     from: V.pool - 6,
     to: V.shut,
+    ground: { color: "water", print: "dark" },
     print: { kind: "card" },
     grip: { kind: "pull", over: WHEEL_LEVEL + 30, trail: (x, y) => spray(w, chance, x, y) },
     at(k, { v, float }) {

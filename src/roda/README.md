@@ -25,17 +25,17 @@ Each layer only knows the ones above it.
 |---|---|---|
 | Data | `load.ts` `theme.ts` `sections.ts` `captions.ts` `pictures.ts` `story.ts` | Colours, which section shows which photo, the photos and captions from the database, which copy of a picture to ask for |
 | Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
-| Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop |
+| Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` `album/sheet.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop, a sheet in the wind |
 | World | `movers.ts` `acts.ts` `hold.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, and the one gerak engine with its writers and the scroll |
 | Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all 48 photos |
-| Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, and the place of each |
-| Page | `look.ts` `viewer.ts` `frame.ts` `main.ts` | Tapping, the photo held up, what goes round the story, and the one place where all parts are put together |
+| Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, the place of each, and the ground they lie on when opened |
+| Page | `look.ts` `album/album.ts` `frame.ts` `main.ts` | Tapping, the gallery, what goes round the story, and the one place where all parts are put together |
 
-`fold/` is a proposal that `/roda` does not use yet: photos that fold up or swirl in the wind, and open into a new gallery. `/roda-contoh` shows it. `folding.ts` and `wind.ts` are the geometry of paper that folds and paper that bends, `sheet.ts` draws it, `flights.ts` has the ways to fly, `album.ts` is the gallery, `sample.ts` the page.
+`album/` is what opens when a photo is tapped: `wind.ts` is the geometry of paper that bends, `sheet.ts` draws it, `flight.ts` is the way from the page to the pile and back, and `album.ts` is the pile of prints itself. It draws the flight on a canvas of its own (`air` in `world.ts`), which has no size while the gallery is closed.
 
 `never.ts` has `assertNever`, the end of every switch over a union.
 
-Looks and stacking order are in `src/styles/roda.css`. The paper props are drawn by `assets-src/roda/props.mjs` into `public/roda/`. `assets-src/roda/cut.py` cuts the rider out of photo 10 and saves only the outline, never the photo.
+Looks and stacking order are in `src/styles/roda.css`, those of the gallery in `roda-album.css`. The paper props are drawn by `assets-src/roda/props.mjs` into `public/roda/`. `assets-src/roda/cut.py` cuts the rider out of photo 10 and saves only the outline, never the photo.
 
 ## Adding a scene
 
