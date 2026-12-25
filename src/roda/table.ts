@@ -19,15 +19,13 @@ export interface Table {
 }
 
 /** How far down the eye looks on it, in degrees. */
-export const LOOK = 26;
+export const LOOK = 33;
 /** What a circle that lies on the table keeps of its height on the page. */
 export const LYING = Math.sin(LOOK * RAD);
 const UPRIGHT = Math.cos(LOOK * RAD);
-/** Where the photo to look at stands, in turns from the front: behind the plate, so that nothing hides either of them. */
-export const BEHIND = 0.5;
 const PHOTOS = SECTIONS.nganjuk.length;
 
-/** How far the table has turned, in degrees. It rests a while with each photo behind the plate, and ends with the
+/** How far the table has turned, in degrees. It rests a while with each photo in front of the plate, and ends with the
  *  last one there. */
 export function turnedAt(v: number): number {
   const steps = seg(v, V.tableIn, V.tableEnd - 6) * PHOTOS,
@@ -60,19 +58,19 @@ export function createTable(W: number, H: number, phone: boolean): Table {
   if (!phone)
     return {
       x: W * 0.6,
-      y: H * 0.815,
-      cloth: H * 0.38,
-      ring: H * 0.3,
-      card: H * 0.285,
-      plate: H * 0.205,
+      y: H * 0.752,
+      cloth: H * 0.41,
+      ring: H * 0.33,
+      card: H * 0.27,
+      plate: H * 0.265,
     };
   const w = Math.min(W, H * 0.5);
   return {
     x: W / 2,
-    y: H * 0.7,
-    cloth: w * 0.45,
-    ring: w * 0.35,
-    card: w * 0.36,
-    plate: w * 0.235,
+    y: H * 0.683,
+    cloth: w * 0.47,
+    ring: w * 0.38,
+    card: w * 0.33,
+    plate: w * 0.305,
   };
 }

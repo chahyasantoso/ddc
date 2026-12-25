@@ -2,7 +2,7 @@
 
 How DDC looks, moves and speaks. Read this before you change anything a visitor sees, and change it here first if a rule has to change.
 
-It was written for RODA, the ride at `/roda`. [What holds everywhere](#what-holds-everywhere) says which parts the other pages share.
+It was written for RODA, the main page at `/`. [What holds everywhere](#what-holds-everywhere) says which parts the other pages share.
 
 ## The idea
 
@@ -56,7 +56,7 @@ The photos are the story. Everything else makes room for them.
 | Flat print | GASPOL, WONOSOBO, SOTO, BASO, NGODING | White edge, soft shadow, stands and falls like the other paper |
 | Curved print | NASGOR, the falls, the pool, the last wheel | A card with a thickness that bends and catches light |
 
-- **A curve needs a reason you can see.** In NASGOR the photos stand in a ring on a turning table, so each one is bent exactly as far as that ring is round. The ring itself is never drawn: only the photos show it. The plate stands on the cloth in the middle, and the photo to read stops behind it, so that neither hides the other. On the falls the air bends them, in the pool the water does, on the last wheel the rim does. A photo that bends on its own looks broken.
+- **A curve needs a reason you can see.** In NASGOR the photos stand in a ring on a turning table, so each one is bent exactly as far as that ring is round. The ring itself is never drawn: only the photos show it. The plate stands on the cloth in the middle, and the photo to read stops in front of it. It may hide a part of the plate, but the food has to show over it and on both sides. On the falls the air bends them, in the pool the water does, on the last wheel the rim does. A photo that bends on its own looks broken.
 - **One scene, one point of view.** Things that stand together share an axis and an eye. What lies down leans back, so you look down on it. `table.ts` holds this for NASGOR.
 - The edge is 11/260 of the width. Portraits show at 3:4, landscapes at 4:3.
 - Never show an empty or a wrong picture while one loads. Show the small copy that the page already has.
@@ -132,7 +132,7 @@ A visitor can play with the photos. It's an extra to find, never something the s
 
 RODA is one of three faces of the site.
 
-| | `/roda` | `/`, the first ride | `/admin` |
+| | `/` (RODA) | `/versi-1`, the first ride | `/admin` |
 |---|---|---|---|
 | Character | Paper theatre | 3D ride from dawn to night | Quiet tool for one person |
 | This document | All of it | Photos, Words, Phones first, For everyone | Photos, Phones first, For everyone, and the two shared colours |

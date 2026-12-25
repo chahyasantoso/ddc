@@ -4,8 +4,8 @@ A photo story: one old Honda Vario, 48 photos, and the road from Surabaya to Ban
 
 | Address | What it is |
 |---|---|
-| `/` | The ride in 3D, from before dawn to night |
-| `/roda` | The same story as paper theatre: one wheel is the letter O of every word |
+| `/` | RODA, the story as paper theatre: one wheel is the letter O of every word |
+| `/versi-1` | The first version: the ride in 3D, from before dawn to night. Nothing links to it |
 | `/admin` | Where stops, photos and captions are kept |
 
 Everything moves with [gerak](https://github.com/chahyasantoso/gerak), chahya's own animation engine.
@@ -16,8 +16,8 @@ Everything moves with [gerak](https://github.com/chahyasantoso/gerak), chahya's 
 |---|---|
 | [DESIGN.md](DESIGN.md) | Before changing anything a visitor sees: the idea, colours, type, photos, motion, words |
 | [CLAUDE.md](CLAUDE.md) | Before writing code: the rules, what never to do, the commands. Claude reads it by itself |
-| [src/roda/README.md](src/roda/README.md) | How `/roda` is built, and how to add a scene |
-| [src/ride/README.md](src/ride/README.md) | How `/` is built |
+| [src/roda/README.md](src/roda/README.md) | How `/` is built, and how to add a scene |
+| [src/ride/README.md](src/ride/README.md) | How `/versi-1` is built |
 | [DEVELOPMENT_LEARNINGS.md](DEVELOPMENT_LEARNINGS.md) | What was learned about D1 and Cloudflare Pages |
 
 ## Run it

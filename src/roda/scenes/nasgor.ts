@@ -1,6 +1,6 @@
 /** NASGOR, Nganjuk. The wheel pulls the night in like a curtain, flips over into a plate, and is served on a turning table. */
 import { mix } from "gerak/moves";
-import { BEHIND, LOOK, LYING, onTable, turnedAt } from "../table";
+import { LOOK, LYING, onTable, turnedAt } from "../table";
 import { out, RAD, seg, spring, TAU, wake } from "../curves";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import { inWake, swept, thrown } from "../grounds";
@@ -116,8 +116,7 @@ export function nasgor(w: World, { orb }: Round): PhotoScene {
       const { W, H, table: b } = plan,
         e = out(seg(v, V.table + 22 + k * 7, V.table + 58 + k * 7));
       if (e <= 0) return hidden;
-      const angle =
-          (BEHIND + k / ids.length + (1 - e) * 0.9) * TAU - (turnedAt(v) - hold.tableTurn(hold.table.pose().x!)) * RAD,
+      const angle = (k / ids.length + (1 - e) * 0.9) * TAU - (turnedAt(v) - hold.tableTurn(hold.table.pose().x!)) * RAD,
         ring = b.ring * mix(1.6, 1, e),
         tall = b.card * (isWide(w.story.photos.findIndex((p) => p.id === ids[k])) ? 0.771 : 1.305);
       const at = onTable(b, W, H, angle, ring, tall / 2 + (1 - e) * H * 0.5),

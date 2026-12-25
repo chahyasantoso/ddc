@@ -5,8 +5,8 @@ The photo story of chahya's scooter ride from Surabaya to Bandung, for the Dicod
 ## Read first
 
 - **[DESIGN.md](DESIGN.md) before any change that a visitor can see**: colour, type, layout, motion, photos, words. If your change breaks one of its rules, stop and ask, or change the rule there in the same commit.
-- [src/roda/README.md](src/roda/README.md) before working on `/roda`.
-- [src/ride/README.md](src/ride/README.md) before working on `/`.
+- [src/roda/README.md](src/roda/README.md) before working on `/`.
+- [src/ride/README.md](src/ride/README.md) before working on `/versi-1`, the first version of the site.
 - [DEVELOPMENT_LEARNINGS.md](DEVELOPMENT_LEARNINGS.md) for D1 and Cloudflare Pages. Its parts on the old page are out of date, as it says itself.
 
 ## Code rules

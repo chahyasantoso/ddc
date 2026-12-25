@@ -9,6 +9,8 @@ import cloudflare from '@astrojs/cloudflare';
 export default defineConfig({
   output: 'server',
   integrations: [react()],
+  // RODA's address while it was a proposal. Links to it still work.
+  redirects: { '/roda': { status: 302, destination: '/' } },
 
   vite: {
     plugins: [tailwindcss()],
