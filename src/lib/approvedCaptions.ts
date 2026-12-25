@@ -1,10 +1,10 @@
 /**
- * Captions that chahya approved on 24 December 2026, by photo id. The panel offers each one as a draft;
- * it reaches the site only when saved there. This file can go once they all are.
+ * Captions that chahya approved on 24 December 2026 and that the database may not have yet, by photo id.
+ * The main page shows them until the database has its own, and the admin panel offers them as drafts to save.
+ * This file can go once they are all saved.
  */
-import type { Photo } from '../../lib/db';
 
-const DRAFTS: Record<number, string> = {
+const NEW: Record<number, string> = {
   24: "Kabut, tebing hijau, dan deru air yang sudah terdengar sebelum kelihatan. Curug Gomblang menyambut dengan caranya sendiri.",
   26: "Dua jari, eh, dua tangan sekalian. Sungainya deras, senyumnya lebih deras.",
   27: "Akar menjuntai, batu besar, arus yang nggak berhenti bicara. Saya cukup berdiri dan mendengarkan.",
@@ -29,7 +29,7 @@ const DRAFTS: Record<number, string> = {
   57: "Materi soal Digital Twin di layar besar. Ratusan kilometer dari Surabaya, dan rasanya sepadan.",
 };
 
-/** New wording for a caption that is already on the site, offered while the old one is still there. */
+/** New wording for a caption that is already on the site, used while the old one is still there. */
 const REWRITES: Record<number, { from: string; to: string }> = {
   43: {
     from: "Ke Tasik nggak makan Mie Baso itu dosa besar. Akhirnya kesampaian juga mencoba Mie Baso Laksana yang melegenda itu. Tekstur mie-nya yang khas dipadu dengan kuah gurih dan bakso yang empuk... gila, ini sih game changer banget buat mood perjalanan hari ini!",
@@ -37,9 +37,10 @@ const REWRITES: Record<number, { from: string; to: string }> = {
   },
 };
 
-export function draftFor(photo: Photo): string | undefined {
-  const now = photo.caption?.trim() ?? '';
-  if (!now) return DRAFTS[photo.id];
-  const rewrite = REWRITES[photo.id];
+/** The approved caption for a photo, as long as the database has none or still the old one. */
+export function approvedCaption(id: number, stored: string | null | undefined): string | undefined {
+  const now = stored?.trim() ?? '';
+  if (!now) return NEW[id];
+  const rewrite = REWRITES[id];
   return rewrite?.from === now ? rewrite.to : undefined;
 }

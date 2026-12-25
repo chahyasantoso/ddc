@@ -66,7 +66,7 @@ export function StopPage({ stop }: { stop: Stop }) {
       {stop.photos.length === 0 ? (
         <div className="empty">
           <h2>Belum ada foto di sini</h2>
-          <p>Perhentian tampil di situs dengan foto-fotonya. Pilih beberapa sekaligus kalau mau.</p>
+          <p>Foto baru tampil di roda terakhir dan galeri situs. Pilih beberapa sekaligus kalau mau.</p>
         </div>
       ) : (
         <>

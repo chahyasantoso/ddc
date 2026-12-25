@@ -116,7 +116,7 @@ export function PhotoEditor({ ids: given, start, onClose }: PhotoEditorProps) {
         <div className="editor-more">
           <Switch
             label="Latar perhentian"
-            hint="Tampil selebar layar di situs"
+            hint="Hanya dipakai di versi pertama situs"
             on={photo.is_backdrop === 1}
             onChange={(on) => void editPhoto(photo.id, { is_backdrop: on ? 1 : 0 })}
           />

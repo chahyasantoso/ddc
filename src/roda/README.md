@@ -1,0 +1,70 @@
+# RODA (`/`)
+
+The DDC photo story as paper theatre. One wheel rolls from Surabaya to Bandung and is the letter O of every word on the way. How it should look and move is in [DESIGN.md](../../DESIGN.md); this file says how it is built.
+
+## The scenes, in order
+
+| File in `scenes/` | Word | What the wheel does |
+|---|---|---|
+| `opening.ts` | RODA, then the list | Drops in, then turns through all seven words |
+| `gaspol.ts` | GASPOL, Surabaya | Is the O, then runs the street over |
+| `nasgor.ts` | NASGOR, Nganjuk | Pulls the night in like a curtain and becomes the plate, in the middle of a turning table with the photos around it |
+| `wonosobo.ts` | WONOSOBO | Unrolls the market from the top. Four baskets are the Os, then hop onto the mat |
+| `soto.ts` | SOTO, Purwokerto | Lands, and the shock stands the food stall up. The plate splits in two for the two Os |
+| `gomblang.ts` | GOMBLANG | Swings on the sign, then goes over the falls |
+| `byur.ts` | BYUR! | Comes up as an inner tube, until the plug is pulled |
+| `baso.ts` | BASO, Tasikmalaya | The pool drains into the tube, which flips over into the bowl |
+| `ngoding.ts` | NGODING, Bandung | Stamps the page, which flips over tile by tile. The O is a loading spinner |
+| `ring.ts` | All photos | Gathers the 48 photos on its rim |
+
+## How it fits together
+
+Each layer only knows the ones above it.
+
+| Layer | Files | What it holds |
+|---|---|---|
+| Data | `load.ts` `theme.ts` `sections.ts` `pictures.ts` `story.ts` | Colours, which section shows which photo, the photos and captions from the database, which copy of a picture to ask for |
+| Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
+| Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` `album/sheet.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop, a sheet in the wind |
+| World | `movers.ts` `acts.ts` `hold.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, and the one gerak engine with its writers and the scroll |
+| Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all 48 photos |
+| Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, the place of each, and the ground they lie on when opened |
+| Page | `look.ts` `album/album.ts` `frame.ts` `main.ts` | Tapping, the gallery, what goes round the story, and the one place where all parts are put together |
+
+`album/` is what opens when a photo is tapped: `wind.ts` is the geometry of paper that bends, `sheet.ts` draws it, `flight.ts` is the way from the page to the pile and back, and `album.ts` is the pile of prints itself. It draws the flight on a canvas of its own (`air` in `world.ts`), which has no size while the gallery is closed.
+
+`src/lib/assertNever.ts` is the end of every switch over a union.
+
+Looks and stacking order are in `src/styles/roda.css`, those of the gallery in `roda-album.css`. The paper props are drawn by `assets-src/roda/props.mjs` into `public/roda/`. `assets-src/roda/cut.py` cuts the rider out of photo 10 and saves only the outline, never the photo.
+
+## Adding a scene
+
+1. Give it a stretch in `V` (`timeline.ts`). The page grows with `V.end`.
+2. Add its colours to `theme.ts`, its photos to `SECTIONS` (`sections.ts`), and its ground to `grounds.ts`.
+3. Set its word in `plan.ts`, and add it to `STOPS` for the list.
+4. Add a leg to `LEGS` in `route.ts` and say what the wheel does there. The compiler asks for the missing case.
+5. Write `scenes/<name>.ts`: ground, letters, props, captions, and where photo `k` is at the moment `m`. With a `grip`, its photos can be pulled: letters and props then give way by themselves, anything else asks `brushed` (`hold.ts`).
+6. Add it to the list in `main.ts`.
+7. Go through the list at the end of DESIGN.md.
+
+## What a phone can hold
+
+A phone's browser has little memory for drawings, and leaves out what does not fit: photos go missing. So:
+
+- Every node belongs to an act (`w.act(from, to)`), the stretch of the scroll it shows in. Outside it, gerak's `writer.drawing(node, "none")` has the browser let go of it.
+- A flat print is only as large as it shows (`print.width`), and no sheet of paper is larger than the screen.
+- All 3D cards share one sheet of small pictures. The few that show large get a sharp picture each, at most 13 on a phone.
+- A large picture is asked for in the size it shows at (`WIDTHS` in `pictures.ts`), from the moment a finger comes down, and the ones beside it load ahead.
+- To see a phone's limits on a computer, start Chromium with `--force-gpu-mem-available-mb=64`.
+
+## Working on it
+
+- In dev, `window.roda.V` has the timeline. `/?frames` shows gerak's frame recorder.
+- The photos are asked for by their id in the live database. The sample data has other ids, so most places stay empty with it.
+- `src/lib/approvedCaptions.ts` holds approved captions that the database does not have yet. Remove it once it does.
+- Name a CSS variable in a pose without its dashes: `hx` becomes `--hx`.
+- In a pose, `z` is the level on the page, and `depth` is how far a card really comes out of it. `rotateX` leans the top back when it is positive on a round thing (`tiltX`), and towards you when it is negative on a card.
+- Set a value on a card with a key from `CARD_KEYS` (`cards.ts`). `opacity` would copy its materials.
+- Paper props: `NODE_PATH=$(npm root -g) node assets-src/roda/props.mjs [names]` (needs Playwright).
+- `vendor/gerak-0.0.0.tgz` was packed from gerak's main on 24 December 2026. Both `/` and `/versi-1` use it.
+- Not tested yet: Safari, Firefox, frame rate on a graphics card.

@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import type { Photo } from '../../lib/db';
-import { draftFor } from './drafts';
 import { PhotoEditor } from './PhotoEditor';
 import { PhotoTile } from './PhotoTile';
-import { bare, type Stop } from './store';
+import { bare, draftFor, type Stop } from './store';
 import { morph } from './ui';
 
 const FILTERS: { key: string; label: string; keep: (p: Photo) => boolean }[] = [
@@ -78,7 +77,7 @@ export function Library({ stops }: { stops: Stop[] }) {
             {filter === 'bare' && photos.length
               ? 'Tidak ada yang perlu ditulis lagi.'
               : filter === 'wide'
-                ? 'Nyalakan "Latar perhentian" di sebuah foto agar tampil selebar layar.'
+                ? 'Belum ada foto dengan "Latar perhentian".'
                 : 'Buka sebuah perhentian untuk menambah foto.'}
           </p>
         </div>

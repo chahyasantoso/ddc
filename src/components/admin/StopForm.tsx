@@ -88,7 +88,7 @@ export function StopForm({ stop, onClose, onSaved, onDelete }: StopFormProps) {
           />
           <small id="stop-where-hint">
             {place && !onMap(place)
-              ? 'Titik ini di luar Pulau Jawa, jadi tidak masuk peta di situs. Cek lagi angkanya.'
+              ? 'Titik ini di luar Pulau Jawa, jadi tidak masuk peta. Cek lagi angkanya.'
               : 'Di Google Maps, tekan lama titiknya, salin angkanya, lalu tempel di sini.'}
           </small>
           <button type="button" className="btn quiet small" onClick={findMe} disabled={finding}>

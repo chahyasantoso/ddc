@@ -1,116 +1,69 @@
 ---
-import '@fontsource-variable/anybody/wdth.css';
-import '@fontsource-variable/overpass';
-import '../styles/ride.css';
-import { listStops } from '../lib/server/journal';
-import { plain, rich, sized, slugs } from '../ride/text';
+import '@fontsource/bowlby-one/400.css';
+import '@fontsource-variable/gabarito';
+import '../styles/roda.css';
+import '../styles/roda-album.css';
+import { sized } from '../ride/text';
+import { loadStops } from '../roda/load';
+import { COLOR, colorVariables } from '../roda/theme';
+import { V } from '../roda/timeline';
 
-interface Stop {
-  id: number;
-  slug: string;
-  name: string;
-  note: string;
-  lat: number;
-  lng: number;
-  shots: { id: number; url: string; caption: string; backdrop: boolean }[];
-}
-
-let stops: Stop[] = [];
-try {
-  const checkpoints = await listStops();
-  const names = slugs(checkpoints.map((c) => c.location_name));
-  stops = checkpoints.map((c, i) => ({
-    id: c.id,
-    slug: names[i]!,
-    name: c.location_name,
-    note: c.description ?? '',
-    lat: c.lat,
-    lng: c.lng,
-    shots: c.photos.map((p) => ({ id: p.id, url: p.photo_url, caption: p.caption ?? '', backdrop: p.is_backdrop === 1 })),
-  }));
-} catch (e) {
-  console.error('Failed to load data from database:', e);
-}
-
-const count = stops.reduce((n, s) => n + s.shots.length, 0);
-const cover = stops.flatMap((s) => s.shots).find((s) => s.backdrop) ?? stops[0]?.shots[0];
-const last = stops.at(-1);
-const title = 'DDC — naik Vario dari Surabaya ke Bandung';
-const about = `Cerita foto perjalanan motor ke Dicoding Developer Conference: ${stops.length} perhentian, ${count} foto, satu Honda Vario.`;
+const stops = await loadStops();
+const cover = stops[0]?.shots[0]?.url;
+const title = 'DDC — satu roda, dari Surabaya ke Bandung';
+const about = 'Cerita foto naik Vario dari Surabaya ke Bandung untuk Dicoding Developer Conference. Satu roda menggelinding sepanjang jalan dan jadi huruf O di setiap kota.';
 // A closing tag inside a caption must not end the data's own script tag.
 const data = JSON.stringify({ stops }).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="id">
+<html lang="id" style={`--screens:${V.end + 100};${colorVariables}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={about} />
-    <meta name="theme-color" content="#0a1140" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={about} />
-    {cover?.url.startsWith('https:') && <meta property="og:image" content={sized(cover.url, 1200)} />}
+    {cover?.startsWith('https:') && <meta property="og:image" content={sized(cover, 1200)} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content={COLOR.yellow} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>
-      // The ride needs WebGL 2; without it, or with ?foto, the page stays the plain photo story below.
-      if (!/[?&]foto\b/.test(location.search) && window.WebGL2RenderingContext) document.documentElement.classList.add('ride');
+      document.documentElement.classList.add(window.WebGL2RenderingContext ? 'moves' : 'plain');
+      history.scrollRestoration = 'manual';
     </script>
   </head>
   <body>
     <div id="stage" aria-hidden="true">
       <canvas id="gl"></canvas>
-      <canvas id="paper"></canvas>
-      <div id="layer"></div>
+      <canvas id="wet"></canvas>
     </div>
-
-    <div id="start" role="status">
-      <p class="start-word">DDC</p>
-      <p class="start-line"><span id="start-bar"></span></p>
-      <p class="start-note">Memanaskan mesin</p>
-    </div>
-
-    <div id="ui" hidden></div>
+    <div id="probe"></div>
+    <a id="mark" href="/">DDC</a>
+    <div id="start" role="status"><p>Pompa ban dulu…</p></div>
 
     <main id="story">
-      <header class="plain-hero">
-        <h1>DDC</h1>
-        <p class="plain-lead">Naik Vario dari Surabaya ke Bandung, menuju Dicoding Developer Conference.</p>
-        {stops.length === 0 && <p>Belum ada perhentian. Tambahkan lewat panel admin.</p>}
-      </header>
+      <h1>RODA</h1>
+      <p>Cerita naik Vario dari Surabaya ke Bandung.</p>
       {
-        stops.map((stop, i) => (
-          <section class="plain-stop" id={stop.slug} data-stop={i} aria-labelledby={`${stop.slug}-nama`}>
-            <h2 id={`${stop.slug}-nama`}>{stop.name}</h2>
-            {stop.note && <p>{stop.note}</p>}
-            <ul>
-              {stop.shots.map((shot) => (
-                <li>
-                  <a href={shot.url} data-shot={shot.id}>
-                    <img src={sized(shot.url, 900)} alt={plain(shot.caption) || `Foto di ${stop.name}`} loading="lazy" decoding="async" />
-                  </a>
-                  {shot.caption && <p set:html={rich(shot.caption)} />}
-                </li>
-              ))}
-            </ul>
+        stops.map((s) => (
+          <section>
+            <h2>{s.name}</h2>
+            {s.shots.map((p) => (
+              <figure>
+                <img src={sized(p.url, 800)} alt={p.caption.replace(/\*/g, '')} loading="lazy" />
+                <figcaption>{p.caption.replace(/\*/g, '')}</figcaption>
+              </figure>
+            ))}
           </section>
         ))
       }
-      <footer class="plain-end" id="akhir">
-        <p>{last ? `Sampai di ${last.name}.` : ''} Terima kasih sudah ikut membonceng.</p>
-        <p>
-          Gerak: <a href="https://github.com/chahyasantoso/gerak">gerak</a>. Tekstur aspal dan rumput: <a href="https://polyhaven.com">Poly Haven</a> (CC0). Garis pantai: <a href="https://www.naturalearthdata.com">Natural Earth</a>.
-        </p>
-      </footer>
     </main>
-
-    <script type="application/json" id="ddc-data" set:html={data} />
+    <script id="data" type="application/json" is:inline set:html={data} />
     <script>
-      import { boot } from '../ride/main';
-      void boot();
+      if (document.documentElement.classList.contains('moves')) import('../roda/main');
     </script>
   </body>
 </html>

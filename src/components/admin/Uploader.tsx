@@ -75,19 +75,22 @@ export function Uploader({ stop, files, onClose }: { stop: Stop; files: File[]; 
           <span>Bisa beberapa sekaligus. Ukurannya dikecilkan otomatis.</span>
         </button>
       ) : (
-        <ul className="pending">
-          {items.map((item) => (
-            <PendingPhoto
-              key={item.key}
-              item={item}
-              sending={sending}
-              writing={busy}
-              onChange={(part) => change(item.key, part)}
-              onRemove={() => remove(item.key)}
-              onAskAi={(file) => void askAi(item, file)}
-            />
-          ))}
-        </ul>
+        <>
+          <p className="pending-note">Foto baru tampil di roda terakhir dan galeri situs.</p>
+          <ul className="pending">
+            {items.map((item) => (
+              <PendingPhoto
+                key={item.key}
+                item={item}
+                sending={sending}
+                writing={busy}
+                onChange={(part) => change(item.key, part)}
+                onRemove={() => remove(item.key)}
+                onAskAi={(file) => void askAi(item, file)}
+              />
+            ))}
+          </ul>
+        </>
       )}
     </Sheet>
   );

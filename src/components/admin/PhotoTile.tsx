@@ -1,7 +1,6 @@
 import type { Photo } from '../../lib/db';
 import { plain, sized } from '../../ride/text';
-import { draftFor } from './drafts';
-import { bare } from './store';
+import { bare, draftFor } from './store';
 import { Icon } from './ui';
 
 export const THUMB = 480;
