@@ -1015,7 +1015,7 @@ async function start() {
   };
   const text = (id: number) => (byId.get(id)?.caption ?? "").replace(/[&<>]/g, "").replace(/\*/g, "");
   say("say-open", `<p>Cerita naik Vario dari Surabaya ke Bandung. ${photos.length} foto, satu roda.</p><p class="hint">Gulir, nanti rodanya jalan.</p>`, -1, V.rev + 20, COLOR.ink);
-  say("say-gas", `<b>Surabaya</b><p>${text(10)}</p><p class="hint">${touch ? "Ketuk" : "Klik"} fotonya kalau mau lihat lebih dekat.</p>`, V.coralIn + 30, V.coralEnd - 6, COLOR.ink);
+  say("say-gas", `<b>Surabaya</b><p>${text(10)}</p><p class="hint">${touch ? "Ketuk" : "Klik"} foto buat zoom.</p>`, V.coralIn + 30, V.coralEnd - 6, COLOR.ink);
   NGJ.forEach((id, i) => { const span = (V.tableEnd - 6 - V.tableIn) / 3; const a = V.tableIn + (i - 0.18) * span; say("say-nas", `<b>Nganjuk</b><p>${text(id)}</p>`, a, a + span * (i === 2 ? 0.98 : 0.72), COLOR.cream); });
   say("say-gom", `<b>Purwokerto</b><p>Masuk hutan dulu. Ada yang goyang di papan nama itu.</p>`, V.jungleIn + 6, V.fall - 4, COLOR.cream);
   WSB.forEach((id, i) => say("say-wsb", `<b>Wonosobo</b><p>${text(id)}</p>`, V.stand + 8 + i * V.beat, i === 2 ? V.marketEnd + 12 : V.stand - 4 + (i + 1) * V.beat, COLOR.navy));
