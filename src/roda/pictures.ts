@@ -14,7 +14,13 @@ export function copyFor(url: string, width: number, dpr: number): string {
 }
 
 /** A part of a picture that is loaded already, in the picture's own px. */
-export interface Glimpse { image: CanvasImageSource; x: number; y: number; w: number; h: number }
+export interface Glimpse {
+  image: CanvasImageSource;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 /** Draws a glimpse over the whole canvas, at the glimpse's own size. */
 export function drawGlimpse(canvas: HTMLCanvasElement, { image, x, y, w, h }: Glimpse): void {

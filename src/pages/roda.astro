@@ -7,7 +7,8 @@ import type { Checkpoint, Photo } from '../lib/db';
 import { getDB } from '../lib/db-client';
 import { sized } from '../ride/text';
 import { captionOf } from '../roda/captions';
-import { V } from '../roda/score';
+import { colorVariables } from '../roda/theme';
+import { V } from '../roda/timeline';
 
 interface Stop {
   name: string;
@@ -35,7 +36,7 @@ const data = JSON.stringify({ stops }).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="id" style={`--screens:${V.end + 100}`}>
+<html lang="id" style={`--screens:${V.end + 100};${colorVariables}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

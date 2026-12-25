@@ -27,8 +27,10 @@ const WAITING: Record<number, string> = {
 /** Approved rewrites: used only while the database still has the old text. */
 const REWRITTEN: Record<number, { before: string; caption: string }> = {
   43: {
-    before: "Ke Tasik nggak makan Mie Baso itu dosa besar. Akhirnya kesampaian juga mencoba Mie Baso Laksana yang melegenda itu. Tekstur mie-nya yang khas dipadu dengan kuah gurih dan bakso yang empuk... gila, ini sih game changer banget buat mood perjalanan hari ini!",
-    caption: "Ke Tasik nggak makan Mie Baso itu dosa besar. Akhirnya kesampaian juga mencoba mie baso yang melegenda itu. Tekstur mie-nya yang khas dipadu dengan kuah gurih dan bakso yang empuk... gila, ini sih game changer banget buat mood perjalanan hari ini!",
+    before:
+      "Ke Tasik nggak makan Mie Baso itu dosa besar. Akhirnya kesampaian juga mencoba Mie Baso Laksana yang melegenda itu. Tekstur mie-nya yang khas dipadu dengan kuah gurih dan bakso yang empuk... gila, ini sih game changer banget buat mood perjalanan hari ini!",
+    caption:
+      "Ke Tasik nggak makan Mie Baso itu dosa besar. Akhirnya kesampaian juga mencoba mie baso yang melegenda itu. Tekstur mie-nya yang khas dipadu dengan kuah gurih dan bakso yang empuk... gila, ini sih game changer banget buat mood perjalanan hari ini!",
   },
 };
 

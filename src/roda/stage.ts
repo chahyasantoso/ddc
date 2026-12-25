@@ -1,16 +1,32 @@
 /** The Three.js stage over the paper: one world unit is one CSS px at z = 0. */
 import {
-  AmbientLight, CanvasTexture, DataTexture, DirectionalLight, Group, Mesh, MeshBasicMaterial, NeutralToneMapping, Object3D, PerspectiveCamera,
-  PlaneGeometry, PMREMGenerator, Scene, SRGBColorSpace, type Texture, TextureLoader, WebGLRenderer,
+  AmbientLight,
+  CanvasTexture,
+  DataTexture,
+  DirectionalLight,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  NeutralToneMapping,
+  Object3D,
+  PerspectiveCamera,
+  PlaneGeometry,
+  PMREMGenerator,
+  Scene,
+  SRGBColorSpace,
+  type Texture,
+  TextureLoader,
+  WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { eyeDistance, VIEW } from "./curves";
 
 export function createStage(canvas: HTMLCanvasElement) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   const scene = new Scene();
-  const camera = new PerspectiveCamera(22, 1, 50, 20000);
+  const camera = new PerspectiveCamera(VIEW, 1, 50, 20000);
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
   scene.environmentIntensity = 0.7;
@@ -21,7 +37,8 @@ export function createStage(canvas: HTMLCanvasElement) {
 
   const loader = new TextureLoader().setCrossOrigin("anonymous");
   // Three layers, each over the one before: what lies behind the wheel, the wheel and the dishes, and what flies in front.
-  const behind = new Scene(), front = new Scene();
+  const behind = new Scene(),
+    front = new Scene();
   renderer.autoClear = false;
   let before = () => {};
   const render = () => {
@@ -36,21 +53,27 @@ export function createStage(canvas: HTMLCanvasElement) {
   const pictures = new Map<string, Promise<Texture>>();
   const layers = { behind, front };
   return {
-    scene, camera, render, renderer,
+    scene,
+    camera,
+    render,
+    renderer,
     /** Moves `o` to the layer behind the wheel or the one in front of it. */
-    put(o: Object3D, layer: keyof typeof layers) { if (o.parent !== layers[layer]) layers[layer].add(o); },
+    put(o: Object3D, layer: keyof typeof layers) {
+      if (o.parent !== layers[layer]) layers[layer].add(o);
+    },
     /** Runs `fn` at the start of every drawing. */
-    beforeEach(fn: () => void) { before = fn; },
+    beforeEach(fn: () => void) {
+      before = fn;
+    },
     /** `tall` is the height the page is laid out for; the canvas may be taller once a phone's address bar goes away. */
     resize(width: number, height: number, tall: number, dpr: number) {
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height, false);
-      const far = tall / 2 / Math.tan((22 * Math.PI) / 360);
-      camera.fov = 22;
       camera.aspect = width / tall;
-      camera.position.z = far;
+      camera.position.z = eyeDistance(tall);
       // Keep y = 0 at the middle of `tall`, and draw what is below it too.
-      if (height !== tall) camera.setViewOffset(width, tall, 0, 0, width, height); else camera.clearViewOffset();
+      if (height !== tall) camera.setViewOffset(width, tall, 0, 0, width, height);
+      else camera.clearViewOffset();
       camera.updateProjectionMatrix();
       render();
     },
@@ -74,10 +97,22 @@ export function createStage(canvas: HTMLCanvasElement) {
       c.width = c.height = 256;
       const x = c.getContext("2d")!;
       const g = x.createRadialGradient(128, 128, 20, 128, 128, 128);
-      g.addColorStop(0, "rgba(14,10,6,1)"); g.addColorStop(0.72, "rgba(14,10,6,.92)"); g.addColorStop(0.86, "rgba(14,10,6,.42)"); g.addColorStop(1, "rgba(14,10,6,0)");
+      g.addColorStop(0, "rgba(14,10,6,1)");
+      g.addColorStop(0.72, "rgba(14,10,6,.92)");
+      g.addColorStop(0.86, "rgba(14,10,6,.42)");
+      g.addColorStop(1, "rgba(14,10,6,0)");
       x.fillStyle = g;
       x.fillRect(0, 0, 256, 256);
-      const mesh = new Mesh(new PlaneGeometry(2, 2), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+      const mesh = new Mesh(
+        new PlaneGeometry(2, 2),
+        new MeshBasicMaterial({
+          map: new CanvasTexture(c),
+          transparent: true,
+          depthWrite: false,
+          depthTest: false,
+          toneMapped: false,
+        }),
+      );
       mesh.renderOrder = -1;
       const all = new Group();
       all.add(mesh);
@@ -97,3 +132,4 @@ export function createStage(canvas: HTMLCanvasElement) {
     },
   };
 }
+export type Stage = ReturnType<typeof createStage>;
