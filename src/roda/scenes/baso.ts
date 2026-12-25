@@ -1,13 +1,13 @@
 /** BASO, Tasikmalaya. The last of the water closes in on the tube, and the tube is a bowl. The photos jump out of the soup into a fan. */
 import { clamp, mix, seeded } from "gerak/moves";
 import { hop, out, RAD, seg, spring, turnOf, wake } from "../curves";
-import { splash } from "../drops";
+import { splash } from "../splash";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import type { Slot } from "../lettering";
 import { createPaper, dodge, put, roundBox, say } from "../paper";
 import type { Round } from "../round";
 import { waterAt } from "../route";
-import { SECTIONS } from "../story";
+import { SECTIONS } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import type { World } from "../world";
@@ -119,7 +119,7 @@ export function baso(w: World, { orb }: Round): PhotoScene {
       { title: "Tasikmalaya", text: story.caption(id) },
       V.serve + i * V.each,
       V.serve - 10 + (i + 1) * V.each,
-      COLOR.cream,
+      COLOR.paper,
     ),
   );
 

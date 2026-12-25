@@ -39,6 +39,7 @@ async function loadFace(): Promise<Face> {
 
 async function start() {
   const story = readStory(document.querySelector("#data")!.textContent!);
+  if (!story.photos.length) throw new Error("There are no photos to ride with.");
   const world = createWorld(story, await loadFace());
   const turn = createTurn(world);
   const round = await createRound(world, turn);

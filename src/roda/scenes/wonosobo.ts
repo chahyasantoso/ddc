@@ -7,7 +7,7 @@ import { createPaper, dodge, type Prop, say } from "../paper";
 import type { Plan } from "../plan";
 import type { Round } from "../round";
 import { goodAt } from "../route";
-import { SECTIONS } from "../story";
+import { SECTIONS } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import type { World } from "../world";

@@ -1,11 +1,11 @@
 /** BYUR! has no O: the wheel is still at the bottom. The photos float in a ring until the plug is pulled. */
 import { mix, seeded } from "gerak/moves";
-import { splash } from "../drops";
+import { splash } from "../splash";
 import { io, out, type Pose, seg, spring, TAU } from "../curves";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import { createPaper, heightFor, put, say } from "../paper";
 import { drained } from "../route";
-import { SECTIONS } from "../story";
+import { SECTIONS } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import { WHEEL_LEVEL, type World } from "../world";
@@ -109,7 +109,7 @@ export function byur(w: World): PhotoScene {
       gravity: plan.H * 2.6,
     }),
   );
-  say(w, "say-byur", { text: "Lho, huruf O-nya mana?\nMasih di dasar. Tunggu." }, V.pool - 4, V.tube - 8, COLOR.foam);
+  say(w, "say-byur", { text: "Lho, huruf O-nya mana?\nMasih di dasar. Tunggu." }, V.pool - 4, V.tube - 8, COLOR.ink);
 
   /** In a ring on the water, bobbing and slowly going round. */
   const floating = (k: number, v: number, t: number): Pose => {

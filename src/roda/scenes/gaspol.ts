@@ -7,7 +7,7 @@ import { inWake, swept, thrown } from "../grounds";
 import { createPaper, dodge, plus, type Prop, put, say } from "../paper";
 import type { Plan } from "../plan";
 import type { Round } from "../round";
-import { SECTIONS } from "../story";
+import { SECTIONS } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import type { World } from "../world";

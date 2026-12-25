@@ -6,7 +6,7 @@ import { inWake } from "../grounds";
 import { createPaper, heightFor, type Picture, type Prop, put, say } from "../paper";
 import type { Plan } from "../plan";
 import type { Round } from "../round";
-import { SECTIONS } from "../story";
+import { SECTIONS } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import { WHEEL_LEVEL, type World } from "../world";

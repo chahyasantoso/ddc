@@ -2,7 +2,7 @@
  *  axis and one point of view, so each photo is bent exactly as far as the ring it stands on. Pure numbers. */
 import { clamp } from "gerak/moves";
 import { eyeDistance, io, RAD, seg } from "./curves";
-import { SECTIONS } from "./story";
+import { SECTIONS } from "./sections";
 import { V } from "./timeline";
 
 /** Its place on the page and its sizes, in px. */

@@ -1,43 +1,36 @@
-# Astro Starter Kit: Minimal
+# DDC
+
+A photo story: one old Honda Vario, 48 photos, and the road from Surabaya to Bandung for the Dicoding Developer Conference.
+
+| Address | What it is |
+|---|---|
+| `/` | The ride in 3D, from before dawn to night |
+| `/roda` | The same story as paper theatre: one wheel is the letter O of every word |
+| `/admin` | Where stops, photos and captions are kept |
+
+Everything moves with [gerak](https://github.com/chahyasantoso/gerak), chahya's own animation engine.
+
+## Documents
+
+| Read | When |
+|---|---|
+| [DESIGN.md](DESIGN.md) | Before changing anything a visitor sees: the idea, colours, type, photos, motion, words |
+| [CLAUDE.md](CLAUDE.md) | Before writing code: the rules, what never to do, the commands. Claude reads it by itself |
+| [src/roda/README.md](src/roda/README.md) | How `/roda` is built, and how to add a scene |
+| [src/ride/README.md](src/ride/README.md) | How `/` is built |
+| [DEVELOPMENT_LEARNINGS.md](DEVELOPMENT_LEARNINGS.md) | What was learned about D1 and Cloudflare Pages |
+
+## Run it
+
+You need Node 22.12 or newer.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run db:setup    # makes the local database
+npm run db:seed     # fills it with sample stops
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+The sample stops are not the real ones. The photos come from Cloudinary, so you need to be online to see them.
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Cloudflare Pages builds every push. `master` is the live site, and every other branch gets a preview. Previews read and write the live database.
