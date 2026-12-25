@@ -60,6 +60,7 @@ A phone's browser has little memory for drawings, and leaves out what does not f
 ## Working on it
 
 - In dev, `window.roda.V` has the timeline. `/?frames` shows gerak's frame recorder.
+- `/?atur` shows sliders for how the scroll feels under a finger (`tuning.ts`). They change only the page that is open. The numbers for everyone are `FEEL` in `pace.ts`.
 - The photos are asked for by their id in the live database. The sample data has other ids, so most places stay empty with it.
 - `captions.ts` holds approved captions that the database does not have yet. Remove it once it does.
 - Name a CSS variable in a pose without its dashes: `hx` becomes `--hx`.

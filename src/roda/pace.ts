@@ -1,31 +1,58 @@
-/** How fast the story goes by. A hard flick on a phone can throw the scroll through ten screens in a second. So while a finger moves
- *  the scroll, and while a flick runs on after it, the story has a top speed. The stage stands still on the screen, so nobody sees the
- *  scroll itself being held back. */
+/** How fast the story goes by. A hard flick on a phone can throw the scroll through ten screens in a second. So a finger has a top
+ *  speed, and the flick after it dies away soon: it carries the story about one screen, however hard it was. The stage stands still on
+ *  the screen, so nobody sees the scroll itself being held back. */
 import type { Engine, Value } from "gerak";
 import { scrollValue } from "gerak/dom";
 import { clamp } from "gerak/moves";
 import { assertNever } from "./never";
 import { V } from "./timeline";
 
-/** The top speed, in hundredths of a screen per second. */
-export const TOP_SPEED = 220;
+/** How the scroll feels under a finger, in screens. */
+export interface Feel {
+  /** The top speed while a finger moves the page, per second. */
+  finger: number;
+  /** The top speed of a flick as the finger lets go, per second. From there it dies away. */
+  flick: number;
+  /** How far a flick can carry the story. */
+  reach: number;
+}
+export const FEEL: Readonly<Feel> = { finger: 2.2, flick: 1.5, reach: 1 };
+
+/** The length of the story in screens. */
+const STORY = V.end / 100;
 /** The longest time in ms that one step of the scroll counts for. After a rest the story starts softly. */
 const LONGEST_STEP = 50;
 /** A flick is over when the scroll has been quiet for this many ms. */
 const QUIET = 300;
 
 /** What moves the scroll. `page` is all that is not a finger: a mouse wheel, a key, the scroll bar, the browser itself. */
-type Driver = "page" | "finger" | "flick";
+type Driver = { by: "page" } | { by: "finger" } | { by: "flick"; since: number };
+
+/** How fast the story may go at the time `now`, in screens per second. */
+function topSpeed(driver: Driver, feel: Readonly<Feel>, now: number): number {
+  switch (driver.by) {
+    case "page":
+      return Infinity;
+    case "finger":
+      return feel.finger;
+    case "flick": // Fades so that the whole way adds up to `reach`.
+      return feel.flick * Math.exp((((driver.since - now) / 1000) * feel.flick) / feel.reach);
+    default:
+      return assertNever(driver);
+  }
+}
 
 /** The next place after a step of `by` that took `ms`. Places run from 0 to 1. */
-export function paced(from: number, by: number, ms: number): number {
-  const most = ((TOP_SPEED / V.end) * Math.min(ms, LONGEST_STEP)) / 1000;
+function paced(from: number, by: number, ms: number, speed: number): number {
+  const most = ((speed / STORY) * Math.min(ms, LONGEST_STEP)) / 1000;
   return clamp(from + clamp(by, -most, most), 0, 1);
 }
 
 export interface Pace {
   /** The place in the story, from 0 to 1. */
   readonly value: Value;
+  /** May be changed at any time. */
+  readonly feel: Feel;
   /** Goes to a place at once. */
   jump(to: number): void;
 }
@@ -33,31 +60,40 @@ export interface Pace {
 export function createPace(engine: Pick<Engine<never>, "value" | "cross">): Pace {
   const scroll = scrollValue(engine);
   const value = engine.value(scroll.value.current);
-  let driver: Driver = "page",
+  const feel: Feel = { ...FEEL };
+  let driver: Driver = { by: "page" },
     scrolled = scroll.value.current, // where the scroll was at the last step
     stepped = 0, // when that was
-    quiet = 0;
+    timer = 0,
+    frame = 0;
 
   const page = document.documentElement;
   const scrollPage = (to: number) => {
     scrollTo({ top: to * (page.scrollHeight - page.clientHeight), behavior: "instant" });
     scrolled = to;
   };
-  /** Waits for the flick to end. Then the scroll stands where the story is, and is free again. */
+  const stopWaiting = () => {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+  };
+  /** Waits for the flick to end. Then the scroll stands where the story is, and is free again. A busy phone can be late with its scroll
+   *  events. They come before the next frame is drawn, so that frame decides whether it was really quiet. */
   const waitForQuiet = () => {
-    clearTimeout(quiet);
-    quiet = window.setTimeout(() => {
-      driver = "page";
-      if (scrolled !== value.current) scrollPage(value.current);
+    stopWaiting();
+    timer = window.setTimeout(() => {
+      frame = requestAnimationFrame(() => {
+        driver = { by: "page" };
+        if (scrolled !== value.current) scrollPage(value.current);
+      });
     }, QUIET);
   };
 
   scroll.onChange((n) => {
     const now = performance.now(),
-      next = paced(value.current, n - scrolled, now - stepped);
+      next = paced(value.current, n - scrolled, now - stepped, topSpeed(driver, feel, now));
     stepped = now;
     scrolled = n;
-    switch (driver) {
+    switch (driver.by) {
       case "page":
         value.set(n);
         break;
@@ -74,24 +110,22 @@ export function createPace(engine: Pick<Engine<never>, "value" | "cross">): Pace
     }
   });
 
-  addEventListener(
-    "touchstart",
-    () => {
-      clearTimeout(quiet);
-      driver = "finger";
-    },
-    { passive: true },
-  );
+  const touch = () => {
+    stopWaiting();
+    driver = { by: "finger" };
+  };
   const letGo = (e: TouchEvent) => {
     if (e.touches.length) return;
-    driver = "flick";
+    driver = { by: "flick", since: performance.now() };
     waitForQuiet();
   };
+  addEventListener("touchstart", touch, { passive: true });
   addEventListener("touchend", letGo, { passive: true });
   addEventListener("touchcancel", letGo, { passive: true });
 
   return {
     value,
+    feel,
     jump(to) {
       scrollPage(to);
       value.set(to, { jump: true });

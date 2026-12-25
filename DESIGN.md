@@ -84,7 +84,7 @@ A tap on any photo opens it. It's the same sheet of paper all the way, never a c
 ## Motion
 
 - The scroll is the only timeline. `V` in `timeline.ts` has every moment in hundredths of a screen, and scrolling back plays it backwards.
-- Under a finger the story has a top speed (`TOP_SPEED` in `pace.ts`), a little over two screens a second. A hard flick may go far, but never so fast that a scene is only a flash.
+- Under a finger the story has a top speed, and a flick dies away soon (`pace.ts`). However hard it is, one flick carries the story about one screen, so no scene is only a flash.
 - Weight comes first. Heavy things ease in and out (`io`), thrown things slow down (`out`), paper springs past its place once (`spring`). Only letters that the wheel has hit may wobble.
 - Things in a group follow each other by 2 to 7 hundredths of a screen, nearest to the wheel first. They never start together.
 - Cards fly along a path that belongs to the place they settle in: a spiral around the plate, a fan out of the bowl, a ring on the water, the rim of the wheel.
