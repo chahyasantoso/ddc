@@ -1,3 +1,5 @@
+import { bytes, keyOf, signHex } from './hmac.ts';
+
 /**
  * The admin's sign-in, kept in a cookie that page scripts can't read: "<expiry>.<HMAC of the expiry>".
  * The admin password is the key, so changing it signs every device out. Nothing is stored on the server.
@@ -5,12 +7,6 @@
 export const SESSION_COOKIE = 'ddc-admin';
 export const SESSION_SECONDS = 14 * 24 * 60 * 60;
 
-const bytes = (text: string) => new TextEncoder().encode(text);
-
-const keyOf = (password: string) =>
-  crypto.subtle.importKey('raw', bytes(password), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
-
-const toHex = (buffer: ArrayBuffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const fromHex = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], (pair) => parseInt(pair, 16));
 
 /** Compares through HMACs, so the time it takes says nothing about how much of the password was right. */
@@ -23,7 +19,7 @@ export async function isPassword(attempt: string, password: string): Promise<boo
 
 export async function createSession(password: string, now = Date.now()): Promise<string> {
   const expiry = String(now + SESSION_SECONDS * 1000);
-  return `${expiry}.${toHex(await crypto.subtle.sign('HMAC', await keyOf(password), bytes(expiry)))}`;
+  return `${expiry}.${await signHex(password, expiry)}`;
 }
 
 /** False for a missing, changed or expired session, and always when no password is configured. */
