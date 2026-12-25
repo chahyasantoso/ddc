@@ -76,8 +76,7 @@ export function ring(w: World, turn: Turn, last: PhotoScene): Ring {
     return { z: u > 0 ? 195 : 0, opacity: u, y: 30 * (1 - out(u)), scale: 1 };
   });
   again.addEventListener("click", () => {
-    scrollTo({ top: 0, behavior: "instant" });
-    w.scroll.value.set(0, { jump: true });
+    w.pace.jump(0);
   });
 
   const start = (i: number, m: Moment, x: number, y: number): Pose => {

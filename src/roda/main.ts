@@ -52,6 +52,8 @@ async function start() {
   createLook(world, turn, createGallery(world, turn, [...stops, last, end]), end.middle);
   createFrame(world);
 
+  if (new URLSearchParams(location.search).has("atur")) (await import("./tuning")).showTuning(world.pace.feel);
+
   await round.warm();
   document.documentElement.classList.add("ready");
   round.arrive();
