@@ -106,7 +106,7 @@ export function wheel(): Group {
 }
 
 /** Where a round thing lies in a photo: its middle, half axes and turn, in the photo's own pixels. */
-export interface Cut { photo: number; of: [number, number]; at: [number, number, number, number, number]; shape: "plate" | "bowl" | "basket" | "ball"; back: number }
+export interface Cut { photo: number; of: [number, number]; at: [number, number, number, number, number]; shape: "plate" | "bowl" | "basket" | "ball"; back: number; glow?: number }
 
 const HEIGHT: Record<Cut["shape"], (r: number) => number> = {
   plate: (r) => 0.02 + 0.16 * Math.max(0, r - 0.55) / 0.45 + 0.05 * (1 - r * r),
@@ -142,7 +142,7 @@ export function dish(cut: Cut, photo: Texture): Group {
   front.setIndex(index);
   front.computeVertexNormals();
   const all = new Group();
-  all.add(new Mesh(front, new MeshStandardMaterial({ map: photo, emissiveMap: photo, emissive: new Color(0xffffff), emissiveIntensity: 0.76, color: 0x747474, roughness: 0.85, envMapIntensity: 0.3 })));
+  all.add(new Mesh(front, new MeshStandardMaterial({ map: photo, emissiveMap: photo, emissive: new Color(0xffffff), emissiveIntensity: cut.glow ?? 0.76, color: 0x747474, roughness: 0.85, envMapIntensity: 0.3 })));
   const edge = HEIGHT[cut.shape](1);
   if (cut.shape !== "ball") all.add(new Mesh(lathe([[0.995, edge], [1.004, edge - 0.012], [0.8, -0.1], [0.5, -0.16], [0, -0.16]], 96), new MeshStandardMaterial({ color: cut.back, roughness: 0.4, side: DoubleSide })));
   return all;
@@ -168,11 +168,12 @@ export function tube(): Group {
 }
 
 /** Back in developer mode: the wheel as the thing that turns while you wait. */
-export function spinner(): Group {
+export function spinner(from = 0x1b62f0, to = 0xd6e4ff): Group {
   const all = new Group();
   const n = 10;
   for (let i = 0; i < n; i++) {
-    const bar = new Mesh(new CapsuleGeometry(0.105, 0.34, 8, 20), new MeshPhysicalMaterial({ color: new Color(0x1b62f0).lerp(new Color(0xd6e4ff), i / (n - 1)), roughness: 0.25, clearcoat: 1 }));
+    const color = new Color(from).lerp(new Color(to), i / (n - 1));
+    const bar = new Mesh(new CapsuleGeometry(0.105, 0.34, 8, 20), new MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: 0.45, roughness: 0.25, clearcoat: 1 }));
     const t = (-i / n) * TAU + Math.PI / 2;
     bar.position.set(Math.cos(t) * 0.7, Math.sin(t) * 0.7, 0);
     bar.rotation.z = t - Math.PI / 2;

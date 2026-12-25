@@ -3,7 +3,8 @@
 * { box-sizing: border-box; }
 html { background: var(--yellow); color: var(--ink); font-family: "Gabarito Variable", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 body { margin: 0; }
-html.moves body { height: 2660vh; height: 2660svh; }
+/* --screens is the length of the ride in hundredths of a screen, from score.ts. */
+html.moves body { height: calc(var(--screens) * 1vh); height: calc(var(--screens) * 1svh); }
 
 /* The plain story: for a browser with no WebGL 2, and for screen readers under the moving one. */
 #story { max-width: 720px; margin: 0 auto; padding: 24px; }
@@ -18,12 +19,12 @@ html.failed body { height: auto; }
 #probe { position: fixed; top: 0; width: 1px; height: 100svh; visibility: hidden; pointer-events: none; }
 #stage > * { position: absolute; left: 0; top: 0; }
 #gl, #wet { width: 100%; height: 100%; pointer-events: none; }
-#wet { z-index: 66; }
-#mark { position: fixed; z-index: 100; left: max(3vw, 16px); top: 18px; font: 400 20px/1 "Bowlby One"; color: inherit; text-decoration: none; mix-blend-mode: normal; }
+#wet { z-index: 158; }
+#mark { position: fixed; z-index: 200; left: max(3vw, 16px); top: 18px; font: 400 20px/1 "Bowlby One"; color: inherit; text-decoration: none; mix-blend-mode: normal; }
 #mark { color: var(--ink); transition: color 0.3s; }
 #mark.pale { color: var(--cream); }
 
-#start { position: fixed; inset: 0; z-index: 99; display: grid; place-items: end start; padding: max(3vw, 16px); background: var(--yellow); transition: opacity 0.25s, visibility 0s 0.25s; }
+#start { position: fixed; inset: 0; z-index: 199; display: grid; place-items: end start; padding: max(3vw, 16px); background: var(--yellow); transition: opacity 0.25s, visibility 0s 0.25s; }
 #start p { margin: 0; font-size: 20px; font-weight: 600; }
 html.ready #start { opacity: 0; visibility: hidden; }
 
@@ -33,9 +34,34 @@ html.ready #start { opacity: 0; visibility: hidden; }
 .sheet .still { position: absolute; inset: 0; will-change: transform; }
 .sheet.coral { background: #ff6a3d; }
 .sheet.night { background: #07383a; }
+.sheet.market { background: #9bd6f2; height: calc(100% + 40px); width: 100%; }
+.sheet.soto { background: #c6dc3f; width: 100%; transform-origin: 50% 100%; }
 .sheet.jungle { background: #0a3f2e; }
 .lip { position: absolute; top: 0; bottom: 0; right: 0; width: 26px; background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.55) 35%, rgba(255, 255, 255, 0.9) 60%, rgba(0, 0, 0, 0.25)); }
 .lip-l { right: auto; left: 0; transform: scaleX(-1); }
+.lip-d { top: auto; left: 0; width: auto; height: 26px; background: linear-gradient(rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.55) 35%, rgba(255, 255, 255, 0.9) 60%, rgba(0, 0, 0, 0.25)); }
+.street { position: absolute; inset: calc(100svh * 0.68) 0 0; background: #2f3b63; }
+.street::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(100svh * 0.12); background: url(/roda/sawah.webp) 0 0 / auto 100% repeat-x; }
+.mat { position: absolute; left: 27%; right: -3%; top: calc(100svh * 0.72); height: calc(100svh * 0.255); clip-path: polygon(9% 0, 95% 0, 100% 100%, 0 100%); background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 90, 54, 0.9) 46px 54px, transparent 54px 62px, rgba(27, 98, 201, 0.9) 62px 66px, transparent 66px 96px), #fdf1d6; }
+.counter { position: absolute; left: 0; right: 0; top: calc(100svh * 0.9); bottom: 0; background: linear-gradient(#fff3dc 0 0) 0 0 / 100% 7px no-repeat, radial-gradient(60px 14px at 30% 40%, rgba(255, 255, 255, 0.2), transparent) 0 0 / 190px 60px, radial-gradient(90px 10px at 70% 60%, rgba(0, 40, 20, 0.25), transparent) 40px 10px / 230px 74px, #1f8a5b; }
+.rod { height: 14px; border-radius: 7px; background: repeating-linear-gradient(90deg, transparent 0 88px, #8a5a1c 88px 92px, #ffe9b0 92px 95px, transparent 95px 97px), linear-gradient(#f0c766 0 40%, #c98a3a); box-shadow: 0 5px 8px rgba(40, 40, 0, 0.3); }
+.iris { inset: 0; width: 100%; height: 100%; background: #d62f6b; -webkit-mask: radial-gradient(circle at calc(var(--hx) * 1px) calc(var(--hy) * 1px), transparent calc(var(--hr) * 1px), #000 calc(var(--hr) * 1px + 1px)); mask: radial-gradient(circle at calc(var(--hx) * 1px) calc(var(--hy) * 1px), transparent calc(var(--hr) * 1px), #000 calc(var(--hr) * 1px + 1px)); }
+.payung { will-change: transform; pointer-events: none; }
+.payung img { display: block; width: 100%; height: 100%; }
+.tile { background: #2a3bf0; backface-visibility: hidden; }
+.tile.odd { background: #2536e2; }
+.caret { width: 100px; height: 100px; transform-origin: 0 0; background: #ffc21a; }
+.layar { border-radius: 14px; background: #0c1140; color: #fff3dc; box-shadow: 0 18px 34px rgba(4, 6, 50, 0.42); transform-origin: 50% 100%; overflow: hidden; }
+.layar header { display: flex; gap: 8px; padding: 0 16px; height: 13%; align-items: center; background: #1a2163; }
+.layar header i { width: 11px; height: 11px; border-radius: 50%; background: #ff5a36; }
+.layar header i:nth-child(2) { background: #ffc21a; }
+.layar header i:nth-child(3) { background: #46c98a; }
+.muat { position: absolute; right: var(--pad); top: 55%; width: var(--cw); height: calc(var(--cw) * 1.305); margin-top: calc(var(--cw) * -0.6525); border: 3px dashed #3a47b8; border-radius: 6px; }
+.kode { position: absolute; left: var(--pad); right: calc(var(--cw) + var(--pad) * 2.2); top: 19%; font-size: clamp(14px, 2.8svh, 30px); line-height: 1.38; font-weight: 500; }
+.kode b { display: block; margin-bottom: 0.6em; color: #ffc21a; font-weight: 700; }
+.kode p { margin: 0; }
+.kursi { background: url(/roda/kursi.webp) 0 0 repeat-x; pointer-events: none; }
+.kursi::after { content: ""; position: absolute; inset: calc(var(--tall) - 2px) 0 0; background: #0b0f3d; }
 .road { position: absolute; left: 0; right: 0; top: calc(100svh * 0.885); bottom: 0; background: linear-gradient(#17150f 0 0) 0 0 / 100% 100%; }
 .road::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100svh * 0.062); height: 7px; background: repeating-linear-gradient(90deg, #ffc21a 0 70px, transparent 70px 130px); }
 .pave { position: absolute; left: 0; right: 0; top: calc(100svh * 0.9); bottom: 0; background: #042628; }
@@ -52,13 +78,15 @@ html.ready #start { opacity: 0; visibility: hidden; }
 .doll .edge { background: url(/roda/chahya-tepi.webp) 0 0 / 100% 100%; }
 .doll .me { background-size: 100% 100%; -webkit-mask: url(/roda/chahya-potong.webp) 0 0 / 100% 100%; mask: url(/roda/chahya-potong.webp) 0 0 / 100% 100%; }
 .hole { border-radius: 50%; background: #052b2d; }
+.hole.in-market { background: #7dbfe0; }
+.hole.in-baso { background: #b01f52; }
 .cloth { border-radius: 50%; background: #0d5a58; box-shadow: 0 10px 0 #042628; background-image: radial-gradient(closest-side, #e4362b 0 70%, #fff3dc 70.6% 84%, #e4362b 84.6% 93%, #fff3dc 93.6%); }
 
 .cliff { width: 560px; height: calc(100lvh + 1400px); background: url(/roda/tebing.webp) 0 0 / 560px 1400px repeat-y; left: max(-60px, calc(50vw - 760px)) !important; }
 .cliff-r { left: auto !important; right: max(-60px, calc(50vw - 760px)); rotate: y 180deg; }
 .brow { width: 100%; height: 190px; margin-top: -120px; background: url(/roda/pakis.webp) 0 0 / 232px 190px repeat-x, url(/roda/pakis-muda.webp) 116px 14px / 232px 190px repeat-x; }
 .falls { width: 100%; height: 100%; overflow: hidden; background: #0b7f8b; }
-.falls i { position: absolute; top: 0; left: calc(50% + (var(--x) - 0.5) * min(100vw, 1100px)); height: calc(100lvh + 900px); background-repeat: repeat-y; will-change: transform; filter: none; }
+.falls i { position: absolute; top: 0; left: calc(50% + (var(--hx) - 0.5) * min(100vw, 1100px)); height: calc(100lvh + 900px); background-repeat: repeat-y; will-change: transform; filter: none; }
 .air-1 { width: 260px; margin-left: -130px; }
 .air-2 { width: 200px; margin-left: -100px; }
 .air-3 { width: 170px; margin-left: -85px; }
@@ -87,6 +115,9 @@ html.ready #start { opacity: 0; visibility: hidden; }
 #stage > .say-gas { left: 3vw; top: 51svh; max-width: 15em; }
 #stage > .say-nas { left: 3vw; top: 47svh; max-width: min(15.5em, 18.5vw); font-size: 17px; }
 #stage > .say-gom { left: 50%; top: 73svh; width: 17em; margin-left: -8.5em; text-align: center; }
+#stage > .say-wsb { left: 3vw; top: max(32.5svh, calc(10svh + 12.6vw)); max-width: 26vw; font-size: clamp(13px, 2.2svh, 24px); }
+#stage > .say-pwt { left: 3vw; top: 65.5svh; max-width: 33vw; font-size: clamp(13px, 2.25svh, 24px); }
+#stage > .say-tsm { left: 3vw; top: 13svh; max-width: 25vw; font-size: clamp(13px, 2.35svh, 24px); }
 #stage > .say-byur { left: 0; right: 0; top: 62svh; text-align: center; font-size: 23px; }
 #stage > .say-ring { left: 50%; top: 64svh; width: min(42em, 92vw); translate: -50% 0; text-align: center; font-size: min(19px, 2.7svh); }
 #stage > .say-turn { left: 0; right: 0; top: auto; bottom: calc(100lvh - 100svh + 14px); text-align: center; font-size: 21px; }
@@ -99,6 +130,16 @@ html.ready #start { opacity: 0; visibility: hidden; }
   #stage > .say-open { left: 4.5vw; right: 4.5vw; font-size: 21px; }
   #stage > .say-gas { left: 4.5vw; top: 45svh; max-width: 13.2em; font-size: 15px; }
   #stage > .say-nas { left: 4.5vw; right: 4.5vw; max-width: none; top: auto; bottom: calc(100lvh - 100svh + 10px); font-size: 15px; }
+  .street { top: calc(100svh * 0.565); }
+  .street::before { height: calc(100svh * 0.07); }
+  .mat { left: -4%; right: -4%; top: calc(100svh * 0.59); height: calc(100svh * 0.175); }
+  .counter { top: calc(100svh * 0.935); }
+  .kode { font-size: min(14px, 1.75svh); line-height: 1.34; }
+  .layar header { height: 10%; }
+  #stage > .say-wsb, #stage > .say-pwt, #stage > .say-tsm { left: 4.5vw; right: 4.5vw; max-width: none; font-size: min(15px, 1.8svh); }
+  #stage > .say-wsb { top: 78.5svh; color: var(--cream) !important; }
+  #stage > .say-pwt { top: 65svh; }
+  #stage > .say-tsm { top: 79svh; }
   #stage > .say-gom { top: 66svh; width: 13em; margin-left: -6.5em; }
   #stage > .say-byur { top: 57svh; font-size: 18px; }
   #stage > .say-ring { top: calc(33.5svh + 41vw); font-size: 15px; }
@@ -108,4 +149,12 @@ html.ready #start { opacity: 0; visibility: hidden; }
   .falls i { background-size: 100% 540px; }
   .wave i { background-size: 760px 70px; height: 70px; }
   .wave::before { top: 64px; }
+}
+/* A phone on its side: no room beside the paper, so the captions become paper labels. */
+@media (max-height: 480px) and (min-aspect-ratio: 9/10) {
+  #stage > :is(.say-gas, .say-nas, .say-wsb, .say-pwt) { top: auto; bottom: calc(100lvh - 100svh + 12px); max-width: 27vw; padding: 9px 12px 10px; border-radius: 3px; background: var(--cream); color: var(--ink) !important; font-size: 11.5px; line-height: 1.32; }
+  #stage > .say-pwt { max-width: 40vw; }
+  #stage > .say-tsm { font-size: 11.5px; line-height: 1.32; }
+  #stage > .say b { font-size: 14px; margin-bottom: 3px; }
+  .kode { font-size: 11.5px; line-height: 1.32; }
 }

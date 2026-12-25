@@ -253,20 +253,111 @@ fern("pakis-muda", "#3c9a3a", "#8ccb3f", 6, 23);
   add("cipratan", 800, 500, sheet(b, 4) + sheet(f, 5) + sheet(dots, 3));
 }
 
+// --- Wonosobo -----------------------------------------------------------------------------------------------------
+{
+  // Two volcanoes over terraced fields, with mist between the sheets.
+  const cone = (x, w, h, base, fill, light, snow /* the crater */) => {
+    const top = base - h, r = w * 0.055;
+    const d = `M${P(x - w / 2)} ${base}Q${P(x - w * 0.17)} ${P(base - h * 0.42)} ${P(x - r)} ${P(top + 8)}Q${P(x - r * 0.4)} ${P(top + 20)} ${x} ${P(top + 10)}Q${P(x + r * 0.5)} ${P(top)} ${P(x + r)} ${P(top + 6)}Q${P(x + w * 0.17)} ${P(base - h * 0.42)} ${P(x + w / 2)} ${base}Z`;
+    let ribs = "";
+    for (let i = -3; i <= 3; i++) ribs += `<path d="M${P(x + i * r * 0.3)} ${P(top + 26)}Q${P(x + i * w * 0.045)} ${P(base - h * 0.5)} ${P(x + i * w * 0.13)} ${base}" fill="none" stroke="${light}" stroke-width="7" stroke-linecap="round" stroke-opacity=".55"/>`;
+    return sheet(`<path fill="${fill}" d="${d}"/>${ribs}<path fill="${snow}" fill-opacity=".9" d="M${P(x - r)} ${P(top + 8)}Q${P(x - r * 0.4)} ${P(top + 20)} ${x} ${P(top + 10)}Q${P(x + r * 0.5)} ${P(top)} ${P(x + r)} ${P(top + 6)}Q${P(x + r * 0.4)} ${P(top + 30)} ${x} ${P(top + 28)}Q${P(x - r * 0.6)} ${P(top + 30)} ${P(x - r)} ${P(top + 8)}Z"/>`, 6);
+  };
+  const mist = (y, x, w) => sheet(`<rect x="${x}" y="${y}" width="${w}" height="30" rx="15" fill="#f4fbff"/><rect x="${x + w * 0.2}" y="${y + 22}" width="${w * 0.72}" height="24" rx="12" fill="#f4fbff"/>`, 3);
+  // The fields run on from left to right along the whole page.
+  let fields = "";
+  const cols = ["#3e9c56", "#6cbc4f", "#2f8650", "#a9d45a"];
+  for (let r = 0; r < 4; r++) {
+    let d = `M0 ${26 + r * 30}`;
+    for (let i = 0; i < 6; i++) d += `q100 ${(i + r) % 2 ? 26 : -26} 200 0`;
+    fields += sheet(`<path fill="${cols[r]}" d="${d}V150H0Z"/>`, 3);
+  }
+  add("sawah", 1200, 150, fields);
+  add("gunung", 1200, 520, cone(800, 760, 440, 520, "#6b93c9", "#8fb4de", "#3b5f99") + mist(300, 560, 300) + cone(370, 720, 470, 520, "#3f69a8", "#6189c2", "#27457a") + mist(350, 60, 250) + mist(392, 700, 340));
+}
+{
+  // The parasol over a market stall.
+  let top = "", val = "";
+  const n = 8, cols = ["#ff5a36", "#fff3dc"];
+  for (let i = 0; i < n; i++) {
+    const a = 20 + (i * 480) / n, b = 20 + ((i + 1) * 480) / n;
+    const q = (x) => 260 + (x - 260) * 0.62;
+    top += `<path fill="${cols[i % 2]}" d="M260 16Q${P(q(a))} 70 ${P(a)} 190H${P(b)}Q${P(q(b))} 70 260 16Z"/>`;
+    val += `<path fill="${cols[i % 2]}" d="M${P(a)} 184H${P(b)}V206A30 26 0 0 1 ${P(a)} 206Z"/>`;
+  }
+  add("parasol", 520, 720, sheet(`<rect x="250" y="120" width="20" height="600" fill="#c98a3a"/><rect x="250" y="120" width="7" height="600" fill="#e6b061"/>`, 4) + sheet(top, 5) + sheet(val, 4) + sheet(`<circle cx="260" cy="16" r="12" fill="#c98a3a"/>`, 2));
+}
+// --- Purwokerto: a warung ---------------------------------------------------------------------------------------------
+{
+  // The big tin of krupuk with its glass front.
+  let chips = "";
+  seed = 77;
+  for (let i = 0; i < 26; i++) {
+    const x = between(96, 264), y = between(170, 372), r = between(24, 34);
+    chips += sheet(`<circle cx="${P(x)}" cy="${P(y)}" r="${P(r)}" fill="${rnd() < 0.5 ? "#fff3dc" : "#ffe0a3"}"/><path d="M${P(x - r * 0.55)} ${P(y)}q${P(r * 0.3)} ${P(-r * 0.6)} ${P(r * 0.6)} 0t${P(r * 0.55)} 0M${P(x - r * 0.4)} ${P(y + r * 0.42)}q${P(r * 0.4)} ${P(-r * 0.4)} ${P(r * 0.8)} 0" fill="none" stroke="#e8b85c" stroke-width="4"/>`, 1.5);
+  }
+  add("kaleng", 360, 480,
+    sheet(`<rect x="110" y="8" width="140" height="44" rx="10" fill="#1b62c9"/>`, 3) + sheet(`<rect x="36" y="38" width="288" height="50" rx="12" fill="#2f7fe6"/>`, 4)
+    + sheet(`<rect x="20" y="76" width="320" height="396" rx="14" fill="#1b62c9"/>`, 4) + `<rect x="62" y="136" width="236" height="262" rx="10" fill="#0d3f8c"/><clipPath id="glass"><rect x="62" y="136" width="236" height="262" rx="10"/></clipPath><g clip-path="url(#glass)">${chips}</g>`
+    + `<path d="M84 150L120 150L84 226Z" fill="#fff" opacity=".45"/><rect x="62" y="136" width="236" height="262" rx="10" fill="none" stroke="#ffd045" stroke-width="9"/><text x="180" y="116" text-anchor="middle" font-family="Bowlby One" font-size="30" fill="#ffd045">KRUPUK</text><rect x="20" y="420" width="320" height="16" fill="#ffd045"/>`);
+}
+{
+  const bottle = (x, body, cap, label, word) => sheet(`<path fill="${body}" d="M${x} 330V150Q${x} 112 ${x + 26} 92V44H${x + 54}V92Q${x + 80} 112 ${x + 80} 150V330Z"/><path fill="#fff" opacity=".22" d="M${x + 10} 320V152Q${x + 10} 124 ${x + 30} 100V320Z"/>`, 4) + sheet(`<rect x="${x + 20}" y="14" width="40" height="38" rx="6" fill="${cap}"/>`, 2) + sheet(`<rect x="${x - 2}" y="186" width="84" height="84" fill="${label}"/>`, 2) + `<text x="${x + 40}" y="236" text-anchor="middle" font-family="Bowlby One" font-size="${word.length > 5 ? 16 : 19}" fill="${body}">${word}</text>`;
+  add("botol", 220, 340, bottle(16, "#3b1d14", "#c21f30", "#ffd045", "KECAP") + bottle(118, "#c8321f", "#1c7a45", "#fff3dc", "SAMBAL"));
+}
+{
+  // Steam: three ribbons of thin paper.
+  const curl = (x, y, s, o) => `<path d="M${x} ${y}c${-60 * s} ${-70 * s} ${70 * s} ${-110 * s} ${10 * s} ${-190 * s}s${50 * s} ${-120 * s} ${-14 * s} ${-190 * s}" fill="none" stroke="#fffdf2" stroke-opacity="${o}" stroke-width="${26 * s}" stroke-linecap="round"/>`;
+  add("uap", 320, 460, curl(74, 430, 0.8, 0.9) + curl(238, 420, 0.74, 0.9) + curl(156, 446, 1.04, 1));
+}
+// --- Tasikmalaya: payung geulis, the painted paper umbrella, seen from above --------------------------------------------
+{
+  const n = 16, R = 480, c = 500;
+  const at = (a, r) => [c + Math.cos(a) * r, c + Math.sin(a) * r];
+  const T = Math.PI * 2;
+  let fan = "", ribs = "", trim = "", flowers = "", dots = "";
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * T, b = ((i + 1) / n) * T, m = (a + b) / 2;
+    const [ax, ay] = at(a, R), [bx, by] = at(b, R), [mx, my] = at(m, R * 0.955);
+    fan += `<path fill="${i % 2 ? "#ffc21a" : "#ff9d2e"}" d="M${c} ${c}L${P(ax)} ${P(ay)}Q${P(mx)} ${P(my)} ${P(bx)} ${P(by)}Z"/>`;
+    const [cx, cy] = at(a, R * 0.86), [dx, dy] = at(b, R * 0.86), [ex, ey] = at(m, R * 0.82);
+    trim += `<path fill="none" stroke="#c21f4d" stroke-width="15" d="M${P(cx)} ${P(cy)}Q${P(ex)} ${P(ey)} ${P(dx)} ${P(dy)}"/>`;
+    const [fx, fy] = at(m, R * 0.62), deg = (m * 180) / Math.PI;
+    if (i % 2 === 0) {
+      let pet = "";
+      for (let k = 0; k < 6; k++) pet += `<ellipse cx="0" cy="-26" rx="15" ry="26" transform="rotate(${k * 60})" fill="${k % 2 ? "#fff3dc" : "#ffffff"}"/>`;
+      flowers += `<g transform="translate(${P(fx)} ${P(fy)}) rotate(${P(deg)})">` + sheet(leaf(-20, 30, 62, 15, 120, "#1c7a45", "#46a356") + leaf(-20, -30, 62, 15, -120, "#1c7a45", "#46a356"), 1.5) + sheet(`${pet}<circle r="13" fill="#c21f4d"/>`, 2) + `</g>`;
+    } else {
+      const [gx, gy] = at(m, R * 0.58);
+      flowers += sheet(`<circle cx="${P(gx)}" cy="${P(gy)}" r="17" fill="#c21f4d"/><circle cx="${P(gx)}" cy="${P(gy)}" r="7" fill="#ffd9a0"/>`, 1.5);
+    }
+    ribs += `<path d="M${c} ${c}L${P(ax)} ${P(ay)}" stroke="#8a4a1a" stroke-opacity=".55" stroke-width="5"/>`;
+    dots += `<circle cx="${P(ax)}" cy="${P(ay)}" r="10" fill="#8a2a1a"/>`;
+  }
+  add("payung", 1000, 1000, sheet(fan, 8) + ribs + sheet(trim, 1) + flowers + sheet(`<circle cx="${c}" cy="${c}" r="${R * 0.27}" fill="#c21f4d"/>`, 3) + sheet(`<circle cx="${c}" cy="${c}" r="${R * 0.2}" fill="#fff3dc"/>`, 2) + dots);
+}
+// --- Bandung ------------------------------------------------------------------------------------------------------
+{
+  // The backs of the conference chairs. This one repeats from left to right.
+  add("kursi", 240, 260, sheet(`<path fill="#0b0f3d" d="M96 150H144V262H96Z"/>`, 3) + sheet(`<path fill="#141a5c" d="M28 262V64Q28 14 78 14H162Q212 14 212 64V262Z"/><path fill="#1d2578" d="M46 262V72Q46 34 84 34H156Q194 34 194 72V262Z"/>`, 5) + `<path d="M64 96H176" stroke="#2c37a8" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 14"/>`);
+}
+
 // --- Save ---------------------------------------------------------------------------------------------------------
 mkdirSync(OUT, { recursive: true });
 const only = process.argv.slice(2);
 const names = Object.keys(props).filter((n) => !only.length || only.includes(n));
 const grain = `<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 -.2"/><feComposite in2="SourceAlpha" operator="in" result="n"/><feBlend in="SourceGraphic" in2="n" mode="soft-light" result="b"/><feComposite in="b" in2="SourceAlpha" operator="in"/></filter>`;
 const PAD = 14;
-const flush = new Set(["tebing", "air-1", "air-2", "air-3", "ombak-1", "ombak-2"]);
-const bare = new Set(["ombak-1", "ombak-2"]); // these run on into a plain colour of the page, so they have no grain // these repeat, so they keep their exact size
-const html = `<body style="margin:0;background:transparent">${names.map((n) => { const p = props[n], q = flush.has(n) ? 0 : PAD; return `<div id="${n}" style="width:${p.w + q * 2}px;height:${p.h + q * 2}px;overflow:hidden"><svg xmlns="http://www.w3.org/2000/svg" width="${p.w + q * 2}" height="${p.h + q * 2}" viewBox="${-q} ${-q} ${p.w + q * 2} ${p.h + q * 2}"><defs>${grain}</defs><g${bare.has(n) ? "" : ' filter="url(#grain)"'}>${p.inner}</g></svg></div>`; }).join("")}</body>`;
+const flush = new Set(["tebing", "air-1", "air-2", "air-3", "ombak-1", "ombak-2", "kursi", "sawah"]); // these repeat, so they keep their exact size
+const bare = new Set(["ombak-1", "ombak-2", "kursi", "uap", "sawah"]); // these have no grain
+const bowlby = new URL("../../node_modules/@fontsource/bowlby-one/files/bowlby-one-latin-400-normal.woff2", import.meta.url).href;
+const html = `<style>@font-face{font-family:"Bowlby One";src:url(${bowlby})}</style><body style="margin:0;background:transparent">${names.map((n) => { const p = props[n], q = flush.has(n) ? 0 : PAD; return `<div id="${n}" style="width:${p.w + q * 2}px;height:${p.h + q * 2}px;overflow:hidden"><svg xmlns="http://www.w3.org/2000/svg" width="${p.w + q * 2}" height="${p.h + q * 2}" viewBox="${-q} ${-q} ${p.w + q * 2} ${p.h + q * 2}"><defs>${grain}</defs><g${bare.has(n) ? "" : ' filter="url(#grain)"'}>${p.inner}</g></svg></div>`; }).join("")}</body>`;
 const dir = mkdtempSync(join(tmpdir(), "roda-"));
 writeFileSync(join(dir, "p.html"), html);
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1300, height: 1000 }, deviceScaleFactor: 1 });
 await page.goto(pathToFileURL(join(dir, "p.html")).href);
+await page.evaluate(() => document.fonts.ready);
 for (const n of names) await page.locator(`#${n}`).screenshot({ path: join(dir, `${n}.png`), omitBackground: true });
 await browser.close();
 const py = `import sys,glob,os\nfrom PIL import Image\nfor f in glob.glob(sys.argv[1]+'/*.png'):\n    Image.open(f).save(os.path.join(sys.argv[2],os.path.basename(f)[:-4]+'.webp'),quality=84,method=6)`;

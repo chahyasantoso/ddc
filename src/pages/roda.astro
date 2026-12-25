@@ -6,6 +6,8 @@ import { env } from 'cloudflare:workers';
 import type { Checkpoint, Photo } from '../lib/db';
 import { getDB } from '../lib/db-client';
 import { sized } from '../ride/text';
+import { captionOf } from '../roda/captions';
+import { V } from '../roda/score';
 
 interface Stop {
   name: string;
@@ -23,7 +25,7 @@ try {
     name: c.location_name,
     shots: photos
       .filter((p) => p.checkpoint_id === c.id)
-      .map((p) => ({ id: p.id, url: p.photo_url, caption: p.caption ?? '' })),
+      .map((p) => ({ id: p.id, url: p.photo_url, caption: captionOf(p.id, p.caption ?? '') })),
   }));
 } catch (e) {
   console.error('Failed to load data from database:', e);
@@ -33,7 +35,7 @@ const data = JSON.stringify({ stops }).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="id">
+<html lang="id" style={`--screens:${V.end + 100}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
