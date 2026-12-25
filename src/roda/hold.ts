@@ -118,9 +118,23 @@ export function createHold(engine: Engine<Thing>, page: Mover, plan: Plan) {
           );
           return;
         }
-        case "turn":
-          drag(node, { grab: tableHand.grab, move: (dx) => tableHand.move(dx, 0), drop: () => tableHand.drop() }, how);
+        case "turn": {
+          // Behind the axis the table goes the other way, so that the photo stays with the finger there too.
+          let way = 1;
+          drag(
+            node,
+            {
+              grab() {
+                way = (handle.place()?.depth ?? 0) < 0 ? -1 : 1;
+                tableHand.grab();
+              },
+              move: (dx) => tableHand.move(dx * way, 0),
+              drop: () => tableHand.drop(),
+            },
+            how,
+          );
           return;
+        }
         default:
           assertNever(grip);
       }

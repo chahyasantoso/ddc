@@ -56,7 +56,7 @@ The photos are the story. Everything else makes room for them.
 | Flat print | GASPOL, WONOSOBO, SOTO, BASO, NGODING | White edge, soft shadow, stands and falls like the other paper |
 | Curved print | NASGOR, the falls, the pool, the last wheel | A card with a thickness that bends and catches light |
 
-- **A curve needs a reason you can see.** In NASGOR the photos stand in a ring on a turning table, so each one is bent exactly as far as that ring is round. The ring itself is never drawn: only the photos and the plate in the middle show it. On the falls the air bends them, in the pool the water does, on the last wheel the rim does. A photo that bends on its own looks broken.
+- **A curve needs a reason you can see.** In NASGOR the photos stand in a ring on a turning table, so each one is bent exactly as far as that ring is round. The ring itself is never drawn: only the photos show it. The plate stands on the cloth in the middle, and the photo to read stops behind it, so that neither hides the other. On the falls the air bends them, in the pool the water does, on the last wheel the rim does. A photo that bends on its own looks broken.
 - **One scene, one point of view.** Things that stand together share an axis and an eye. What lies down leans back, so you look down on it. `table.ts` holds this for NASGOR.
 - The edge is 11/260 of the width. Portraits show at 3:4, landscapes at 4:3.
 - Any photo opens with a tap: the same picture grows out of its place, with its caption. Next and previous stay in the section. On the last wheel they go through all 48.
