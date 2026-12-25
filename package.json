@@ -10,6 +10,7 @@
     "build": "astro build && node scripts/fix-wrangler.mjs",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "node --test \"tests/*.test.ts\"",
     "db:setup": "wrangler d1 execute ddc-journal --local --file=./db/schema.sql",
     "db:seed": "wrangler d1 execute ddc-journal --local --file=./db/seed.sql",
     "db:reset": "wrangler d1 execute ddc-journal --local --file=./db/reset.sql",

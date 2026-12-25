@@ -72,11 +72,12 @@ export class GeminiService {
       },
     };
 
-    const url = `${GEMINI_API_BASE}/models/${MODEL}:generateContent?key=${this.apiKey}`;
+    const url = `${GEMINI_API_BASE}/models/${MODEL}:generateContent`;
 
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      // In a header, not in the address, where logs would keep it.
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
       body: JSON.stringify(body),
     });
 

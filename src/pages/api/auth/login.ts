@@ -1,51 +1,27 @@
-import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { deriveAdminToken } from '../../../lib/auth';
+import { HttpError } from '../../../lib/server/errors';
+import { json, publicRoute } from '../../../lib/server/http';
+import { readFields } from '../../../lib/server/input';
+import { SESSION_COOKIE, SESSION_SECONDS, createSession, isPassword } from '../../../lib/server/session';
 
-export const POST: APIRoute = async ({ request }) => {
-  try {
-    const body = await request.json() as any;
-    const { password } = body;
+/** Makes guessing slower. */
+const WRONG_PASSWORD_DELAY = 500;
 
-    const adminPassword = (env as any).ADMIN_PASSWORD as string | undefined;
-
-    if (!adminPassword) {
-      console.error('[POST /api/auth/login] ADMIN_PASSWORD env var is not set');
-      return new Response(JSON.stringify({ error: 'Server misconfiguration' }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    if (typeof password !== 'string' || password.length === 0) {
-      return new Response(JSON.stringify({ error: 'Password wajib diisi' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    if (password !== adminPassword) {
-      // Small delay on failure to slow down brute-force attempts
-      await new Promise((r) => setTimeout(r, 500));
-      return new Response(JSON.stringify({ error: 'Password salah' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Derive a stateless HMAC token from the password.
-    // Token automatically invalidates if ADMIN_PASSWORD env var changes.
-    const token = await deriveAdminToken(adminPassword);
-
-    return new Response(JSON.stringify({ success: true, token }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (err) {
-    console.error('[POST /api/auth/login]', err);
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+export const POST = publicRoute(async ({ request, cookies, url }) => {
+  const { password } = await readFields(request);
+  const expected = env.ADMIN_PASSWORD;
+  if (!expected) throw new Error('ADMIN_PASSWORD is not set');
+  if (typeof password !== 'string' || !(await isPassword(password, expected))) {
+    await new Promise((done) => setTimeout(done, WRONG_PASSWORD_DELAY));
+    throw new HttpError(401, 'Password salah');
   }
-};
+  cookies.set(SESSION_COOKIE, await createSession(expected), {
+    path: '/',
+    httpOnly: true,
+    // Only a local server runs without HTTPS.
+    secure: url.protocol === 'https:',
+    sameSite: 'lax',
+    maxAge: SESSION_SECONDS,
+  });
+  return json({ success: true });
+});

@@ -12,7 +12,7 @@ const TONES: { value: CaptionTone; label: string; hint: string }[] = [
   { value: 'minimal', label: 'Singkat', hint: 'Paling banyak 10 kata' },
 ];
 
-export function Settings({ onLogout }: { onLogout: () => void }) {
+export function Settings({ onLogout }: { onLogout: () => Promise<void> }) {
   const { ai, loadAi } = useStore();
   const say = useToast();
   const [key, setKey] = useState('');
@@ -123,7 +123,7 @@ export function Settings({ onLogout }: { onLogout: () => void }) {
         <a className="btn quiet" href="/" target="_blank" rel="noopener">
           Lihat situs
         </a>
-        <button type="button" className="btn quiet" onClick={onLogout}>
+        <button type="button" className="btn quiet" onClick={() => void onLogout().catch((err) => say(messageOf(err), { bad: true }))}>
           Keluar
         </button>
       </section>

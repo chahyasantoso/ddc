@@ -2,6 +2,7 @@
 
 declare namespace Cloudflare {
   interface Env {
+    ADMIN_PASSWORD?: string;
     STORAGE_PROVIDER?: 'cloudinary' | 'local' | 'r2';
     CLOUDINARY_CLOUD_NAME?: string;
     CLOUDINARY_API_KEY?: string;

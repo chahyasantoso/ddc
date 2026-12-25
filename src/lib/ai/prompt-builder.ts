@@ -16,8 +16,8 @@ export function buildCaptionPrompt(
   request: CaptionRequest,
   settings: AiSettings,
 ): string {
-  const tone = request.tone ?? settings.caption_tone;
-  const context = request.context ?? settings.global_context;
+  const tone = settings.caption_tone;
+  const context = settings.global_context;
   const isRefine = request.existingCaption.trim().length > 0;
 
   const parts: string[] = [];

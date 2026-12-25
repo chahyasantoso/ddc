@@ -3,7 +3,7 @@ import { api, messageOf } from '../../lib/admin/api';
 import { Icon, Spinner } from './ui';
 import { JAVA } from './java';
 
-export function Login({ expired, onLogin }: { expired: boolean; onLogin: (token: string) => void }) {
+export function Login({ expired, onLogin }: { expired: boolean; onLogin: () => void }) {
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [error, setError] = useState(expired ? 'Sesi berakhir. Masuk lagi untuk melanjutkan.' : '');
@@ -14,7 +14,8 @@ export function Login({ expired, onLogin }: { expired: boolean; onLogin: (token:
     setBusy(true);
     setError('');
     try {
-      onLogin((await api.login(password)).token);
+      await api.login(password);
+      onLogin();
     } catch (err) {
       setError(messageOf(err));
       setBusy(false);

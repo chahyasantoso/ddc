@@ -1,0 +1,9 @@
+/* The admin panel's styles. The order matters: wide.css changes what the others set. */
+@import './base.css';
+@import './parts.css';
+@import './frame.css';
+@import './journey.css';
+@import './photos.css';
+@import './dialogs.css';
+@import './settings.css';
+@import './wide.css';

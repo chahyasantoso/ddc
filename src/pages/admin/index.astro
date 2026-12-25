@@ -1,5 +1,24 @@
 ---
 import { AdminApp } from '../../components/admin/AdminApp';
+import { isSignedIn } from '../../lib/server/http';
+
+const signedIn = await isSignedIn(Astro);
+
+// Photos come from the storage's own address; everything else stays on this site. Astro's loader needs inline scripts.
+const policy = {
+  'default-src': "'self'",
+  'script-src': "'self' 'unsafe-inline'",
+  'style-src': "'self' 'unsafe-inline'",
+  'img-src': "'self' blob: data: https:",
+  'object-src': "'none'",
+  'base-uri': "'none'",
+  'form-action': "'self'",
+  'frame-ancestors': "'none'",
+};
+Astro.response.headers.set('Content-Security-Policy', Object.entries(policy).map((rule) => rule.join(' ')).join('; '));
+Astro.response.headers.set('X-Content-Type-Options', 'nosniff');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 
 <!doctype html>
@@ -15,6 +34,6 @@ import { AdminApp } from '../../components/admin/AdminApp';
     <title>DDC Admin</title>
   </head>
   <body>
-    <AdminApp client:load />
+    <AdminApp client:only="react" signedIn={signedIn} />
   </body>
 </html>

@@ -1,0 +1,108 @@
+/* ── Frame ───────────────────────────────────────────────────────────────── */
+
+.page {
+  max-width: 72rem;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(var(--foot) + 1.5rem);
+}
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: var(--foot);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  view-transition-name: tabs;
+}
+.tabs a {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tabs a[aria-current] {
+  color: var(--ink);
+}
+.tabs a[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 20px) auto;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: light-dark(#0a1140, #ffc21a);
+}
+.tabs i {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  min-width: 20px;
+  padding: 2px 5px 0;
+  border-radius: 10px;
+  background: var(--mark);
+  color: var(--night);
+  font: 700 0.75rem/18px 'Overpass Variable', sans-serif;
+  text-align: center;
+}
+.tabs .brand,
+.tabs .visit {
+  display: none;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 1rem;
+}
+.top h1 {
+  flex: 1;
+}
+.top > p {
+  flex-basis: 100%;
+  color: var(--soft);
+}
+.top > .round:first-child {
+  margin-left: -10px;
+}
+.top-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.top-title h1 {
+  flex: initial;
+  min-width: 0;
+  font-size: clamp(1.125rem, 6.2vw, 1.5rem);
+  font-stretch: 100%;
+  overflow-wrap: anywhere;
+}
+
+.loading {
+  display: grid;
+  gap: 1rem;
+}
+.loading span {
+  height: 7rem;
+  border-radius: var(--round);
+  background: var(--well);
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+.loading span:first-child {
+  height: 11rem;
+}
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}

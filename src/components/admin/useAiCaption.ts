@@ -8,7 +8,7 @@ import { useToast } from './ui';
 const PAUSE = 3000;
 
 /** Asks the AI for a caption. `busy` names the photo it is working on. */
-export function useCaption() {
+export function useAiCaption() {
   const { ai } = useStore();
   const say = useToast();
   const [busy, setBusy] = useState<string | null>(null);
