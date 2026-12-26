@@ -6,8 +6,10 @@ import { plain, sized } from '../../ride/text';
 import { RIDER } from '../cuts';
 import { WIDTHS } from '../pictures';
 import { RATIO } from '../props';
+import { type Look, type Section, SECTIONS, type SectionName, TITLE, wordOf } from '../sections';
 import type { Stop } from '../story';
-import { chaptersOf, createCutter, LOOKS, type Section, type Standing, stopOf } from './chapters';
+import { cssColor } from '../theme';
+import { chaptersOf, createCutter } from './chapters';
 import Word from './Word.astro';
 
 interface Props {
@@ -17,22 +19,28 @@ const { stops } = Astro.props;
 const chapters = chaptersOf(stops);
 const cutter = createCutter(stops);
 const count = chapters.reduce((sum, { shots }) => sum + shots.length, 0);
-const rounds = (section: Section) => stopOf(section).in.map(cutter.round);
+const rounds = (look: Look) => look.rounds.map(cutter.round);
 const numbers = new Map(chapters.flatMap(({ shots }) => shots).map(({ id }, i) => [id, i + 1]));
 
-const colors = (section: Section | undefined) => {
-  const { ground, word, text } = section ? LOOKS[section] : ({ ground: 'yellow', word: 'ink', text: 'ink' } as const);
-  return `--ground:var(--${ground});--word:var(--${word});--text:var(--${text})`;
-};
+const colors = ({ ground, wordColor, textColor }: Look) =>
+  `--ground:${cssColor(ground.color)};--word:${cssColor(wordColor)};--text:${cssColor(textColor)}`;
 /** The copies of a photo that the ride asks for too. */
 const copies = (url: string) =>
   sized(url, WIDTHS[1]) === url ? undefined : WIDTHS.slice(1, 4).map((w) => `${sized(url, w)} ${w}w`).join(',');
-const size = ({ src, tall }: Standing) => `--tall:${tall};aspect-ratio:${src === 'rider' ? RIDER.shape : RATIO[src]}`;
+/** What stands at the foot of a section. A photo that is gone takes the rider with it. */
+const standing = (name: SectionName) => {
+  const { props, foot }: Section = SECTIONS[name];
+  return foot.flatMap(({ prop, tall, flip }) => {
+    const rider = prop === 'rider',
+      src = rider ? cutter.rider() : `/roda/${props[prop]}.webp`;
+    return src ? { rider, src, flip, size: `--tall:${tall};aspect-ratio:${rider ? RIDER.shape : RATIO[props[prop]!]}` } : [];
+  });
+};
 ---
 
 <main id="story">
-  <header>
-    <h1><span class="spoken">RODA</span><Word rows={['RO', 'DA']} rounds={[cutter.round('roda')]} /></h1>
+  <header style={colors(TITLE)}>
+    <h1><span class="spoken">{wordOf(TITLE)}</span><Word rows={TITLE.rows} rounds={rounds(TITLE)} /></h1>
     <p class="about">Cerita naik Vario dari Surabaya ke Bandung untuk Dicoding Developer Conference.{count > 0 && ` ${count} foto, satu roda.`}</p>
     <div id="stuck" role="status" data-nosnippet>
       Rodanya belum mau jalan{count > 0 && ', tapi ceritanya lengkap di sini'}. <a href="/">Coba lagi</a>
@@ -45,7 +53,7 @@ const size = ({ src, tall }: Standing) => `--tall:${tall};aspect-ratio:${src ===
             section && (
               <a href={`#${section}`}>
                 <span class="place">{place}</span>
-                <Word rows={[stopOf(section).text]} rounds={rounds(section)} />
+                <Word rows={[wordOf(SECTIONS[section])]} rounds={rounds(SECTIONS[section])} />
               </a>
             ),
         )
@@ -54,8 +62,8 @@ const size = ({ src, tall }: Standing) => `--tall:${tall};aspect-ratio:${src ===
   </header>
   {
     chapters.map(({ section, place, shots }) => (
-      <section id={section} style={colors(section)}>
-        {section && <Word rows={LOOKS[section].rows} rounds={rounds(section)} />}
+      <section id={section} style={colors(section ? SECTIONS[section] : TITLE)}>
+        {section && <Word rows={SECTIONS[section].rows} rounds={rounds(SECTIONS[section])} />}
         <h2>{place}</h2>
         <div class="prints">
           {shots.map(({ id, url, caption }) => (
@@ -74,15 +82,13 @@ const size = ({ src, tall }: Standing) => `--tall:${tall};aspect-ratio:${src ===
         </div>
         {section && (
           <div class="standing" aria-hidden="true">
-            {LOOKS[section].standing.map((one) =>
-              one.src === 'rider' ? (
-                cutter.rider() && (
-                  <span class="rider" style={size(one)}>
-                    <img src={cutter.rider()} alt="" loading="lazy" />
-                  </span>
-                )
+            {standing(section).map(({ rider, src, flip, size }) =>
+              rider ? (
+                <span class="rider" style={size}>
+                  <img src={src} alt="" loading="lazy" />
+                </span>
               ) : (
-                <img src={`/roda/${one.src}.webp`} class:list={{ flip: one.flip }} style={size(one)} alt="" loading="lazy" />
+                <img src={src} class:list={{ flip }} style={size} alt="" loading="lazy" />
               ),
             )}
           </div>

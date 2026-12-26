@@ -20,6 +20,9 @@ const DEEP = 4.4,
 /** How far the camera has gone down, in px. */
 const camera = (p: Plan, v: number) => p.H * DEEP * seg(v, V.fall + 4, V.splash) ** 1.35;
 
+const section = SECTIONS.gomblang,
+  { props } = section;
+
 interface Plant extends Prop {
   /** How far it goes for each px that the camera goes down: below 1 it is far off, above 1 it is close by. */
   depth: number;
@@ -29,16 +32,26 @@ interface Plant extends Prop {
 const jungle = ({ H, W, phone }: Plan): Plant[] =>
   phone
     ? [
-        { src: "rimba", x: W / 2, foot: H * 1.02, h: H * 0.46, z: 51, depth: 0.25 },
-        { src: "gapura-tinggi", x: W / 2, foot: H * 0.95, h: heightFor("gapura-tinggi", W * 0.98), z: 55, depth: GATE },
-        { src: "pisang", x: W * 0.02, foot: H * 0.72, h: H * 0.4, z: 52, sway: 8, depth: 0.5, aside: 0.12 },
-        { src: "pisang", x: W, foot: H * 0.66, h: H * 0.36, z: 52, sway: 8, flip: true, depth: 0.5, aside: 0.12 },
-        { src: "monstera", x: W * 0.94, foot: H * 1.02, h: H * 0.3, z: 120, sway: 22, depth: 1.25, aside: 0.5 },
-        { src: "pakis", x: W * 0.1, foot: H * 1.02, h: H * 0.25, z: 120, sway: 20, depth: 1.3, aside: 0.55 },
-        { src: "pakis-muda", x: W * 0.55, foot: H * 1.04, h: H * 0.16, z: 121, sway: 30, depth: 1.5, aside: 0.7 },
-        { src: "pisang", x: W * 0.2, foot: H * 2, h: H * 0.56, z: 122, sway: 40, depth: 2.3, aside: 0.62, dim: true },
+        { src: props.forest, x: W / 2, foot: H * 1.02, h: H * 0.46, z: 51, depth: 0.25 },
+        { src: props.tallGate, x: W / 2, foot: H * 0.95, h: heightFor(props.tallGate, W * 0.98), z: 55, depth: GATE },
+        { src: props.banana, x: W * 0.02, foot: H * 0.72, h: H * 0.4, z: 52, sway: 8, depth: 0.5, aside: 0.12 },
+        { src: props.banana, x: W, foot: H * 0.66, h: H * 0.36, z: 52, sway: 8, flip: true, depth: 0.5, aside: 0.12 },
+        { src: props.monstera, x: W * 0.94, foot: H * 1.02, h: H * 0.3, z: 120, sway: 22, depth: 1.25, aside: 0.5 },
+        { src: props.fern, x: W * 0.1, foot: H * 1.02, h: H * 0.25, z: 120, sway: 20, depth: 1.3, aside: 0.55 },
+        { src: props.youngFern, x: W * 0.55, foot: H * 1.04, h: H * 0.16, z: 121, sway: 30, depth: 1.5, aside: 0.7 },
         {
-          src: "monstera",
+          src: props.banana,
+          x: W * 0.2,
+          foot: H * 2,
+          h: H * 0.56,
+          z: 122,
+          sway: 40,
+          depth: 2.3,
+          aside: 0.62,
+          dim: true,
+        },
+        {
+          src: props.monstera,
           x: W * 0.86,
           foot: H * 2.25,
           h: H * 0.5,
@@ -50,17 +63,37 @@ const jungle = ({ H, W, phone }: Plan): Plant[] =>
         },
       ]
     : [
-        { src: "rimba", x: W / 2, foot: H * 0.98, h: Math.max(H * 0.72, W * 0.42), z: 51, depth: 0.25 },
-        { src: "gapura", x: W / 2, foot: H * 0.95, h: H * 0.93, z: 55, depth: GATE },
-        { src: "pisang", x: W * 0.09, foot: H * 0.98, h: H * 0.86, z: 52, sway: 8, depth: 0.55, aside: 0.1 },
-        { src: "pisang", x: W * 0.92, foot: H * 0.96, h: H * 0.8, z: 52, sway: 8, flip: true, depth: 0.55, aside: 0.1 },
-        { src: "kelapa", x: W * 0.2, foot: H * 0.95, h: H * 0.8, z: 51, sway: 5, depth: 0.4, aside: 0.05 },
-        { src: "kelapa", x: W * 0.8, foot: H * 0.95, h: H * 0.7, z: 51, sway: 5, flip: true, depth: 0.4, aside: 0.05 },
-        { src: "monstera", x: W * 0.9, foot: H * 1.05, h: H * 0.52, z: 120, sway: 26, depth: 1.25, aside: 0.3 },
-        { src: "pakis", x: W * 0.08, foot: H * 1.05, h: H * 0.42, z: 120, sway: 24, depth: 1.3, aside: 0.3 },
-        { src: "pakis-muda", x: W * 0.27, foot: H * 1.06, h: H * 0.28, z: 121, sway: 34, depth: 1.5, aside: 0.45 },
+        { src: props.forest, x: W / 2, foot: H * 0.98, h: Math.max(H * 0.72, W * 0.42), z: 51, depth: 0.25 },
+        { src: props.gate, x: W / 2, foot: H * 0.95, h: H * 0.93, z: 55, depth: GATE },
+        { src: props.banana, x: W * 0.09, foot: H * 0.98, h: H * 0.86, z: 52, sway: 8, depth: 0.55, aside: 0.1 },
         {
-          src: "pakis-muda",
+          src: props.banana,
+          x: W * 0.92,
+          foot: H * 0.96,
+          h: H * 0.8,
+          z: 52,
+          sway: 8,
+          flip: true,
+          depth: 0.55,
+          aside: 0.1,
+        },
+        { src: props.palm, x: W * 0.2, foot: H * 0.95, h: H * 0.8, z: 51, sway: 5, depth: 0.4, aside: 0.05 },
+        {
+          src: props.palm,
+          x: W * 0.8,
+          foot: H * 0.95,
+          h: H * 0.7,
+          z: 51,
+          sway: 5,
+          flip: true,
+          depth: 0.4,
+          aside: 0.05,
+        },
+        { src: props.monstera, x: W * 0.9, foot: H * 1.05, h: H * 0.52, z: 120, sway: 26, depth: 1.25, aside: 0.3 },
+        { src: props.fern, x: W * 0.08, foot: H * 1.05, h: H * 0.42, z: 120, sway: 24, depth: 1.3, aside: 0.3 },
+        { src: props.youngFern, x: W * 0.27, foot: H * 1.06, h: H * 0.28, z: 121, sway: 34, depth: 1.5, aside: 0.45 },
+        {
+          src: props.youngFern,
           x: W * 0.72,
           foot: H * 1.07,
           h: H * 0.26,
@@ -71,7 +104,7 @@ const jungle = ({ H, W, phone }: Plan): Plant[] =>
           aside: 0.45,
         },
         {
-          src: "pisang",
+          src: props.banana,
           x: W * 0.22,
           foot: H * 2.1,
           h: H * 0.98,
@@ -82,7 +115,7 @@ const jungle = ({ H, W, phone }: Plan): Plant[] =>
           dim: true,
         },
         {
-          src: "monstera",
+          src: props.monstera,
           x: W * 0.84,
           foot: H * 2.3,
           h: H * 0.95,
@@ -104,13 +137,13 @@ const STREAMS = [
 ] as const;
 /** Plants on the way down: where across the page, how many screens down, and which. */
 const LEDGE: readonly (readonly [number, number, Picture])[] = [
-  [0.1, 0.7, "pakis-muda"],
-  [0.91, 1.15, "monstera"],
-  [0.06, 1.75, "pisang"],
-  [0.94, 2.3, "pakis"],
-  [0.1, 2.9, "monstera"],
-  [0.92, 3.35, "pakis-muda"],
-  [0.05, 3.8, "pakis"],
+  [0.1, 0.7, props.youngFern],
+  [0.91, 1.15, props.monstera],
+  [0.06, 1.75, props.banana],
+  [0.94, 2.3, props.fern],
+  [0.1, 2.9, props.monstera],
+  [0.92, 3.35, props.youngFern],
+  [0.05, 3.8, props.fern],
 ];
 
 export function gomblang(w: World, { orb }: Round): PhotoScene {
@@ -123,10 +156,10 @@ export function gomblang(w: World, { orb }: Round): PhotoScene {
   const gone = (v: number) => camera(plan, v),
     chance = seeded(7);
 
-  paper.sheet("jungle", 50);
+  paper.sheet("jungle", section.ground.color, 50);
   const letters = paper.letters(
     () => words.gomblang,
-    COLOR.bamboo,
+    COLOR[section.wordColor],
     [clock, orb],
     (l, i, _n, p) => {
       const v = p.v!,
@@ -220,17 +253,17 @@ export function gomblang(w: World, { orb }: Round): PhotoScene {
     { title: "Purwokerto", text: "Masuk hutan dulu. Ada yang goyang di papan nama itu." },
     V.jungleIn + 6,
     V.fall - 4,
-    COLOR.cream,
+    COLOR[section.textColor],
   );
 
   return {
-    ids: SECTIONS.gomblang,
+    ids: section.photos,
     from: V.fall,
     to: V.pool - 6,
-    ground: { color: "jungle", print: "light" },
+    ground: section.ground,
     print: { kind: "card" },
     grip: { kind: "pull", over: WHEEL_LEVEL + 30, trail: (x, y) => spray(w, chance, x, y) },
-    soon: { from: V.jungle, to: V.shut, ids: () => SECTIONS.gomblang },
+    soon: { from: V.jungle, to: V.shut, ids: () => section.photos },
     /** Down the falls after the wheel, blown about. Every third one falls on this side of the wheel. */
     at(k, { v, gust }) {
       const { W, H, phone } = plan,

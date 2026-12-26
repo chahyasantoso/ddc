@@ -141,7 +141,7 @@ The same ride as one ordinary, still page. `/?polos` shows it. All of the above 
 - Whoever gets it because RODA couldn't start reads that in one line, with "Coba lagi" beside it. Without JavaScript that line stays away, since trying again wouldn't help.
 - Nobody waits without a way out: after 9 seconds the loading screen offers "Lihat fotonya dulu".
 
-A change to a scene's colour, word or props has to show in both: `LOOKS` in `src/roda/plain/chapters.ts`.
+The colours, the word, what lies in its Os and the props of a section stand once, in `src/roda/sections.ts`. The ride and the plain story both read them there, so never write one of them into a scene or a style sheet.
 
 ### In search and in a chat
 

@@ -8,6 +8,7 @@ import type { Letter, Slot, Word } from "./lettering";
 import { V } from "./timeline";
 import type { Mover } from "./movers";
 import { type Picture, RATIO } from "./props";
+import { type Color, cssColor } from "./theme";
 import type { World } from "./world";
 
 /** A flat thing that stands on the page. */
@@ -63,10 +64,11 @@ export function createPaper(w: World, act: Act) {
   const { engine, plan, face, gaze, fit, hold } = w;
 
   /** The ground of a scene, rolled in by the wheel. `inner` is what is printed on it. */
-  const sheet = (k: Ground, z: number, inner = "") => {
+  const sheet = (k: Ground, color: Color, z: number, inner = "") => {
     const { way, long } = ROLLS[k],
       v = w.between(V[k] - 1, V[k] + long + 14);
     const node = act.make(`sheet ${k}`, `<div class="still">${inner}</div><i class="lip ${LIP[way]}"></i>`);
+    put(node, { "--ground": cssColor(color) });
     engine.derive(node, [v], (p) => ({ ...sheetOff(plan, k, p.v!), z, opacity: p.v! >= V[k] ? 1 : 0 }));
     // The print stays where it is while the sheet's edge goes over the page.
     engine.derive(node.firstElementChild as HTMLElement, [v], (p) =>

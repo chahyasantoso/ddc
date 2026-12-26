@@ -6,10 +6,11 @@ import { createPaper, dodge, put } from "../paper";
 import type { Plan } from "../plan";
 import type { Round } from "../round";
 import { SECTIONS } from "../sections";
-import { COLOR } from "../theme";
+import { COLOR, cssColor } from "../theme";
 import { V } from "../timeline";
 import type { World } from "../world";
 
+const section = SECTIONS.bandung;
 /** The photos that take turns on the big screen. */
 const ON_SCREEN: readonly number[] = [44, 47, 48, 54, 57];
 const TILES = 60;
@@ -74,14 +75,15 @@ export function ngoding(w: World, { orb }: Round): PhotoScene {
     act = w.act(V.code - 6, V.ring + 52),
     paper = createPaper(w, act);
   const clock = w.between(V.code - 2, V.ringIn + 6),
-    ids = SECTIONS.bandung;
+    ids = section.photos;
 
   // --- The page turns over --------------------------------------------------------------------------------------------------
   const tiles = Array.from({ length: TILES }, () => act.make("tile"));
+  const ground = cssColor(section.ground.color);
   w.fit(() =>
     tiles.forEach((node, i) => {
       const t = tileAt(plan, i);
-      put(node, { left: t.x - 0.5, top: t.y - 0.5, width: t.width + 1, height: t.height + 1 });
+      put(node, { left: t.x - 0.5, top: t.y - 0.5, width: t.width + 1, height: t.height + 1, "--ground": ground });
       node.classList.toggle("odd", t.odd);
     }),
   );
@@ -99,7 +101,7 @@ export function ngoding(w: World, { orb }: Round): PhotoScene {
   // --- The word is typed ------------------------------------------------------------------------------------------------------
   paper.letters(
     () => words.ngoding,
-    COLOR.cream,
+    COLOR[section.wordColor],
     [clock, orb],
     (l, i, _n, p, o) => {
       // `i` leaves out the O, which is the wheel's own key.
@@ -186,7 +188,7 @@ export function ngoding(w: World, { orb }: Round): PhotoScene {
     ids,
     from: V.sit,
     to: V.ring,
-    ground: { color: "blue", print: "light" },
+    ground: section.ground,
     print: {
       kind: "paper",
       act,
