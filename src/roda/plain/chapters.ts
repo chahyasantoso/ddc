@@ -34,8 +34,8 @@ export function chaptersOf(stops: readonly Stop[]): Chapter[] {
 }
 
 /** Finds the pictures that are cut from photos. */
-export function createCutter(stops: readonly Stop[]) {
-  const urls = new Map(stops.flatMap(({ shots }) => shots.map(({ id, url }) => [id, url] as const)));
+export function createCutter(photos: readonly Pick<Shot, "id" | "url">[]) {
+  const urls = new Map(photos.map(({ id, url }) => [id, url] as const));
   const isDish = (name: Kind | Dish): name is Dish => name in CUTS;
   const STILLS = { roda: "/roda/roda.webp", ban: "/roda/ban.webp", tunggu: "/roda/tunggu.webp" } as const;
   return {

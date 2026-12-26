@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Photo } from '../../lib/db';
-import { draftFor, useStore } from './store';
+import { useStore } from './store';
 import { useToast } from './ui';
 
 interface Typed {
@@ -41,11 +41,10 @@ export function useCaptionDraft() {
     save,
     drop: () => keep(null),
     type: (photo: Photo, caption: string) => keep({ photo, caption }),
-    /** What to show for a photo. `offer` is an approved caption that waits for a yes. */
+    /** What to show for a photo. */
     of(photo: Photo) {
-      const offer = typed ? undefined : draftFor(photo);
-      const text = typed?.caption ?? offer ?? photo.caption ?? '';
-      return { text, offer, changed: text.trim() !== (photo.caption ?? '').trim() };
+      const text = typed?.caption ?? photo.caption ?? '';
+      return { text, changed: text.trim() !== (photo.caption ?? '').trim() };
     },
   };
 }

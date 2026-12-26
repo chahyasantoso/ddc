@@ -6,8 +6,7 @@ The photo story of chahya's scooter ride from Surabaya to Bandung, for the Dicod
 
 - **[DESIGN.md](DESIGN.md) before any change that a visitor can see**: colour, type, layout, motion, photos, words. If your change breaks one of its rules, stop and ask, or change the rule there in the same commit.
 - [src/roda/README.md](src/roda/README.md) before working on `/`.
-- [src/ride/README.md](src/ride/README.md) before working on `/versi-1`, the first version of the site.
-- [DEVELOPMENT_LEARNINGS.md](DEVELOPMENT_LEARNINGS.md) for D1 and Cloudflare Pages. Its parts on the old page are out of date, as it says itself.
+- [DEVELOPMENT_LEARNINGS.md](DEVELOPMENT_LEARNINGS.md) for D1 and Cloudflare Pages.
 
 ## Code rules
 
@@ -28,6 +27,7 @@ What that means here:
 ## Never
 
 - Run `db/schema.sql` against the live database. It drops the stops and photos.
+- Drop or rename a column that the live site still reads. Previews share its database, so that has to wait for the release (`src/lib/server/tidy.ts`).
 - Commit the ride photos, or private details about anyone.
 - Alter people in photos, or show a real number plate.
 - Merge, or change live data, without chahya's word. A preview deployment uses the live database too.

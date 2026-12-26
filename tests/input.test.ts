@@ -17,14 +17,13 @@ test('ids are positive whole numbers', () => {
   for (const bad of [undefined, '', '0', '-1', '1.5', '1e3', '1 OR 1=1']) refused(() => toId(bad));
 });
 
-test('a stop needs a name and a place on earth', () => {
-  const stop = { location_name: ' Wonosobo ', lat: -7.36, lng: 109.9 };
-  assert.deepEqual(toStop(stop), { location_name: 'Wonosobo', lat: -7.36, lng: 109.9, description: null });
-  for (const bad of [{ location_name: ' ' }, { lat: 91 }, { lng: '109' }, { lat: NaN }, { description: 'x'.repeat(2001) }]) refused(() => toStop({ ...stop, ...bad }));
+test('a stop is a name and nothing else', () => {
+  assert.deepEqual(toStop({ location_name: ' Wonosobo ', id: 9, lat: -7.36 }), { location_name: 'Wonosobo' });
+  for (const location_name of [undefined, ' ', 7, 'x'.repeat(121)]) refused(() => toStop({ location_name }));
 });
 
 test('a photo change keeps known fields only', () => {
-  assert.deepEqual({ ...toPhotoChange({ caption: '', id: 9, photo_url: 'x' }) }, { caption: '', order: undefined, is_backdrop: undefined, section: undefined });
+  assert.deepEqual({ ...toPhotoChange({ caption: '', id: 9, photo_url: 'x' }) }, { caption: '', order: undefined, section: undefined });
   for (const bad of [{ caption: 5 }, { order: 1.5 }, { order: -1 }]) refused(() => toPhotoChange(bad));
 });
 
@@ -40,8 +39,8 @@ test('a photo goes to a section that exists, or to none', () => {
 });
 
 test('only pictures of a sensible size are taken', () => {
-  const photo = toNewPhoto(form(new File(['x'], 'a.webp', { type: 'image/webp' }), { caption: 'Halo', order: '3', is_backdrop: '1' }));
-  assert.deepEqual([photo.caption, photo.order, photo.is_backdrop], ['Halo', 3, 1]);
+  const photo = toNewPhoto(form(new File(['x'], 'a.webp', { type: 'image/webp' }), { caption: 'Halo', order: '3' }));
+  assert.deepEqual([photo.caption, photo.order], ['Halo', 3]);
   refused(() => toNewPhoto(form(null)));
   refused(() => toNewPhoto(form(new File(['<svg/>'], 'a.svg', { type: 'image/svg+xml' }))));
   refused(() => toNewPhoto(form(new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'a.png', { type: 'image/png' }))));

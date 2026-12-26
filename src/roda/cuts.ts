@@ -26,6 +26,9 @@ export type Dish = keyof typeof CUTS;
 /** Chahya on the scooter: the photo, the part of it that the outline in `public/roda` fits, and how wide that is for its height. */
 export const RIDER = { photo: 10, crop: "c_crop,x_214,y_461,w_452,h_511", shape: 452 / 511 };
 
+/** The photos that a picture is cut out of. Without them it's gone from the story, so they can't be deleted. */
+export const CUT_PHOTOS: ReadonlySet<number> = new Set([RIDER, ...Object.values(CUTS)].map(({ photo }) => photo));
+
 /** The address of a part of a photo, `how` in the photo host's own words. Another host has no such parts. */
 const partOf = (url: string, how: string): string | undefined =>
   url.startsWith("https://res.cloudinary.com/") ? url.replace("/upload/", `/upload/${how}/f_auto,q_auto/`) : undefined;

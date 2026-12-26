@@ -4,15 +4,11 @@ import type { CaptionTone } from './ai/types.ts';
 
 export interface StopInput {
   location_name: string;
-  lat: number;
-  lng: number;
-  description: string | null;
 }
 
 export interface PhotoChange {
   caption?: string;
   order?: number;
-  is_backdrop?: number;
   section?: SectionName | null;
 }
 

@@ -1,6 +1,5 @@
 /** The stops and photos on screen, and every change to them. A change shows at once and is taken back if the server refuses it. */
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { approvedCaption } from '../../lib/approvedCaptions';
 import type { PhotoChange } from '../../lib/changes';
 import type { Checkpoint, CheckpointWithPhotos, Photo } from '../../lib/db';
 import { api, messageOf, type AiSettings } from '../../lib/admin/api';
@@ -9,8 +8,6 @@ import { useToast } from './ui';
 export type Stop = CheckpointWithPhotos;
 
 export const bare = (p: Photo): boolean => !p.caption?.trim();
-/** A caption that chahya approved and that still has to be saved here. */
-export const draftFor = (p: Photo): string | undefined => approvedCaption(p.id, p.caption);
 
 /** The ride as far as it has been read. */
 export type Ride = { status: 'loading' } | { status: 'failed'; message: string } | { status: 'ready'; stops: Stop[] };
@@ -94,8 +91,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           () => api.editPhoto(id, change),
           () => {
             if (!before) return;
-            const { caption, is_backdrop, section } = before;
-            const old = { caption, is_backdrop, section };
+            const { caption, section } = before;
+            const old = { caption, section };
             patch(id, Object.fromEntries(Object.entries(old).filter(([field]) => field in change)));
           },
         );

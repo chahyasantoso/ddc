@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { badRequest, notFound } from '../../../../lib/server/errors';
 import { adminRoute, json } from '../../../../lib/server/http';
 import { toId, toNewPhoto } from '../../../../lib/server/input';
-import { addPhoto, findStop } from '../../../../lib/server/journal';
+import { addPhoto, hasStop } from '../../../../lib/server/journal';
 import { getStorageProvider } from '../../../../lib/storage';
 
 export const POST = adminRoute(async ({ params, request }) => {
@@ -11,7 +11,7 @@ export const POST = adminRoute(async ({ params, request }) => {
     throw badRequest('Isi permintaan tidak terbaca.');
   });
   const { file, ...photo } = toNewPhoto(form);
-  if (!(await findStop(stopId))) throw notFound('Perhentian');
+  if (!(await hasStop(stopId))) throw notFound('Perhentian');
   const url = await getStorageProvider(env).uploadPhoto(file, String(stopId));
   return json(await addPhoto(stopId, url, photo), 201);
 });

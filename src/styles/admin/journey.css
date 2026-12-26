@@ -1,102 +1,33 @@
 /* ── Journey ─────────────────────────────────────────────────────────────── */
 
-.journey-map {
-  overflow: hidden;
-  border-radius: 20px;
-  background: linear-gradient(#0a1140, #18216b);
-  color: #fffaf0;
-}
-.map {
-  width: 100%;
-  height: auto;
-}
-.map-land {
-  fill: #2a3691;
-}
-.map-road {
-  fill: none;
-  stroke: var(--mark);
-  stroke-width: 5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  animation: ride 1.6s 0.15s var(--ease) backwards;
-}
-@keyframes ride {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-.map-stop {
-  cursor: pointer;
-}
-.map-dot {
-  fill: #fffaf0;
-  stroke: #0a1140;
-  stroke-width: 4;
-}
-.map-stop text {
-  fill: #fffaf0;
-  stroke: #1a2370;
-  stroke-width: 6px;
-  paint-order: stroke;
-  font-size: 23px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-.map-pick {
-  fill: var(--mark);
-  stroke: #0a1140;
-  stroke-width: 4;
-}
-.map-ping {
-  fill: var(--mark);
-  animation: ping 1.6s ease-out infinite;
-}
-@keyframes ping {
-  to {
-    r: 44px;
-    opacity: 0;
-  }
-}
-.map-frame {
-  overflow: hidden;
-  border-radius: var(--round);
-  background: #0a1140;
-}
-
 .todo {
   display: flex;
   align-items: center;
   gap: 0.625rem;
   min-height: 56px;
-  padding: 0 0.75rem 0 1.125rem;
-  background: var(--mark);
-  color: var(--night);
+  margin-bottom: 1rem;
+  padding: 0 0.875rem 0 1.125rem;
+  border-radius: var(--cut);
+  background: var(--paper);
+  box-shadow: var(--lift);
   font-weight: 700;
   text-decoration: none;
 }
 .todo strong {
-  font: 800 1.5rem/1 'Anybody Variable', sans-serif;
-  padding-top: 2px;
+  font: 400 1.5rem/1 var(--display);
 }
 .todo .icon {
   margin-left: auto;
 }
 
-/* The list is a road: the line runs under the plates. */
+.scenes,
 .stops {
-  --gap: 0.875rem;
   display: grid;
-  gap: var(--gap);
-  margin-top: 1.25rem;
+  gap: 0.875rem;
 }
+.scenes li,
 .stops li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 0.75rem;
-  animation: rise 0.5s calc(var(--i, 6) * 45ms) var(--ease) backwards;
+  animation: rise 0.5s calc(var(--i, 7) * 45ms) var(--ease) backwards;
 }
 @keyframes rise {
   from {
@@ -104,50 +35,57 @@
     opacity: 0;
   }
 }
-.stops .plate {
-  z-index: 1;
-  justify-self: center;
-  margin-top: 0.875rem;
-}
-.stops li:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  top: 1.5rem;
-  bottom: calc(-1.5rem - var(--gap));
-  left: 22.5px;
-  border-left: 3px dashed light-dark(#a9b2cf, #4b5596);
-}
-.stops a {
+/* A scene lies there as a sheet of its own ground, a stop as plain paper. */
+.scene,
+.card {
   display: grid;
-  gap: 0.25rem;
-  padding: 0.875rem 1rem 1rem;
-  border-radius: 18px;
-  background: var(--card);
+  gap: 0.625rem;
+  align-content: start;
+  height: 100%;
+  padding: 1rem 1rem 1.125rem;
+  border-radius: var(--cut);
+  box-shadow: var(--lift);
   text-decoration: none;
   transition: scale 0.2s var(--ease);
 }
-.stops a:active {
+.scene {
+  background: var(--ground);
+  color: var(--text);
+}
+.card {
+  background: var(--card);
+}
+.scene:active,
+.card:active {
   scale: 0.985;
 }
-.stops p {
+.scene h2 {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+.scene p,
+.card p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.625rem;
+}
+.card p {
   color: var(--soft);
 }
+
+/* Prints with their white edge. */
 .strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-top: 0.5rem;
+  gap: 8px;
 }
 .strip > span {
   position: relative;
-  overflow: hidden;
   aspect-ratio: 1;
-  border-radius: 9px;
+  border: 3px solid white;
   background: var(--well);
+  box-shadow: 0 2px 5px var(--shade);
 }
 .strip img {
   width: 100%;
@@ -159,20 +97,18 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgb(6 10 38 / 0.62);
-  color: #fff;
-}
-.stops-add .plate {
-  background: var(--main);
-  color: var(--on-main);
-  box-shadow: none;
-  padding: 0;
+  background: color-mix(in srgb, var(--ink) 62%, transparent);
+  color: var(--paper);
 }
 .stops-add button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
   min-height: 60px;
-  padding: 0 1rem;
   border: 2px dashed var(--line);
-  border-radius: 18px;
+  border-radius: var(--cut);
   font-weight: 700;
-  text-align: left;
 }

@@ -1,9 +1,10 @@
 import { assertNever } from '../../lib/assertNever';
 import type { Photo } from '../../lib/db';
 import { type Place, wordFor } from '../../lib/admin/places';
-import { plain, sized } from '../../ride/text';
-import { bare, draftFor } from './store';
-import { Icon } from './ui';
+import type { SceneId } from '../../lib/admin/scenes';
+import { plain, sized } from '../../lib/text';
+import { bare } from './store';
+import { sceneStyle } from './SceneWord';
 
 export const THUMB = 480;
 
@@ -28,26 +29,36 @@ function shortly(place: Place): string {
   }
 }
 
+function PlaceMark({ place }: { place: Place }) {
+  const scene = sceneAt(place);
+  return (
+    <span className="tile-place" data-state={place.state} style={scene && sceneStyle(scene)}>
+      {shortly(place)}
+    </span>
+  );
+}
+
+/** Whose colours a place's mark wears. A photo that waits has none yet. */
+function sceneAt(place: Place): SceneId | undefined {
+  switch (place.state) {
+    case 'placed':
+      return place.section;
+    case 'waiting':
+      return undefined;
+    case 'wheel':
+      return 'roda';
+    default:
+      return assertNever(place);
+  }
+}
+
 /** A square photo with its marks. Without `onOpen` it is only a picture. */
 export function PhotoTile({ photo, label, place, onOpen }: PhotoTileProps) {
   const inside = (
     <>
       <img src={sized(photo.photo_url, THUMB)} alt={plain(photo.caption ?? '')} loading="lazy" draggable={false} />
-      {photo.is_backdrop === 1 && (
-        <span className="tile-wide">
-          <Icon name="wide" size={16} />
-        </span>
-      )}
-      {place && (
-        <span className="tile-place" data-state={place.state}>
-          {shortly(place)}
-        </span>
-      )}
-      {draftFor(photo) ? (
-        <span className="tile-bare">Draf caption</span>
-      ) : (
-        bare(photo) && <span className="tile-bare">Tanpa caption</span>
-      )}
+      {place && <PlaceMark place={place} />}
+      {bare(photo) && <span className="tile-bare">Tanpa caption</span>}
     </>
   );
   return onOpen ? (

@@ -1,5 +1,5 @@
 /** The ride's data as the page gets it: the stops, their photos, and which section shows which. */
-import { sized } from "../ride/text";
+import { sized } from "../lib/text";
 import { WIDTHS } from "./pictures";
 import { placedIn } from "./places";
 import type { SectionName } from "./sections";

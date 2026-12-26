@@ -2,7 +2,7 @@
 
 How DDC looks, moves and speaks. Read this before you change anything a visitor sees, and change it here first if a rule has to change.
 
-It was written for RODA, the main page at `/`. [What holds everywhere](#what-holds-everywhere) says which parts the other pages share.
+It was written for RODA, the main page at `/`. [The admin panel](#the-admin-panel) says which parts of it hold there.
 
 ## The idea
 
@@ -63,6 +63,7 @@ The photos are the story. Everything else makes room for them.
 - **People are never altered**: no filters on faces, no cutting apart, no generated pictures. The one cut-out, the rider in GASPOL, follows the outline and changes nothing inside it.
 - Never show a real number plate.
 - The photos stay in Cloudinary. Don't commit them.
+- The rider and the dishes in the Os are cut out of the photos in `src/roda/cuts.ts`. Those photos can't be deleted while a picture depends on them.
 
 ### Which photos, and how many
 
@@ -167,19 +168,24 @@ The colours, the word, what lies in its Os and the props of a section stand once
 - A shared link shows the word RODA over the road with paper props, never a ride photo, since chat apps crop those and the picture is in the public repository. The site's icon is the wheel on a yellow disc.
 - Only `/` is for search engines. Every other page says `noindex`.
 
-## What holds everywhere
+## The admin panel
 
-RODA is one of three faces of the site.
+`/admin` is where chahya keeps the photos, mostly on a phone. It's made of the same paper as RODA, but it is a tool, so it is calm.
 
-| | `/` (RODA) | `/versi-1`, the first ride | `/admin` |
-|---|---|---|---|
-| Character | Paper theatre | 3D ride from dawn to night | Quiet tool for one person |
-| This document | All of it | Photos, Words, Phones first, For everyone | Photos, Phones first, For everyone, and the two shared colours |
-| Its own notes | `src/roda/README.md` | `src/ride/README.md` | its styles |
+| From RODA | How it looks in the panel |
+|---|---|
+| Colour | `cream` page, `paper` sheets, `ink` text. `yellow` is the menu and the mark on what still needs work, `red` is for deleting and for what went wrong. Other tones are mixes of these. One light theme |
+| Type | Bowlby One for headings and scene words, Gabarito for the rest |
+| Scenes | A scene's card, the head of its page, its tag and the ground behind an opened photo wear its colours from `sections.ts`. Nothing else does |
+| Words | Set as on the site, with the round thing in each O |
+| Photos | Flat prints with a white edge, square in a grid, straight |
+| Paper | Corners of 4 px and soft shadows. Only what you tap is round |
 
-Shared by all: the yellow `#ffc21a` for the one thing that matters most on a screen, the paper white `#fffaf0`, photos that are never altered, and text you can read.
-
-Don't bring RODA's scenery into the admin panel. A tool should be calm.
+- **Scenes come first.** Photos are grouped by scene, as visitors meet them, and by stop as the second choice.
+- The main button of a page is `ink` with `yellow` text, and there is one.
+- No props, no wheel that rolls, nothing that moves by itself. Motion only shows where something went.
+- It says what the site will do with a photo: which scene shows it, whether it waits (**antre**), and why it can't be deleted.
+- Photos, Words, Phones first and For everyone hold here too. It needs JavaScript.
 
 ## Before you call it done
 

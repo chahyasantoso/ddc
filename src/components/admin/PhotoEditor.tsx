@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { cutFrom } from '../../lib/admin/cutouts';
 import { explain, placeOf } from '../../lib/admin/places';
-import { sized } from '../../ride/text';
+import { sized } from '../../lib/text';
 import { Picture, SHARP } from './Picture';
 import { SectionChoice } from './SectionChoice';
 import { bare, useStore } from './store';
-import { Confirm, Icon, Modal, Spinner, Switch, useToast } from './ui';
+import { Confirm, Icon, Modal, Spinner, useToast } from './ui';
 import { useAiCaption } from './useAiCaption';
 import { useCaptionDraft } from './useCaptionDraft';
 
@@ -43,17 +44,14 @@ export function PhotoEditor({ ids: given, start, onClose }: PhotoEditorProps) {
   if (found) shown.current = found;
   if (!shown.current) return null;
   const { photo, stop } = shown.current;
-  const { text, offer, changed } = caption.of(photo);
+  const { text, changed } = caption.of(photo);
+
+  const cut = cutFrom(photo.id);
 
   function go(to: number | undefined) {
     caption.save();
     if (to === undefined) onClose();
     else setId(to);
-  }
-
-  function confirm() {
-    if (offer) caption.type(photo, offer);
-    go(ids[at + 1]);
   }
 
   async function askAi() {
@@ -103,11 +101,6 @@ export function PhotoEditor({ ids: given, start, onClose }: PhotoEditorProps) {
             disabled={busy !== null}
           />
         </label>
-        {offer && (
-          <p className="editor-draft">
-            <mark>Draf</mark> Belum tersimpan. {photo.caption ? 'Menggantikan caption yang sekarang.' : 'Ubah kalau perlu.'}
-          </p>
-        )}
         <div className="editor-tools">
           <button type="button" className="btn quiet small" onClick={() => void askAi()} disabled={busy !== null}>
             {busy ? <Spinner /> : <Icon name="spark" size={18} />}
@@ -126,17 +119,17 @@ export function PhotoEditor({ ids: given, start, onClose }: PhotoEditorProps) {
             )}
             onChange={(section) => void editPhoto(photo.id, { section })}
           />
-          <Switch
-            label="Latar perhentian"
-            hint="Hanya dipakai di versi pertama situs"
-            on={photo.is_backdrop === 1}
-            onChange={(on) => void editPhoto(photo.id, { is_backdrop: on ? 1 : 0 })}
-          />
-          <button type="button" className="btn text danger" onClick={() => setDeleting(true)}>
-            <Icon name="trash" size={18} /> Hapus foto
-          </button>
+          {cut ? (
+            <p className="kept">
+              <Icon name="cut" size={18} /> {cut}
+            </p>
+          ) : (
+            <button type="button" className="btn text danger" onClick={() => setDeleting(true)}>
+              <Icon name="trash" size={18} /> Hapus foto
+            </button>
+          )}
         </div>
-        <button type="button" className="btn main" onClick={confirm} disabled={busy !== null}>
+        <button type="button" className="btn main" onClick={() => go(ids[at + 1])} disabled={busy !== null}>
           {next ? (changed ? 'Simpan dan lanjut' : 'Lanjut') : changed ? 'Simpan' : 'Selesai'}
         </button>
       </div>

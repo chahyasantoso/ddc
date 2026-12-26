@@ -23,7 +23,6 @@ export interface Item {
   key: string;
   name: string;
   caption: string;
-  backdrop: boolean;
   upload: Upload;
 }
 
@@ -47,12 +46,11 @@ const newItem = (file: File): Item => ({
   key: `new-${++made}`,
   name: file.name,
   caption: '',
-  backdrop: false,
   upload: { state: 'preparing' },
 });
 
-/** Photos on their way to a stop: made smaller, then sent one by one. What fails stays in the list. */
-export function useUploads(stop: Stop) {
+/** Photos on their way to the site: made smaller, then sent one by one. What fails stays in the list. */
+export function useUploads() {
   const { putPhoto } = useStore();
   const say = useToast();
   const [items, setItems] = useState<Item[]>([]);
@@ -79,8 +77,8 @@ export function useUploads(stop: Stop) {
     }
   }
 
-  /** Sends them all to one section. Gives true when nothing is left in the list. */
-  async function send(section: SectionName | null): Promise<boolean> {
+  /** Sends them all to one stop and one section. Gives true when nothing is left in the list. */
+  async function send(stop: Stop, section: SectionName | null): Promise<boolean> {
     const batch = items.flatMap((item) => {
       const prepared = preparedOf(item.upload);
       return prepared ? [{ item, prepared }] : [];
@@ -91,7 +89,7 @@ export function useUploads(stop: Stop) {
       setProgress({ done: n, of: batch.length });
       change(item.key, { upload: { state: 'sending', ...prepared } });
       try {
-        const about = { caption: item.caption.trim(), order, is_backdrop: item.backdrop ? 1 : 0, section };
+        const about = { caption: item.caption.trim(), order, section };
         putPhoto(await api.addPhoto(stop.id, prepared.file, about));
         remove(item.key);
         order++;

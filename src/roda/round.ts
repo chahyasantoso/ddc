@@ -1,7 +1,7 @@
 /** The round things: the wheel that is the O of every word, and the dishes and baskets that lie in the other Os. */
 import { clamp, mix } from "gerak/moves";
 import { Group, type Object3D } from "three";
-import { sized } from "../ride/text";
+import { sized } from "../lib/text";
 import { out, type Pose, RAD } from "./curves";
 import { type Cut, CUTS, type Dish } from "./cuts";
 import { orbAt } from "./route";

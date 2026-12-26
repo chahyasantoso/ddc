@@ -8,7 +8,7 @@ interface PendingPhotoProps {
   sending: boolean;
   /** Key of the photo the AI is writing for. */
   writing: string | null;
-  onChange: (part: Partial<Pick<Item, 'caption' | 'backdrop'>>) => void;
+  onChange: (part: Partial<Pick<Item, 'caption'>>) => void;
   onRemove: () => void;
   onAskAi: (file: File) => void;
 }
@@ -40,20 +40,9 @@ export function PendingPhoto({ item, sending, writing, onChange, onRemove, onAsk
         {'error' in upload && <p className="error">{upload.error}</p>}
         <div className="pending-tools">
           {!unreadable && (
-            <>
-              <button type="button" className="btn quiet small" onClick={() => file && onAskAi(file)} disabled={!file || sending || writing !== null}>
-                {writingThis ? <Spinner /> : <Icon name="spark" size={18} />} AI
-              </button>
-              <button
-                type="button"
-                className="btn quiet small"
-                aria-pressed={item.backdrop}
-                onClick={() => onChange({ backdrop: !item.backdrop })}
-                disabled={sending}
-              >
-                <Icon name="wide" size={18} /> Latar
-              </button>
-            </>
+            <button type="button" className="btn quiet small" onClick={() => file && onAskAi(file)} disabled={!file || sending || writing !== null}>
+              {writingThis ? <Spinner /> : <Icon name="spark" size={18} />} AI
+            </button>
           )}
           <button type="button" className="round" aria-label={`Keluarkan ${item.name}`} onClick={onRemove} disabled={sending || writingThis}>
             <Icon name="close" size={18} />

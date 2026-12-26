@@ -1,5 +1,5 @@
-import '@fontsource-variable/anybody/wdth.css';
-import '@fontsource-variable/overpass';
+import '@fontsource/bowlby-one/400.css';
+import '@fontsource-variable/gabarito';
 import '../../styles/admin/index.css';
 import { useCallback, useEffect, useState } from 'react';
 import { SIGNED_OUT, api } from '../../lib/admin/api';

@@ -1,3 +1,5 @@
+import type { SectionName } from "./sections";
+
 /** The whole ride on one scroll, scene by scene, in hundredths of a screen height. */
 export const V = {
   rev: 24,
@@ -67,3 +69,17 @@ export const V = {
   nearIn: 3458,
   end: 4088,
 } as const;
+
+/** Where an address with a scene in it, such as `/#nganjuk`, begins: its word stands, and its first photo is there or comes next. */
+export const ARRIVALS: Readonly<Record<SectionName | "roda", number>> = {
+  surabaya: V.coralIn + 60,
+  nganjuk: V.tableIn + 17,
+  wonosobo: V.stand + V.beat / 2,
+  purwokerto: V.tell + 16,
+  gomblang: V.loose - 14,
+  tasikmalaya: V.serve + V.each / 2,
+  bandung: V.show + 20,
+  roda: V.nearIn + 10,
+};
+export const arrivalOf = (name: string): number | undefined =>
+  Object.hasOwn(ARRIVALS, name) ? ARRIVALS[name as keyof typeof ARRIVALS] : undefined;

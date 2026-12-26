@@ -1,5 +1,5 @@
 /** Which copy of a photo the page asks for, and what it can show of a photo at once. */
-import { sized } from "../ride/text";
+import { sized } from "../lib/text";
 
 /** The only widths the page asks for, in px. The photo host makes a copy when it is first asked for one, which takes most of a
  *  second, so every place on the page and every visitor shares these few. */

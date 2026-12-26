@@ -1,6 +1,7 @@
 ---
 import { AdminApp } from '../../components/admin/AdminApp';
 import { isSignedIn } from '../../lib/server/http';
+import { COLOR, colorVariables } from '../../roda/theme';
 
 const signedIn = await isSignedIn(Astro);
 
@@ -22,14 +23,13 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 
 <!doctype html>
-<html lang="id">
+<html lang="id" style={colorVariables}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#eff2f8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#060a26" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content={COLOR.yellow} />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <title>DDC Admin</title>
   </head>
