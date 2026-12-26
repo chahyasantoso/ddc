@@ -1,6 +1,6 @@
 /** WONOSOBO. The wheel comes straight at you and unrolls a market. What lies in the Os hops out on the mat, beside the photos. */
 import { mix } from "gerak/moves";
-import { out, type Pose, RAD, seg, spring, turnOf, wake } from "../curves";
+import { out, type Pose, RAD, seg, spring, turnFor, turnOf, wake } from "../curves";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import { inWake, reach } from "../grounds";
 import { createPaper, dodge, type Prop, say } from "../paper";
@@ -17,6 +17,8 @@ const section = SECTIONS.wonosobo,
 /** Which of the four Os is the wheel. */
 const WHEELS = 1;
 const GONE = V.soto + 13;
+/** Between the goods on the mat there is room for three photos. This is where, as shares of the page's width. */
+const SPOTS = { phone: [0.2, 0.5, 0.8], wide: [0.47, 0.655, 0.84] };
 
 const hills = ({ H, W, phone }: Plan): Prop[] =>
   phone
@@ -36,7 +38,8 @@ export function wonosobo(w: World, { orb, serve }: Round): PhotoScene {
     act = w.act(V.market - 4, V.soto + 34),
     paper = createPaper(w, act);
   const clock = w.between(V.market, V.soto + 30),
-    ids = section.photos;
+    ids = story.shownIn("wonosobo"),
+    beat = turnFor(ids.length, section.most, V.beat);
   const wakes = inWake(plan, "market");
   /** Paper falls back flat from the shock when the wheel lands for SOTO. */
   const fallen = (v: number) => 88 * seg(v, V.soto, GONE) ** 2;
@@ -104,12 +107,14 @@ export function wonosobo(w: World, { orb, serve }: Round): PhotoScene {
       w,
       "say-wsb",
       { title: section.place, text: story.caption(id) },
-      V.stand + 8 + i * V.beat,
-      i === ids.length - 1 ? V.marketEnd + 12 : V.stand - 4 + (i + 1) * V.beat,
+      V.stand + 8 + i * beat,
+      i === ids.length - 1 ? V.marketEnd + 12 : V.stand - 4 + (i + 1) * beat,
       COLOR[section.textColor],
     ),
   );
 
+  /** One photo lies in the middle, two lie at the sides. */
+  const spotOf = (k: number) => (ids.length > 1 ? Math.round((k * 2) / (ids.length - 1)) : 1);
   /** How wide a photo is: lying, and when it is its turn. */
   const wide = () =>
     (plan.phone ? [plan.W * 0.27, plan.W * 0.43] : [plan.H * 0.25, plan.H * 0.325]) as [number, number];
@@ -123,11 +128,11 @@ export function wonosobo(w: World, { orb, serve }: Round): PhotoScene {
     /** Laid out on the mat like the goods beside it. Each stands up when it is its turn. */
     at(k, { v }) {
       const { W, H, phone } = plan,
-        x = W * (phone ? [0.2, 0.5, 0.8] : [0.47, 0.655, 0.84])[k]!,
+        x = W * SPOTS[phone ? "phone" : "wide"][spotOf(k)]!,
         foot = H * (phone ? 0.7 : 0.885);
       if (v < reach(plan, "market", x, foot) + 4) return hidden;
-      const from = V.stand + k * V.beat,
-        a = turnOf(v, k, ids.length, V.stand, V.beat, 20) * seg(v, V.stand, V.stand + 14),
+      const from = V.stand + k * beat,
+        a = turnOf(v, k, ids.length, V.stand, beat, 20) * seg(v, V.stand, V.stand + 14),
         size = mix(...wide(), a);
       const lean = 81 * (1 - spring(seg(v, from, from + 20), 1.7)) + fallen(v),
         tall = size * 1.305 * Math.cos(Math.min(89, Math.abs(lean)) * RAD);

@@ -24,8 +24,19 @@ test('a stop needs a name and a place on earth', () => {
 });
 
 test('a photo change keeps known fields only', () => {
-  assert.deepEqual({ ...toPhotoChange({ caption: '', id: 9, photo_url: 'x' }) }, { caption: '', order: undefined, is_backdrop: undefined });
+  assert.deepEqual({ ...toPhotoChange({ caption: '', id: 9, photo_url: 'x' }) }, { caption: '', order: undefined, is_backdrop: undefined, section: undefined });
   for (const bad of [{ caption: 5 }, { order: 1.5 }, { order: -1 }]) refused(() => toPhotoChange(bad));
+});
+
+test('a photo goes to a section that exists, or to none', () => {
+  assert.equal(toPhotoChange({ section: 'gomblang' }).section, 'gomblang');
+  assert.equal(toPhotoChange({ section: null }).section, null);
+  for (const section of ['', 'Gomblang', 'toString', '__proto__', 7, ['gomblang']]) refused(() => toPhotoChange({ section }));
+  const file = new File(['x'], 'a.webp', { type: 'image/webp' });
+  assert.equal(toNewPhoto(form(file, { section: 'bandung' })).section, 'bandung');
+  assert.equal(toNewPhoto(form(file, { section: '' })).section, null);
+  assert.equal(toNewPhoto(form(file)).section, null);
+  refused(() => toNewPhoto(form(file, { section: 'jakarta' })));
 });
 
 test('only pictures of a sensible size are taken', () => {

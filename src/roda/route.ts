@@ -194,7 +194,7 @@ function nasgor(p: Plan, v: number): Orb {
       x: mix(p.nasgor.x, top.x, t),
       y: mix(p.nasgor.y, top.y, t) - Math.sin(Math.PI * t) * H * 0.08,
       r: mix(p.nasgor.r, top.r, t),
-      roll: turnedAt(v),
+      roll: turnedAt(p.table, v),
       tiltX: top.tiltX * t,
       loose: 1 - t,
       kind: "nasgor",
@@ -208,7 +208,7 @@ function nasgor(p: Plan, v: number): Orb {
     x: mix(top.x, W / 2, io(d)),
     y: mix(top.y, -R * 1.3, d * (2 - d)),
     r: mix(top.r, R, io(d)),
-    roll: turnedAt(v),
+    roll: turnedAt(p.table, v),
     tiltX: top.tiltX * (1 - io(seg(d, 0, 0.5))),
     ...flip(450 * io(d), 270, "nasgor", "roda"),
     lift: Math.sin(Math.PI * d * 0.5),
@@ -441,9 +441,10 @@ export function zoomAt(p: Plan, v: number) {
   const k = p.near ** u;
   return { k, u, x: p.hub.x, y: mix(p.hub.y, p.top + RIM * p.hub.r * k, u) };
 }
-/** The photos stand on the wheel this many hub radii from its middle, and this wide. */
+/** The photos stand on the wheel this many hub radii from its middle. */
 export const RIM = 1.19;
-export const CARD = (TAU * RIM) / 48 / 1.1;
+/** How wide each of `count` photos is on the rim, in hub radii, with a gap between them. Fewer than 48 don't grow. */
+export const cardOnRim = (count: number) => (TAU * RIM) / Math.max(48, count) / 1.1;
 
 // --- The market ------------------------------------------------------------------------------------------------------
 /** What lay in the four Os of WONOSOBO: first in the word, then out on the mat with the other goods. */

@@ -1,4 +1,5 @@
 /** Reads what a request sends and refuses anything of the wrong kind or size. Unknown fields are left out. */
+import { isSectionName, type SectionName } from '../../roda/sections.ts';
 import type { CaptionRequest, CaptionTone } from '../ai/types.ts';
 import type { AiChange, PhotoChange, StopInput } from '../changes.ts';
 import { badRequest } from './errors.ts';
@@ -38,6 +39,12 @@ function order(value: unknown): number {
   return between(value, 'Urutan', 0, 10_000);
 }
 
+/** Null is a choice too: only on the last wheel. */
+function section(value: unknown): SectionName | null {
+  if (value === null || isSectionName(value)) return value;
+  throw badRequest('Bagian situs tidak dikenal.');
+}
+
 /** Checks a field only when it was sent. */
 const given = <T>(value: unknown, read: (value: unknown) => T): T | undefined => (value == null ? undefined : read(value));
 
@@ -57,6 +64,7 @@ export function toPhotoChange(fields: Fields): PhotoChange {
     caption: given(fields.caption, (v) => text(v, 'Caption', LIMIT.caption)),
     order: given(fields.order, order),
     is_backdrop: given(fields.is_backdrop, (v) => (v ? 1 : 0)),
+    section: fields.section === undefined ? undefined : section(fields.section),
   };
 }
 
@@ -65,6 +73,7 @@ export interface NewPhoto {
   caption: string;
   order: number;
   is_backdrop: number;
+  section: SectionName | null;
 }
 
 export function toNewPhoto(form: FormData): NewPhoto {
@@ -77,6 +86,7 @@ export function toNewPhoto(form: FormData): NewPhoto {
     caption: text(form.get('caption') ?? '', 'Caption', LIMIT.caption),
     order: order(Number(form.get('order') ?? 0)),
     is_backdrop: form.get('is_backdrop') === '1' ? 1 : 0,
+    section: section(form.get('section') || null),
   };
 }
 

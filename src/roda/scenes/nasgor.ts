@@ -32,7 +32,7 @@ export function nasgor(w: World, { orb }: Round): PhotoScene {
     act = w.act(V.night - 4, V.market + 100),
     paper = createPaper(w, act);
   const clock = w.between(V.night, V.market + 90),
-    ids = section.photos;
+    ids = story.shownIn("nganjuk");
   const wakes = inWake(plan, "night");
 
   paper.sheet("night", section.ground.color, 20, `<div class="pave"></div>`);
@@ -95,19 +95,19 @@ export function nasgor(w: World, { orb }: Round): PhotoScene {
     };
   });
   engine.derive(cloth.querySelector("i")!, [clock, hold.table], (p, t) => ({
-    rotate: turnedAt(p.v!) - hold.tableTurn(t.x!),
+    rotate: turnedAt(plan.table, p.v!) - hold.tableTurn(t.x!),
   }));
 
   const span = (V.tableEnd - 6 - V.tableIn) / ids.length;
   ids.forEach((id, i) => {
-    const from = V.tableIn + (i - 0.18) * span,
-      stays = i === ids.length - 1 ? 0.98 : 0.72;
+    const from = V.tableIn + i * span - 10,
+      gap = i === ids.length - 1 ? 1 : 16;
     say(
       w,
       "say-nas",
       { title: section.place, text: story.caption(id) },
       from,
-      from + span * stays,
+      from + span - gap,
       COLOR[section.textColor],
     );
   });
@@ -126,7 +126,8 @@ export function nasgor(w: World, { orb }: Round): PhotoScene {
       const { W, H, table: b } = plan,
         e = out(seg(v, V.table + 22 + k * 7, V.table + 58 + k * 7));
       if (e <= 0) return hidden;
-      const angle = (k / ids.length + (1 - e) * 0.9) * TAU - (turnedAt(v) - hold.tableTurn(hold.table.pose().x!)) * RAD,
+      const angle =
+          (k / ids.length + (1 - e) * 0.9) * TAU - (turnedAt(b, v) - hold.tableTurn(hold.table.pose().x!)) * RAD,
         ring = b.ring * mix(1.6, 1, e),
         tall = b.card * (isWide(w.story.photos.findIndex((p) => p.id === ids[k])) ? 0.771 : 1.305);
       const at = onTable(b, W, H, angle, ring, tall / 2 + (1 - e) * H * 0.5),

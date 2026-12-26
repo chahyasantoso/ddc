@@ -1,3 +1,5 @@
+import type { SectionName } from '../roda/sections';
+
 // Interface definitions for our journal data
 export interface Checkpoint {
   id: number;
@@ -17,6 +19,8 @@ export interface Photo {
   caption: string;
   order: number;
   is_backdrop: number;
+  /** Where RODA shows it. None if only on the last wheel and in the gallery. */
+  section: SectionName | null;
   created_at: string;
 }
 

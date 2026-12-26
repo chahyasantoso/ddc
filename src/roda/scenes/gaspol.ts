@@ -42,7 +42,8 @@ const street = ({ H, W, phone, ground }: Plan): Prop[] => {
 export function gaspol(w: World, { orb }: Round): PhotoScene {
   const { engine, plan, words, gaze, hold, story } = w,
     act = w.act(V.coral - 4, V.night + 100),
-    paper = createPaper(w, act);
+    paper = createPaper(w, act),
+    ids = story.shownIn("surabaya");
   const clock = w.between(V.coral, V.night + 96);
   const wakes = inWake(plan, "coral");
 
@@ -100,12 +101,14 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
     };
   });
 
+  // The photo that Chahya stands up out of tells the story here. Without it the first one does.
+  const told = rider?.id ?? ids[0] ?? 0;
   say(
     w,
     "say-gas",
     {
       title: section.place,
-      text: story.caption(RIDER.photo),
+      text: story.caption(told),
       hint: `${w.touch ? "Ketuk" : "Klik"} foto: zoom. Geser: iseng.`,
     },
     V.coralIn + 30,
@@ -115,7 +118,7 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
 
   const width = () => (plan.phone ? plan.W * 0.33 : plan.H * 0.27);
   return {
-    ids: section.photos,
+    ids,
     from: V.coralIn,
     to: V.night + 96,
     ground: section.ground,

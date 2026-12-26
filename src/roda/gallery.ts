@@ -1,4 +1,4 @@
-/** The 48 photos: how each one is drawn, where it is, and which one lies under a finger. A scene only says where its photos go. */
+/** All photos: how each one is drawn, where it is, and which one lies under a finger. A scene only says where its photos go. */
 import { sized } from "../ride/text";
 import type { Act } from "./acts";
 import { photoCards } from "./cards";
@@ -31,7 +31,7 @@ export interface Moment {
 export type Print =
   /** Flat prints that stand among the paper. `width` is the widest that photo k gets, so that none is drawn larger than it shows. */
   | { readonly kind: "paper"; readonly act: Act; width(k: number): number }
-  /** Cards with a body that bend and catch the light, drawn beside the wheel in 3D. All 48 weigh less than as many flat ones. */
+  /** Cards with a body that bend and catch the light, drawn beside the wheel in 3D. All of them together weigh less than as many flat ones. */
   | { readonly kind: "card" };
 export interface PhotoScene {
   /** The photos by id, in the order in which next and previous go through them. */

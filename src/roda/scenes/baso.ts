@@ -1,6 +1,6 @@
 /** BASO, Tasikmalaya. The last of the water closes in on the tube, and the tube is a bowl. The photos jump out of the soup into a fan. */
 import { clamp, mix, seeded } from "gerak/moves";
-import { hop, out, RAD, seg, spring, turnOf, wake } from "../curves";
+import { hop, out, RAD, seg, spring, turnFor, turnOf, wake } from "../curves";
 import { splash } from "../splash";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import type { Slot } from "../lettering";
@@ -20,7 +20,8 @@ export function baso(w: World, { orb }: Round): PhotoScene {
     act = w.act(V.drain - 4, V.code + 66),
     paper = createPaper(w, act);
   const clock = w.between(V.drain, V.code + 60),
-    ids = section.photos;
+    ids = story.shownIn("tasikmalaya"),
+    each = turnFor(ids.length, section.most, V.each);
 
   // The pink table shows outside the circle of water that is left.
   const table = act.make("iris");
@@ -124,12 +125,18 @@ export function baso(w: World, { orb }: Round): PhotoScene {
       w,
       "say-tsm",
       { title: section.place, text: story.caption(id) },
-      V.serve + i * V.each,
-      V.serve - 10 + (i + 1) * V.each,
+      V.serve + i * each,
+      V.serve - 10 + (i + 1) * each,
       COLOR[section.textColor],
     ),
   );
 
+  /** Which way photo k stands in the fan, in degrees. The fan opens as far as it takes for all of them, but never leaves wide gaps. */
+  const angleOf = (k: number) => {
+    const [from, to] = plan.phone ? [-126, -54] : [-153, -23],
+      apart = (to - from) / Math.max(4, ids.length - 1);
+    return (from + to) / 2 + (k - (ids.length - 1) / 2) * apart;
+  };
   /** How wide a photo is in the fan, and when it is its turn. */
   const wide = () => (plan.phone ? [plan.W * 0.27, plan.W * 0.4] : [plan.H * 0.215, plan.H * 0.27]) as [number, number];
   return {
@@ -146,8 +153,8 @@ export function baso(w: World, { orb }: Round): PhotoScene {
         u = seg(v, from, from + 28),
         e = out(u);
       if (u <= 0) return hidden;
-      const deg = mix(phone ? -126 : -153, phone ? -54 : -23, k / (ids.length - 1));
-      const a = turnOf(v, k, ids.length, V.serve, V.each, 14) * seg(v, V.serve - 10, V.serve + 6),
+      const deg = angleOf(k);
+      const a = turnOf(v, k, ids.length, V.serve, each, 14) * seg(v, V.serve - 10, V.serve + 6),
         far = plan.fan * (1 + (phone ? 0.05 : 0.03) * a);
       const at = hop(
         u,

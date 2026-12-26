@@ -1,10 +1,12 @@
 /** The ride in the database: stops, photos and the AI settings. All SQL is here. */
 import { env } from 'cloudflare:workers';
+import { isSectionName } from '../../roda/sections';
 import type { AiSettings } from '../ai/types';
 import type { AiChange, PhotoChange, StopInput } from '../changes';
 import type { Checkpoint, CheckpointWithPhotos, Photo } from '../db';
 import { getDB, type D1PreparedStatement } from '../db-client';
 import type { NewPhoto } from './input';
+import { addPhotoSections } from './photoSections';
 
 const query = async (sql: string, ...values: unknown[]): Promise<D1PreparedStatement> => (await getDB(env)).prepare(sql).bind(...values);
 const all = async <T>(sql: string): Promise<T[]> => (await (await getDB(env)).prepare(sql).all<T>()).results;
@@ -16,11 +18,24 @@ function assignments(change: object): { sql: string; values: unknown[] } {
   return { sql: entries.map(([name]) => `"${name}" = ?`).join(', '), values: entries.map(([, value]) => value) };
 }
 
+/** Every photo, in its order within its stop. */
+async function listPhotos(): Promise<Photo[]> {
+  const read = () => all<Photo>('SELECT * FROM photos ORDER BY checkpoint_id, "order", id');
+  let photos = await read();
+  if (!photos[0] || !('section' in photos[0])) {
+    try {
+      await addPhotoSections(await getDB(env));
+      photos = await read();
+    } catch (err) {
+      // The photos still show on the last wheel and in the gallery.
+      console.error('Failed to add the sections of the photos:', err);
+    }
+  }
+  return photos.map((photo) => ({ ...photo, section: isSectionName(photo.section) ? photo.section : null }));
+}
+
 export async function listStops(): Promise<CheckpointWithPhotos[]> {
-  const [stops, photos] = await Promise.all([
-    all<Checkpoint>('SELECT * FROM checkpoints ORDER BY created_at, id'),
-    all<Photo>('SELECT * FROM photos ORDER BY checkpoint_id, "order", id'),
-  ]);
+  const [stops, photos] = await Promise.all([all<Checkpoint>('SELECT * FROM checkpoints ORDER BY created_at, id'), listPhotos()]);
   return stops.map((stop) => ({ ...stop, photos: photos.filter((p) => p.checkpoint_id === stop.id) }));
 }
 
@@ -54,12 +69,13 @@ export const hasPhotoAt = async (url: string): Promise<boolean> => !!(await firs
 
 export const addPhoto = (stopId: number, url: string, p: Omit<NewPhoto, 'file'>) =>
   first<Photo>(
-    'INSERT INTO photos (checkpoint_id, photo_url, caption, "order", is_backdrop) VALUES (?, ?, ?, ?, ?) RETURNING *',
+    'INSERT INTO photos (checkpoint_id, photo_url, caption, "order", is_backdrop, section) VALUES (?, ?, ?, ?, ?, ?) RETURNING *',
     stopId,
     url,
     p.caption,
     p.order,
     p.is_backdrop,
+    p.section,
   );
 
 export async function editPhoto(id: number, change: PhotoChange): Promise<Photo | null> {

@@ -21,6 +21,7 @@ CREATE TABLE photos (
   caption TEXT NOT NULL DEFAULT '',
   "order" INTEGER NOT NULL DEFAULT 0,
   is_backdrop INTEGER NOT NULL DEFAULT 0,
+  section TEXT, -- where RODA shows it: a name from src/roda/sections.ts, or nothing
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (checkpoint_id) REFERENCES checkpoints(id) ON DELETE CASCADE
 );

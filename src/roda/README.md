@@ -15,7 +15,7 @@ The DDC photo story as paper theatre. One wheel rolls from Surabaya to Bandung a
 | `byur.ts` | BYUR! | Comes up as an inner tube, until the plug is pulled |
 | `baso.ts` | BASO, Tasikmalaya | The pool drains into the tube, which flips over into the bowl |
 | `ngoding.ts` | NGODING, Bandung | Stamps the page, which flips over tile by tile. The O is a loading spinner |
-| `ring.ts` | All photos | Gathers the 48 photos on its rim |
+| `ring.ts` | All photos | Gathers every photo on its rim |
 
 ## How it fits together
 
@@ -23,11 +23,11 @@ Each layer only knows the ones above it.
 
 | Layer | Files | What it holds |
 |---|---|---|
-| Data | `load.ts` `theme.ts` `sections.ts` `pictures.ts` `props.ts` `cuts.ts` `story.ts` | Colours, what each section is made of (`sections.ts`), the photos and captions from the database, which copy of a picture to ask for, the paper props, and what is cut out of the photos |
+| Data | `load.ts` `theme.ts` `sections.ts` `places.ts` `pictures.ts` `props.ts` `cuts.ts` `story.ts` | Colours, what each section is made of (`sections.ts`), the photos and captions from the database, which photos a section shows (`places.ts`), which copy of a picture to ask for, the paper props, and what is cut out of the photos |
 | Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
 | Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` `album/sheet.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop, a sheet in the wind |
 | World | `movers.ts` `acts.ts` `hold.ts` `pace.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, how fast a finger may scroll the story, and the one gerak engine with its writers and the scroll |
-| Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all 48 photos |
+| Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all photos |
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, the place of each, and the ground they lie on when opened |
 | Page | `look.ts` `album/album.ts` `frame.ts` `showing.ts` `main.ts` | Tapping, the gallery, what goes round the story, whether the ride or the plain story shows, and the one place where all parts are put together |
 | Plain story | `plain/chapters.ts` `plain/Story.astro` `plain/Word.astro` | The ride as a still page, made on the server from the same `sections.ts` and the same photos. It uses the first two layers only, and has only its layout for itself |
@@ -38,6 +38,17 @@ Each layer only knows the ones above it.
 `src/lib/assertNever.ts` is the end of every switch over a union.
 
 Looks and stacking order are in `src/styles/roda.css`, those of the gallery in `roda-album.css`, those of the plain story in `roda-plain.css`. The paper props are drawn by `assets-src/roda/props.mjs` into `public/roda/`. `assets-src/roda/cut.py` cuts the rider out of photo 10 and saves only the outline, never the photo.
+
+## Which photos a section shows
+
+The admin panel decides, not the code. Each photo has a `section` in the database (**Tampil di** in the panel): a name from `SECTIONS`, or nothing for "only on the last wheel".
+
+- `placedIn` (`places.ts`) gives a section the first photos meant for it, in the order of the ride, up to its `most`. The rest wait. The ride and the panel both ask it, so never pick photos in another way.
+- A scene gets its photos from `story.shownIn(name)` and has to look right with any number of them, from none to `most`. `turnFor` (`curves.ts`) shares out its time: fewer photos rest longer.
+- `most` is what fits on a phone at 412 × 780 without photos covering each other. Look at stills before you raise it.
+- The plain story has room for all of them, so there waiting photos show in their section too.
+- Fixed by photo id are only the cut-outs in `cuts.ts`, and the name Banjarnegara for photo 17 in `soto.ts`.
+- A database without the column gets it on the first visit, with the sections that the photos had before: `src/lib/server/photoSections.ts` and `db/migration_photo_sections.sql`.
 
 ## When the ride can't start
 
@@ -52,13 +63,13 @@ The plain story is always in the page, and it shows unless a script says otherwi
 
 - That first script and the few lines of CSS after it stand in the page itself, because any file may be the one that does not arrive. They also have to be readable for old browsers.
 - After `stuck` the ride must leave the page alone. What listens to the scroll or the window takes the signal `off` of the world.
-- A photo that no scene has shows with the next one of its stop. A stop that no scene has gets a section with only its name.
+- A photo that is meant for no section shows with the next one of its stop. A stop without any gets a section with only its name.
 - The wheel, the tube and the spinner are stills of the 3D ones: `assets-src/roda/rounds.mjs`. The dishes come from the photo host (`dishIn` in `cuts.ts`), so no part of a photo is in the repository.
 
 ## Adding a scene
 
 1. Give it a stretch in `V` (`timeline.ts`). The page grows with `V.end`.
-2. Add its colours to `theme.ts`, and the section to `SECTIONS` (`sections.ts`): place, word, what lies in the Os, colours, props and photos. The plain story and the list of stops show it from then on.
+2. Add its colours to `theme.ts`, and the section to `SECTIONS` (`sections.ts`): place, word, what lies in the Os, colours, props and how many photos it can hold. The plain story and the list of stops show it from then on.
 3. Add its ground to `grounds.ts`, and set the size and place of its word in `plan.ts`.
 4. Add a leg to `LEGS` in `route.ts` and say what the wheel does there. The compiler asks for the missing case.
 5. Write `scenes/<name>.ts`. It takes what it shows from its section, and says where that stands and how it moves: ground, letters, props, captions, and where photo `k` is at the moment `m`. With a `grip`, its photos can be pulled: letters and props then give way by themselves, anything else asks `brushed` (`hold.ts`).
@@ -80,7 +91,7 @@ A phone's browser has little memory for drawings, and leaves out what does not f
 - In dev, `window.roda.V` has the timeline. `/?frames` shows gerak's frame recorder.
 - `/?polos` shows the plain story. Run Lighthouse on that one: on `/` it takes the loading screen for the page.
 - `/?atur` shows sliders for how the scroll feels under a finger (`tuning.ts`). They change only the page that is open. The numbers for everyone are `FEEL` in `pace.ts`.
-- The photos are asked for by their id in the live database. The sample data has other ids, so most places stay empty with it.
+- The sample data has photos for two sections only, and no dishes: those are cut out of photos by their id in the live database.
 - `src/lib/approvedCaptions.ts` holds approved captions that the database does not have yet. Remove it once it does.
 - Name a CSS variable in a pose without its dashes: `hx` becomes `--hx`.
 - In a pose, `z` is the level on the page, and `depth` is how far a card really comes out of it. `rotateX` leans the top back when it is positive on a round thing (`tiltX`), and towards you when it is negative on a card.

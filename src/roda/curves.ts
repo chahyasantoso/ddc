@@ -56,6 +56,9 @@ export const hop = (u: number, ax: number, ay: number, bx: number, by: number, u
   return { x: mix(ax, bx, u), y: top + s * s };
 };
 
+/** How long each of n things has its turn, when a scene has time for `most` turns of `long`. Fewer things rest longer, so that no part of
+ *  the scroll stays empty. */
+export const turnFor = (n: number, most: number, long: number) => (long * most) / Math.max(1, n);
 /** Which of n things in a row has its turn, and how much, when each turn lasts `long` from `from` on. */
 export const turnOf = (v: number, k: number, n: number, from: number, long: number, blend = 12) =>
   io(k === 0 ? 1 : seg(v, from + k * long - blend / 2, from + k * long + blend / 2)) *

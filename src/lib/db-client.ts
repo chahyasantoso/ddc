@@ -13,6 +13,8 @@ export interface D1PreparedStatement {
 
 export interface D1Database {
   prepare(query: string): D1PreparedStatement;
+  /** Runs all of them, or none if one fails. */
+  batch(statements: D1PreparedStatement[]): Promise<D1Result[]>;
 }
 
 let dbInstance: D1Database | null = null;
@@ -37,10 +39,15 @@ export async function getDB(env: any): Promise<D1Database> {
     const Database = (await import('better-sqlite3')).default;
 
     class NodeD1Statement implements D1PreparedStatement {
-      constructor(private stmt: any, private params: any[] = []) {}
+      constructor(private db: any, private sql: string, private params: any[] = []) {}
+
+      // Prepared when it runs, like D1 does: a statement may use what the one before it makes.
+      private get stmt(): any {
+        return this.db.prepare(this.sql);
+      }
     
       bind(...values: any[]): D1PreparedStatement {
-        return new NodeD1Statement(this.stmt, values);
+        return new NodeD1Statement(this.db, this.sql, values);
       }
     
       async first<T = unknown>(): Promise<T | null> {
@@ -49,6 +56,10 @@ export async function getDB(env: any): Promise<D1Database> {
       }
     
       async run(): Promise<D1Result> {
+        return this.runNow();
+      }
+
+      runNow(): D1Result {
         const info = this.stmt.run(...this.params);
         return {
           success: true,
@@ -74,7 +85,11 @@ export async function getDB(env: any): Promise<D1Database> {
       }
       
       prepare(query: string): D1PreparedStatement {
-        return new NodeD1Statement(this.db.prepare(query));
+        return new NodeD1Statement(this.db, query);
+      }
+
+      async batch(statements: D1PreparedStatement[]): Promise<D1Result[]> {
+        return this.db.transaction(() => statements.map((s) => (s as NodeD1Statement).runNow()))();
       }
     }
 
