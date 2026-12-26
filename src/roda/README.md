@@ -15,7 +15,7 @@ The DDC photo story as paper theatre. One wheel rolls from Surabaya to Bandung a
 | `byur.ts` | BYUR! | Comes up as an inner tube, until the plug is pulled |
 | `baso.ts` | BASO, Tasikmalaya | The pool drains into the tube, which flips over into the bowl |
 | `ngoding.ts` | NGODING, Bandung | Stamps the page, which flips over tile by tile. The O is a loading spinner |
-| `ring.ts` | All photos | Gathers the 48 photos on its rim |
+| `ring.ts` | All photos | Gathers every photo on its rim |
 
 ## How it fits together
 
@@ -27,7 +27,7 @@ Each layer only knows the ones above it.
 | Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
 | Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` `album/sheet.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop, a sheet in the wind |
 | World | `movers.ts` `acts.ts` `hold.ts` `pace.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, how fast a finger may scroll the story, and the one gerak engine with its writers and the scroll |
-| Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all 48 photos |
+| Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all photos |
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, the place of each, and the ground they lie on when opened |
 | Page | `look.ts` `album/album.ts` `frame.ts` `showing.ts` `main.ts` | Tapping, the gallery, what goes round the story, whether the ride or the plain story shows, and the one place where all parts are put together |
 | Plain story | `plain/chapters.ts` `plain/Story.astro` `plain/Word.astro` | The ride as a still page, made on the server from the same `sections.ts` and the same photos. It uses the first two layers only, and has only its layout for itself |
