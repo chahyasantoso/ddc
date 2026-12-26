@@ -143,6 +143,12 @@ The same ride as one ordinary, still page. `/?polos` shows it. All of the above 
 
 A change to a scene's colour, word or props has to show in both: `LOOKS` in `src/roda/plain/chapters.ts`.
 
+### In search and in a chat
+
+- The title starts with RODA and says what the page is: a photo story, by Vario, from Surabaya to Bandung. The description names the stops. Both have to read well when cut: about 60 characters for the title, 155 for the description.
+- A shared link shows the word RODA over the road with paper props, never a ride photo, since chat apps crop those and the picture is in the public repository. The site's icon is the wheel on a yellow disc.
+- Only `/` is for search engines. Every other page says `noindex`.
+
 ## What holds everywhere
 
 RODA is one of three faces of the site.

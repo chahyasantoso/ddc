@@ -33,10 +33,10 @@ const size = ({ src, tall }: Standing) => `--tall:${tall};aspect-ratio:${src ===
 <main id="story">
   <header>
     <h1><span class="spoken">RODA</span><Word rows={['RO', 'DA']} rounds={[cutter.round('roda')]} /></h1>
-    <p class="about">Cerita naik Vario dari Surabaya ke Bandung.{count > 0 && ` ${count} foto, satu roda.`}</p>
-    <p id="stuck" role="status">
+    <p class="about">Cerita naik Vario dari Surabaya ke Bandung untuk Dicoding Developer Conference.{count > 0 && ` ${count} foto, satu roda.`}</p>
+    <div id="stuck" role="status" data-nosnippet>
       Rodanya belum mau jalan{count > 0 && ', tapi ceritanya lengkap di sini'}. <a href="/">Coba lagi</a>
-    </p>
+    </div>
     {count === 0 && <p class="about">Fotonya belum bisa diambil. Coba buka lagi sebentar lagi.</p>}
     <nav aria-label="Perhentian">
       {

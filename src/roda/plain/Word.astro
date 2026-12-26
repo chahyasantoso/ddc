@@ -21,7 +21,7 @@ const wide = lines.reduce((sum, line) => sum + line.wide, 0);
   {
     lines.map((line) => (
       <span style={`--row:${line.wide.toFixed(3)}`}>
-        {line.letters.map(({ text, round }) => (round ? <img src={round} alt="O" width="96" height="96" /> : text))}
+        {line.letters.map(({ text, round }) => (round ? <img src={round} alt="O" width="96" height="96" loading="lazy" /> : text))}
       </span>
     ))
   }

@@ -31,6 +31,7 @@ Each layer only knows the ones above it.
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, the place of each, and the ground they lie on when opened |
 | Page | `look.ts` `album/album.ts` `frame.ts` `showing.ts` `main.ts` | Tapping, the gallery, what goes round the story, whether the ride or the plain story shows, and the one place where all parts are put together |
 | Plain story | `plain/chapters.ts` `plain/Story.astro` `plain/Word.astro` | The ride as a still page, made on the server from the same data. It uses the first two layers only |
+| For search and chats | `Head.astro` | Title, description, share picture, main address, and the same facts as structured data. `src/pages/sitemap.xml.ts` and `robots.txt.ts` go with it |
 
 `album/` is what opens when a photo is tapped: `wind.ts` is the geometry of paper that bends, `sheet.ts` draws it, `flight.ts` is the way from the page to the pile and back, and `album.ts` is the pile of prints itself. It draws the flight on a canvas of its own (`air` in `world.ts`), which has no size while the gallery is closed.
 
@@ -85,5 +86,6 @@ A phone's browser has little memory for drawings, and leaves out what does not f
 - In a pose, `z` is the level on the page, and `depth` is how far a card really comes out of it. `rotateX` leans the top back when it is positive on a round thing (`tiltX`), and towards you when it is negative on a card.
 - Set a value on a card with a key from `CARD_KEYS` (`cards.ts`). `opacity` would copy its materials.
 - Paper props: `NODE_PATH=$(npm root -g) node assets-src/roda/props.mjs [names]` (needs Playwright).
+- The share picture and the site's icon: `assets-src/roda/share.mjs`, run the same way while the dev server is on.
 - `vendor/gerak-0.0.0.tgz` was packed from gerak's main on 24 December 2026. Both `/` and `/versi-1` use it.
 - Not tested yet: Safari, Firefox, frame rate on a graphics card.
