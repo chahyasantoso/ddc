@@ -1,23 +1,39 @@
 ---
 import { AdminApp } from '../../components/admin/AdminApp';
-import '../../styles/global.css';
+import { isSignedIn } from '../../lib/server/http';
+
+const signedIn = await isSignedIn(Astro);
+
+// Photos come from the storage's own address; everything else stays on this site. Astro's loader needs inline scripts.
+const policy = {
+  'default-src': "'self'",
+  'script-src': "'self' 'unsafe-inline'",
+  'style-src': "'self' 'unsafe-inline'",
+  'img-src': "'self' blob: data: https:",
+  'object-src': "'none'",
+  'base-uri': "'none'",
+  'form-action': "'self'",
+  'frame-ancestors': "'none'",
+};
+Astro.response.headers.set('Content-Security-Policy', Object.entries(policy).map((rule) => rule.join(' ')).join('; '));
+Astro.response.headers.set('X-Content-Type-Options', 'nosniff');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 
+<!doctype html>
 <html lang="id">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>DDC Admin — Travel Journal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eff2f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#060a26" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <title>DDC Admin</title>
   </head>
   <body>
-    <!-- AdminApp manages its own auth state and renders login or dashboard -->
-    <AdminApp client:load />
+    <AdminApp client:only="react" signedIn={signedIn} />
   </body>
 </html>

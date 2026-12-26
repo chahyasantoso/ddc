@@ -4,7 +4,7 @@ import type { Act } from "./acts";
 import { photoCards } from "./cards";
 import { eyeDistance, type Pose, RAD } from "./curves";
 import { brushed, type Grip } from "./hold";
-import { assertNever } from "./never";
+import { assertNever } from "../lib/assertNever";
 import { put } from "./paper";
 import type { Glimpse } from "./pictures";
 import type { Ground } from "./theme";

@@ -2,9 +2,7 @@
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/overpass';
 import '../styles/ride.css';
-import { env } from 'cloudflare:workers';
-import type { Checkpoint, Photo } from '../lib/db';
-import { getDB } from '../lib/db-client';
+import { listStops } from '../lib/server/journal';
 import { plain, rich, sized, slugs } from '../ride/text';
 
 interface Stop {
@@ -19,11 +17,7 @@ interface Stop {
 
 let stops: Stop[] = [];
 try {
-  const db = await getDB(env);
-  const [{ results: checkpoints }, { results: photos }] = await Promise.all([
-    db.prepare(`SELECT * FROM checkpoints ORDER BY created_at ASC, id ASC`).all<Checkpoint>(),
-    db.prepare(`SELECT * FROM photos ORDER BY checkpoint_id ASC, "order" ASC, id ASC`).all<Photo>(),
-  ]);
+  const checkpoints = await listStops();
   const names = slugs(checkpoints.map((c) => c.location_name));
   stops = checkpoints.map((c, i) => ({
     id: c.id,
@@ -32,9 +26,7 @@ try {
     note: c.description ?? '',
     lat: c.lat,
     lng: c.lng,
-    shots: photos
-      .filter((p) => p.checkpoint_id === c.id)
-      .map((p) => ({ id: p.id, url: p.photo_url, caption: p.caption ?? '', backdrop: p.is_backdrop === 1 })),
+    shots: c.photos.map((p) => ({ id: p.id, url: p.photo_url, caption: p.caption ?? '', backdrop: p.is_backdrop === 1 })),
   }));
 } catch (e) {
   console.error('Failed to load data from database:', e);

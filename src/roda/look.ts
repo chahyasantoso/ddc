@@ -1,7 +1,7 @@
 /** A closer look: a tap on a photo takes it up, wherever it is in the story. */
 import { createAlbum } from "./album/album";
 import type { Gallery } from "./gallery";
-import { assertNever } from "./never";
+import { assertNever } from "../lib/assertNever";
 import { CARD } from "./route";
 import { V } from "./timeline";
 import type { Turn } from "./turn";

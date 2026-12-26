@@ -3,7 +3,7 @@ import type { Engine } from "gerak";
 import { drag, type DragNode } from "gerak/dom";
 import { clamp, createHand } from "gerak/moves";
 import { giveWay, type Pose, RAD } from "./curves";
-import { assertNever } from "./never";
+import { assertNever } from "../lib/assertNever";
 import type { Plan } from "./plan";
 import { Ghost, type Mover, type Thing } from "./movers";
 

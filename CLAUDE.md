@@ -14,19 +14,20 @@ The photo story of chahya's scooter ride from Surabaya to Bandung, for the Dicod
 1. Follow security best practices.
 2. Write maintainable, readable code.
 3. Follow KISS, SOLID, DRY and clean architecture.
-4. Model states as discriminated unions, and handle them with an exhaustive `switch` that ends in `assertNever` (`src/roda/never.ts`).
+4. Model states as discriminated unions, and handle them with an exhaustive `switch` that ends in `assertNever` (`src/lib/assertNever.ts`).
 
 What that means here:
 
 - Text from the database goes on the page as text (`textContent`, Astro's `{}`), never as HTML. Addresses from it are checked before use (`readStory` in `src/roda/story.ts`).
 - Secrets live in Cloudflare's settings and in `.dev.vars`. This repository is public.
+- All SQL is in `src/lib/server/`. An API route only reads the request and picks the answer.
 - Pure numbers, drawing and page events stay in separate files. A scene never reaches into another scene.
 - A comment says why, or what a number means. Names say the rest.
 - `src/roda` is formatted with Prettier (`.prettierrc.json`).
 
 ## Never
 
-- Run `db/schema.sql` or `npm run db:deploy` against the live database. It drops the stops and photos.
+- Run `db/schema.sql` against the live database. It drops the stops and photos.
 - Commit the ride photos, or private details about anyone.
 - Alter people in photos, or show a real number plate.
 - Merge, or change live data, without chahya's word. A preview deployment uses the live database too.
@@ -35,7 +36,8 @@ What that means here:
 
 ```sh
 npm run dev                    # http://localhost:4321, needs the local database: npm run db:setup && npm run db:seed
-npx tsc --noEmit -p .          # src/roda must be clean
+npm test                       # login, sessions and input checks
+npx astro check                # types: no errors
 npx prettier@3.6.2 --check "src/roda/**/*.ts" src/styles/roda.css
 npm run build                  # stop the dev server first
 ```

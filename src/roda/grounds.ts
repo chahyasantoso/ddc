@@ -1,6 +1,6 @@
 /** The sheets of paper that the wheel rolls in, and what happens to things it runs into on the way. Pure numbers. */
 import { knocked, type Pose, seg } from "./curves";
-import { assertNever } from "./never";
+import { assertNever } from "../lib/assertNever";
 import type { Plan } from "./plan";
 import { V } from "./timeline";
 

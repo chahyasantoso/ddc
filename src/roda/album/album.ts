@@ -6,7 +6,7 @@ import { clamp, createHand, easeTo, type Hand, springTo } from "gerak/moves";
 import { EDGE } from "../cards";
 import { io, type Pose, seg } from "../curves";
 import type { Gallery } from "../gallery";
-import { assertNever } from "../never";
+import { assertNever } from "../../lib/assertNever";
 import { copyFor, createAhead, drawGlimpse } from "../pictures";
 import { COLOR, type Ground } from "../theme";
 import type { World } from "../world";

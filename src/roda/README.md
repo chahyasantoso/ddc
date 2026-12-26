@@ -23,7 +23,7 @@ Each layer only knows the ones above it.
 
 | Layer | Files | What it holds |
 |---|---|---|
-| Data | `load.ts` `theme.ts` `sections.ts` `captions.ts` `pictures.ts` `props.ts` `cuts.ts` `story.ts` | Colours, what each section is made of (`sections.ts`), the photos and captions from the database, which copy of a picture to ask for, the paper props, and what is cut out of the photos |
+| Data | `load.ts` `theme.ts` `sections.ts` `pictures.ts` `props.ts` `cuts.ts` `story.ts` | Colours, what each section is made of (`sections.ts`), the photos and captions from the database, which copy of a picture to ask for, the paper props, and what is cut out of the photos |
 | Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
 | Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` `album/sheet.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop, a sheet in the wind |
 | World | `movers.ts` `acts.ts` `hold.ts` `pace.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, how fast a finger may scroll the story, and the one gerak engine with its writers and the scroll |
@@ -35,7 +35,7 @@ Each layer only knows the ones above it.
 
 `album/` is what opens when a photo is tapped: `wind.ts` is the geometry of paper that bends, `sheet.ts` draws it, `flight.ts` is the way from the page to the pile and back, and `album.ts` is the pile of prints itself. It draws the flight on a canvas of its own (`air` in `world.ts`), which has no size while the gallery is closed.
 
-`never.ts` has `assertNever`, the end of every switch over a union.
+`src/lib/assertNever.ts` is the end of every switch over a union.
 
 Looks and stacking order are in `src/styles/roda.css`, those of the gallery in `roda-album.css`, those of the plain story in `roda-plain.css`. The paper props are drawn by `assets-src/roda/props.mjs` into `public/roda/`. `assets-src/roda/cut.py` cuts the rider out of photo 10 and saves only the outline, never the photo.
 
@@ -81,7 +81,7 @@ A phone's browser has little memory for drawings, and leaves out what does not f
 - `/?polos` shows the plain story. Run Lighthouse on that one: on `/` it takes the loading screen for the page.
 - `/?atur` shows sliders for how the scroll feels under a finger (`tuning.ts`). They change only the page that is open. The numbers for everyone are `FEEL` in `pace.ts`.
 - The photos are asked for by their id in the live database. The sample data has other ids, so most places stay empty with it.
-- `captions.ts` holds approved captions that the database does not have yet. Remove it once it does.
+- `src/lib/approvedCaptions.ts` holds approved captions that the database does not have yet. Remove it once it does.
 - Name a CSS variable in a pose without its dashes: `hx` becomes `--hx`.
 - In a pose, `z` is the level on the page, and `depth` is how far a card really comes out of it. `rotateX` leans the top back when it is positive on a round thing (`tiltX`), and towards you when it is negative on a card.
 - Set a value on a card with a key from `CARD_KEYS` (`cards.ts`). `opacity` would copy its materials.

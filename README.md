@@ -31,6 +31,8 @@ npm run db:seed     # fills it with sample stops
 npm run dev
 ```
 
+For `/admin`, put `ADMIN_PASSWORD=...` in a file named `.dev.vars`. Git ignores it. `npm test` runs the tests.
+
 The sample stops are not the real ones. The photos come from Cloudinary, so you need to be online to see them.
 
 Cloudflare Pages builds every push. `master` is the live site, and every other branch gets a preview. Previews read and write the live database.

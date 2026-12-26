@@ -1,69 +1,47 @@
-import { useState, useEffect } from 'react';
-import { AdminLogin } from './AdminLogin';
-import { AdminDashboard } from './AdminDashboard';
-import type { CheckpointWithPhotos } from '../../lib/db';
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/overpass';
+import '../../styles/admin/index.css';
+import { useCallback, useEffect, useState } from 'react';
+import { SIGNED_OUT, api } from '../../lib/admin/api';
+import { assertNever } from '../../lib/assertNever';
+import { Login } from './Login';
+import { Panel } from './Panel';
+import { StoreProvider } from './store';
+import { ToastProvider, morph } from './ui';
 
-type View = 'login' | 'dashboard' | 'add-checkpoint' | 'edit-checkpoint';
+/** Where the panel used to keep its session. What is left there on a device is no longer of use to anyone but a thief. */
+const OLD_TOKEN = 'ddc-admin-token';
 
-interface AppState {
-  view: View;
-  editingId: number | null;
-}
+type Session = 'in' | 'out' | 'expired';
 
-export function AdminApp() {
-  const [auth, setAuth] = useState(false);
-  const [state, setState] = useState<AppState>({ view: 'login', editingId: null });
-  const [checkpoints, setCheckpoints] = useState<CheckpointWithPhotos[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  // Check existing session
+export function AdminApp({ signedIn }: { signedIn: boolean }) {
+  const [session, setSession] = useState<Session>(signedIn ? 'in' : 'out');
   useEffect(() => {
-    const token = localStorage.getItem('ddc-admin-token');
-    if (token) {
-      setAuth(true);
-      setState({ view: 'dashboard', editingId: null });
-    }
+    localStorage.removeItem(OLD_TOKEN);
+    const expire = () => setSession('expired');
+    addEventListener(SIGNED_OUT, expire);
+    return () => removeEventListener(SIGNED_OUT, expire);
   }, []);
 
-  // Fetch checkpoints when authenticated
-  useEffect(() => {
-    if (auth) fetchCheckpoints();
-  }, [auth]);
+  const logout = useCallback(async () => {
+    await api.logout();
+    location.hash = '';
+    setSession('out');
+  }, []);
 
-  async function fetchCheckpoints() {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/checkpoints');
-      const data = await res.json();
-      setCheckpoints(data);
-    } catch (err) {
-      console.error('Failed to fetch checkpoints:', err);
-    }
-    setLoading(false);
+  switch (session) {
+    case 'out':
+    case 'expired':
+      return <Login key={session} expired={session === 'expired'} onLogin={() => void morph(() => setSession('in'))} />;
+    case 'in':
+      return (
+        <ToastProvider>
+          <StoreProvider>
+            <Panel onLogout={logout} />
+          </StoreProvider>
+        </ToastProvider>
+      );
+    default:
+      return assertNever(session);
   }
-
-  function handleLogin(token: string) {
-    localStorage.setItem('ddc-admin-token', token);
-    setAuth(true);
-    setState({ view: 'dashboard', editingId: null });
-  }
-
-  function handleLogout() {
-    localStorage.removeItem('ddc-admin-token');
-    setAuth(false);
-    setState({ view: 'login', editingId: null });
-  }
-
-  if (!auth) {
-    return <AdminLogin onLogin={handleLogin} />;
-  }
-
-  return (
-    <AdminDashboard
-      checkpoints={checkpoints}
-      loading={loading}
-      onRefresh={fetchCheckpoints}
-      onLogout={handleLogout}
-    />
-  );
 }

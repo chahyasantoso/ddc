@@ -21,10 +21,6 @@ export interface CaptionRequest {
   photoMimeType?: string;
   /** Existing caption text (empty = generate from scratch) */
   existingCaption: string;
-  /** Per-request tone override (falls back to global setting) */
-  tone?: CaptionTone;
-  /** Per-request context override (falls back to global setting) */
-  context?: string;
   /** Location name for geographic context */
   locationName?: string;
 }

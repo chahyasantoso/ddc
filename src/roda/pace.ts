@@ -4,7 +4,7 @@
 import type { Engine, Value } from "gerak";
 import { scrollValue } from "gerak/dom";
 import { clamp } from "gerak/moves";
-import { assertNever } from "./never";
+import { assertNever } from "../lib/assertNever";
 import { V } from "./timeline";
 
 /** How the scroll feels under a finger, in screens. */

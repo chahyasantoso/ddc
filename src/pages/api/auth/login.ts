@@ -1,51 +1,33 @@
-import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { deriveAdminToken } from '../../../lib/auth';
+import { assertNever } from '../../../lib/assertNever';
+import { HttpError } from '../../../lib/server/errors';
+import { json, publicRoute } from '../../../lib/server/http';
+import { readFields } from '../../../lib/server/input';
+import { login } from '../../../lib/server/login';
+import { loginAttempts } from '../../../lib/server/loginAttempts';
+import { SESSION_COOKIE, SESSION_SECONDS } from '../../../lib/server/session';
 
-export const POST: APIRoute = async ({ request }) => {
-  try {
-    const body = await request.json() as any;
-    const { password } = body;
+export const POST = publicRoute(async ({ request, cookies, url, clientAddress }) => {
+  const { password } = await readFields(request);
+  if (!env.ADMIN_PASSWORD) throw new Error('ADMIN_PASSWORD is not set');
 
-    const adminPassword = (env as any).ADMIN_PASSWORD as string | undefined;
-
-    if (!adminPassword) {
-      console.error('[POST /api/auth/login] ADMIN_PASSWORD env var is not set');
-      return new Response(JSON.stringify({ error: 'Server misconfiguration' }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
+  const result = await login({ password, address: clientAddress }, env.ADMIN_PASSWORD, loginAttempts);
+  switch (result.kind) {
+    case 'signed-in':
+      cookies.set(SESSION_COOKIE, result.session, {
+        path: '/',
+        httpOnly: true,
+        // Only a local server runs without HTTPS.
+        secure: url.protocol === 'https:',
+        sameSite: 'lax',
+        maxAge: SESSION_SECONDS,
       });
-    }
-
-    if (typeof password !== 'string' || password.length === 0) {
-      return new Response(JSON.stringify({ error: 'Password wajib diisi' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    if (password !== adminPassword) {
-      // Small delay on failure to slow down brute-force attempts
-      await new Promise((r) => setTimeout(r, 500));
-      return new Response(JSON.stringify({ error: 'Password salah' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Derive a stateless HMAC token from the password.
-    // Token automatically invalidates if ADMIN_PASSWORD env var changes.
-    const token = await deriveAdminToken(adminPassword);
-
-    return new Response(JSON.stringify({ success: true, token }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (err) {
-    console.error('[POST /api/auth/login]', err);
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+      return json({ success: true });
+    case 'wrong-password':
+      throw new HttpError(401, 'Password salah');
+    case 'too-many':
+      throw new HttpError(429, `Terlalu banyak percobaan. Coba lagi dalam ${result.retryMinutes} menit.`);
+    default:
+      return assertNever(result);
   }
-};
+});

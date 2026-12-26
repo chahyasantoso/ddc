@@ -10,10 +10,10 @@
     "build": "astro build && node scripts/fix-wrangler.mjs",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "node --test \"tests/*.test.ts\"",
     "db:setup": "wrangler d1 execute ddc-journal --local --file=./db/schema.sql",
     "db:seed": "wrangler d1 execute ddc-journal --local --file=./db/seed.sql",
     "db:reset": "wrangler d1 execute ddc-journal --local --file=./db/reset.sql",
-    "db:deploy": "wrangler d1 execute ddc-journal --remote --file=./db/schema.sql",
     "db:migrate-ai": "wrangler d1 execute ddc-journal --local --file=./db/migration_ai_settings.sql",
     "db:migrate-ai:deploy": "wrangler d1 execute ddc-journal --remote --file=./db/migration_ai_settings.sql"
   },

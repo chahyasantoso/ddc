@@ -19,7 +19,7 @@ import {
   Vector4,
   type WebGLRenderer,
 } from "three";
-import { assertNever } from "./never";
+import { assertNever } from "../lib/assertNever";
 import type { Glimpse } from "./pictures";
 
 /** How many sharp pictures may be on their way at once. */

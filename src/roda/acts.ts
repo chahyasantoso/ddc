@@ -1,7 +1,7 @@
 /** Acts: the stretches of the scroll, and what shows only in each. Outside its act the browser lets go of a node's drawing. A phone has
  *  room for a scene or two, not for the whole ride. */
 import type { createDomWriter } from "gerak/dom";
-import { assertNever } from "./never";
+import { assertNever } from "../lib/assertNever";
 
 export interface Act {
   readonly from: number;

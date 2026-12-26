@@ -2,7 +2,7 @@
  *  stands. */
 import { clamp, mix } from "gerak/moves";
 import { type Pose, RAD } from "../curves";
-import { assertNever } from "../never";
+import { assertNever } from "../../lib/assertNever";
 import type { Path } from "gerak/moves";
 import { blown, type Point, type Ridge, type Space, type Strip } from "./wind";
 

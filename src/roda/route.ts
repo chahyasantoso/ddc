@@ -3,7 +3,7 @@ import { clamp, mix } from "gerak/moves";
 import { plateOn, turnedAt } from "./table";
 import { hop, io, seg, spring, TAU } from "./curves";
 import { ROLLS, sheetAt } from "./grounds";
-import { assertNever } from "./never";
+import { assertNever } from "../lib/assertNever";
 import type { Plan } from "./plan";
 import type { Kind } from "./sections";
 import { V } from "./timeline";
