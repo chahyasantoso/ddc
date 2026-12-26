@@ -118,7 +118,7 @@ export function byur(w: World): PhotoScene {
       from = V.pool - 6 + k * 3.4,
       u = seg(v, from, from + 24);
     if (u <= 0) return hidden;
-    const a = (k / SECTIONS.gomblang.length) * TAU + v * 0.0052 + t * 0.03;
+    const a = (k / SECTIONS.gomblang.photos.length) * TAU + v * 0.0052 + t * 0.03;
     const x = c.x + Math.cos(a) * W * (phone ? 0.375 : 0.35),
       y = c.y + Math.sin(a) * H * (phone ? 0.265 : 0.215);
     return pose(
@@ -135,7 +135,7 @@ export function byur(w: World): PhotoScene {
     );
   };
   return {
-    ids: SECTIONS.gomblang,
+    ids: SECTIONS.gomblang.photos,
     from: V.pool - 6,
     to: V.shut,
     ground: { color: "water", print: "dark" },

@@ -14,25 +14,28 @@ import { COLOR } from "../theme";
 import { V } from "../timeline";
 import type { World } from "../world";
 
+const section = SECTIONS.surabaya,
+  { props } = section;
+
 const street = ({ H, W, phone, ground }: Plan): Prop[] => {
   const f = ground - H * 0.035;
   return phone
     ? [
-        { src: "awan", x: W * 0.8, foot: H * 0.09, h: H * 0.06, z: 11 },
-        { src: "tugu", x: W * 0.12, foot: f, h: H * 0.34, z: 11 },
-        { src: "rumah", x: W * 0.76, foot: f, h: H * 0.16, z: 11 },
-        { src: "tanaman", x: W * 0.36, foot: f + 4, h: H * 0.13, z: 13 },
-        { src: "kelapa", x: W * 0.97, foot: f + 6, h: H * 0.4, z: 13, sway: 14 },
+        { src: props.cloud, x: W * 0.8, foot: H * 0.09, h: H * 0.06, z: 11 },
+        { src: props.obelisk, x: W * 0.12, foot: f, h: H * 0.34, z: 11 },
+        { src: props.houses, x: W * 0.76, foot: f, h: H * 0.16, z: 11 },
+        { src: props.bushes, x: W * 0.36, foot: f + 4, h: H * 0.13, z: 13 },
+        { src: props.palm, x: W * 0.97, foot: f + 6, h: H * 0.4, z: 13, sway: 14 },
       ]
     : [
-        { src: "awan", x: W * 0.2, foot: H * 0.13, h: H * 0.13, z: 11, sway: -10 },
-        { src: "awan", x: W * 0.62, foot: H * 0.1, h: H * 0.09, z: 11, sway: -16, flip: true },
-        { src: "tugu", x: W * 0.265, foot: f, h: H * 0.58, z: 11 },
-        { src: "rumah", x: W * 0.11, foot: f, h: H * 0.3, z: 12 },
-        { src: "tanaman", x: W * 0.46, foot: f + 4, h: H * 0.27, z: 12 },
-        { src: "rumah", x: W * 0.83, foot: f, h: H * 0.27, z: 12, flip: true },
-        { src: "kelapa", x: W * 0.62, foot: f + 6, h: H * 0.5, z: 11, sway: 10 },
-        { src: "kelapa", x: W * 0.985, foot: f + 8, h: H * 0.5, z: 13, sway: 22, flip: true },
+        { src: props.cloud, x: W * 0.2, foot: H * 0.13, h: H * 0.13, z: 11, sway: -10 },
+        { src: props.cloud, x: W * 0.62, foot: H * 0.1, h: H * 0.09, z: 11, sway: -16, flip: true },
+        { src: props.obelisk, x: W * 0.265, foot: f, h: H * 0.58, z: 11 },
+        { src: props.houses, x: W * 0.11, foot: f, h: H * 0.3, z: 12 },
+        { src: props.bushes, x: W * 0.46, foot: f + 4, h: H * 0.27, z: 12 },
+        { src: props.houses, x: W * 0.83, foot: f, h: H * 0.27, z: 12, flip: true },
+        { src: props.palm, x: W * 0.62, foot: f + 6, h: H * 0.5, z: 11, sway: 10 },
+        { src: props.palm, x: W * 0.985, foot: f + 8, h: H * 0.5, z: 13, sway: 22, flip: true },
       ];
 };
 
@@ -43,10 +46,10 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
   const clock = w.between(V.coral, V.night + 96);
   const wakes = inWake(plan, "coral");
 
-  paper.sheet("coral", 10, `<div class="road"></div>`);
+  paper.sheet("coral", section.ground.color, 10, `<div class="road"></div>`);
   const letters = paper.letters(
     () => words.gaspol,
-    COLOR.cream,
+    COLOR[section.wordColor],
     [clock, orb],
     (l, i, _n, p, o) => {
       const v = p.v!,
@@ -101,21 +104,21 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
     w,
     "say-gas",
     {
-      title: "Surabaya",
+      title: section.place,
       text: story.caption(RIDER.photo),
       hint: `${w.touch ? "Ketuk" : "Klik"} foto: zoom. Geser: iseng.`,
     },
     V.coralIn + 30,
     V.coralEnd - 6,
-    COLOR.ink,
+    COLOR[section.textColor],
   );
 
   const width = () => (plan.phone ? plan.W * 0.33 : plan.H * 0.27);
   return {
-    ids: SECTIONS.surabaya,
+    ids: section.photos,
     from: V.coralIn,
     to: V.night + 96,
-    ground: { color: "coral", print: "dark" },
+    ground: section.ground,
     print: { kind: "paper", act, width },
     grip: { kind: "pull", over: 19 },
     /** Flung off the tyre, along the way it turns. */

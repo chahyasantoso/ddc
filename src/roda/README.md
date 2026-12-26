@@ -23,14 +23,14 @@ Each layer only knows the ones above it.
 
 | Layer | Files | What it holds |
 |---|---|---|
-| Data | `load.ts` `theme.ts` `sections.ts` `captions.ts` `pictures.ts` `props.ts` `cuts.ts` `story.ts` | Colours, which section shows which photo, the photos and captions from the database, which copy of a picture to ask for, the paper props, and what is cut out of the photos |
+| Data | `load.ts` `theme.ts` `sections.ts` `captions.ts` `pictures.ts` `props.ts` `cuts.ts` `story.ts` | Colours, what each section is made of (`sections.ts`), the photos and captions from the database, which copy of a picture to ask for, the paper props, and what is cut out of the photos |
 | Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
 | Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` `album/sheet.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop, a sheet in the wind |
 | World | `movers.ts` `acts.ts` `hold.ts` `pace.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, how fast a finger may scroll the story, and the one gerak engine with its writers and the scroll |
 | Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all 48 photos |
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, the place of each, and the ground they lie on when opened |
 | Page | `look.ts` `album/album.ts` `frame.ts` `showing.ts` `main.ts` | Tapping, the gallery, what goes round the story, whether the ride or the plain story shows, and the one place where all parts are put together |
-| Plain story | `plain/chapters.ts` `plain/Story.astro` `plain/Word.astro` | The ride as a still page, made on the server from the same data. It uses the first two layers only |
+| Plain story | `plain/chapters.ts` `plain/Story.astro` `plain/Word.astro` | The ride as a still page, made on the server from the same `sections.ts` and the same photos. It uses the first two layers only, and has only its layout for itself |
 | For search and chats | `Head.astro` | Title, description, share picture, main address, and the same facts as structured data. `src/pages/sitemap.xml.ts` and `robots.txt.ts` go with it |
 
 `album/` is what opens when a photo is tapped: `wind.ts` is the geometry of paper that bends, `sheet.ts` draws it, `flight.ts` is the way from the page to the pile and back, and `album.ts` is the pile of prints itself. It draws the flight on a canvas of its own (`air` in `world.ts`), which has no size while the gallery is closed.
@@ -58,11 +58,11 @@ The plain story is always in the page, and it shows unless a script says otherwi
 ## Adding a scene
 
 1. Give it a stretch in `V` (`timeline.ts`). The page grows with `V.end`.
-2. Add its colours to `theme.ts`, its photos to `SECTIONS` (`sections.ts`), and its ground to `grounds.ts`.
-3. Set its word in `plan.ts`, and add it to `STOPS` for the list.
+2. Add its colours to `theme.ts`, and the section to `SECTIONS` (`sections.ts`): place, word, what lies in the Os, colours, props and photos. The plain story and the list of stops show it from then on.
+3. Add its ground to `grounds.ts`, and set the size and place of its word in `plan.ts`.
 4. Add a leg to `LEGS` in `route.ts` and say what the wheel does there. The compiler asks for the missing case.
-5. Write `scenes/<name>.ts`: ground, letters, props, captions, and where photo `k` is at the moment `m`. With a `grip`, its photos can be pulled: letters and props then give way by themselves, anything else asks `brushed` (`hold.ts`).
-6. Add it to the list in `main.ts`, and to `LOOKS` in `plain/chapters.ts` for the plain story.
+5. Write `scenes/<name>.ts`. It takes what it shows from its section, and says where that stands and how it moves: ground, letters, props, captions, and where photo `k` is at the moment `m`. With a `grip`, its photos can be pulled: letters and props then give way by themselves, anything else asks `brushed` (`hold.ts`).
+6. Add it to the list in `main.ts`. If the ground at the foot of its plain section has a pattern, draw that in `roda-plain.css`.
 7. Go through the list at the end of DESIGN.md.
 
 ## What a phone can hold

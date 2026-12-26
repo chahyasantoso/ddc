@@ -12,22 +12,23 @@ import { COLOR } from "../theme";
 import { V } from "../timeline";
 import type { World } from "../world";
 
-/** What lies in the four Os. The wheel is the second one. */
-const GOODS = ["kol", "tomat", "rawit", "cabai"] as const;
+const section = SECTIONS.wonosobo,
+  { props } = section;
+/** Which of the four Os is the wheel. */
 const WHEELS = 1;
 const GONE = V.soto + 13;
 
 const hills = ({ H, W, phone }: Plan): Prop[] =>
   phone
     ? [
-        { src: "gunung", x: W * 0.5, foot: H * 0.55, h: H * 0.235, z: 31, sway: -8 },
-        { src: "parasol", x: W * 0.12, foot: H * 0.69, h: H * 0.32, z: 32, sway: 6 },
-        { src: "parasol", x: W * 0.93, foot: H * 0.66, h: H * 0.27, z: 32, sway: 6 },
+        { src: props.mountains, x: W * 0.5, foot: H * 0.55, h: H * 0.235, z: 31, sway: -8 },
+        { src: props.parasol, x: W * 0.12, foot: H * 0.69, h: H * 0.32, z: 32, sway: 6 },
+        { src: props.parasol, x: W * 0.93, foot: H * 0.66, h: H * 0.27, z: 32, sway: 6 },
       ]
     : [
-        { src: "gunung", x: W * 0.66, foot: H * 0.665, h: H * 0.46, z: 31, sway: -12 },
-        { src: "parasol", x: W * 0.385, foot: H * 0.84, h: H * 0.46, z: 33, sway: 8 },
-        { src: "parasol", x: W * 0.965, foot: H * 0.84, h: H * 0.46, z: 33, sway: 12 },
+        { src: props.mountains, x: W * 0.66, foot: H * 0.665, h: H * 0.46, z: 31, sway: -12 },
+        { src: props.parasol, x: W * 0.385, foot: H * 0.84, h: H * 0.46, z: 33, sway: 8 },
+        { src: props.parasol, x: W * 0.965, foot: H * 0.84, h: H * 0.46, z: 33, sway: 12 },
       ];
 
 export function wonosobo(w: World, { orb, serve }: Round): PhotoScene {
@@ -35,15 +36,15 @@ export function wonosobo(w: World, { orb, serve }: Round): PhotoScene {
     act = w.act(V.market - 4, V.soto + 34),
     paper = createPaper(w, act);
   const clock = w.between(V.market, V.soto + 30),
-    ids = SECTIONS.wonosobo;
+    ids = section.photos;
   const wakes = inWake(plan, "market");
   /** Paper falls back flat from the shock when the wheel lands for SOTO. */
   const fallen = (v: number) => 88 * seg(v, V.soto, GONE) ** 2;
 
-  paper.sheet("market", 30, `<div class="street"></div><div class="mat"></div>`);
+  paper.sheet("market", section.ground.color, 30, `<div class="street"></div><div class="mat"></div>`);
   const letters = paper.letters(
     () => words.wonosobo,
-    COLOR.navy,
+    COLOR[section.wordColor],
     [clock, orb],
     (l, i, _n, p, o): Pose => {
       const v = p.v!,
@@ -66,7 +67,7 @@ export function wonosobo(w: World, { orb, serve }: Round): PhotoScene {
   );
   w.when(V.marketIn, () => letters.jolt(plan.wonosobo[WHEELS]!, 0.8));
 
-  GOODS.forEach((name, k) => {
+  section.rounds.forEach((name, k) => {
     paper.hole(
       "in-market",
       () => plan.wonosobo[k]!,
@@ -102,10 +103,10 @@ export function wonosobo(w: World, { orb, serve }: Round): PhotoScene {
     say(
       w,
       "say-wsb",
-      { title: "Wonosobo", text: story.caption(id) },
+      { title: section.place, text: story.caption(id) },
       V.stand + 8 + i * V.beat,
       i === ids.length - 1 ? V.marketEnd + 12 : V.stand - 4 + (i + 1) * V.beat,
-      COLOR.navy,
+      COLOR[section.textColor],
     ),
   );
 
@@ -116,7 +117,7 @@ export function wonosobo(w: World, { orb, serve }: Round): PhotoScene {
     ids,
     from: V.market,
     to: V.soto + 14,
-    ground: { color: "sky", print: "dark" },
+    ground: section.ground,
     print: { kind: "paper", act, width: () => wide()[1] },
     grip: { kind: "pull", over: 39 },
     /** Laid out on the mat like the goods beside it. Each stands up when it is its turn. */

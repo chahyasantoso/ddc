@@ -12,16 +12,19 @@ import { COLOR } from "../theme";
 import { V } from "../timeline";
 import { WHEEL_LEVEL, type World } from "../world";
 
+const section = SECTIONS.nganjuk,
+  { props } = section;
+
 const stall = ({ H, W, phone, table }: Plan): Prop[] =>
   phone
     ? [
-        { src: "lampu", x: W * 0.62, foot: W * 0.16, h: W * 0.17, z: 21 },
-        { src: "tenda", x: W * 0.5, foot: H * 0.775, h: H * 0.27, z: 22 },
+        { src: props.lamps, x: W * 0.62, foot: W * 0.16, h: W * 0.17, z: 21 },
+        { src: props.tent, x: W * 0.5, foot: H * 0.775, h: H * 0.27, z: 22 },
       ]
     : [
-        { src: "lampu", x: W * 0.36, foot: W * 0.08, h: W * 0.09, z: 21 },
-        { src: "lampu", x: W * 0.86, foot: W * 0.08, h: W * 0.09, z: 21, flip: true },
-        { src: "tenda", x: table.x, foot: H * 0.95, h: H * 0.54, z: 22 },
+        { src: props.lamps, x: W * 0.36, foot: W * 0.08, h: W * 0.09, z: 21 },
+        { src: props.lamps, x: W * 0.86, foot: W * 0.08, h: W * 0.09, z: 21, flip: true },
+        { src: props.tent, x: table.x, foot: H * 0.95, h: H * 0.54, z: 22 },
       ];
 
 export function nasgor(w: World, { orb }: Round): PhotoScene {
@@ -29,13 +32,13 @@ export function nasgor(w: World, { orb }: Round): PhotoScene {
     act = w.act(V.night - 4, V.market + 100),
     paper = createPaper(w, act);
   const clock = w.between(V.night, V.market + 90),
-    ids = SECTIONS.nganjuk;
+    ids = section.photos;
   const wakes = inWake(plan, "night");
 
-  paper.sheet("night", 20, `<div class="pave"></div>`);
+  paper.sheet("night", section.ground.color, 20, `<div class="pave"></div>`);
   const letters = paper.letters(
     () => words.nasgor,
-    COLOR.yolk,
+    COLOR[section.wordColor],
     [clock, orb],
     (l, i, _n, p, o) => {
       const v = p.v!,
@@ -99,14 +102,21 @@ export function nasgor(w: World, { orb }: Round): PhotoScene {
   ids.forEach((id, i) => {
     const from = V.tableIn + (i - 0.18) * span,
       stays = i === ids.length - 1 ? 0.98 : 0.72;
-    say(w, "say-nas", { title: "Nganjuk", text: story.caption(id) }, from, from + span * stays, COLOR.cream);
+    say(
+      w,
+      "say-nas",
+      { title: section.place, text: story.caption(id) },
+      from,
+      from + span * stays,
+      COLOR[section.textColor],
+    );
   });
 
   return {
     ids,
     from: V.table,
     to: V.market + 90,
-    ground: { color: "night", print: "light" },
+    ground: section.ground,
     print: { kind: "card" },
     grip: { kind: "turn" },
     soon: { from: V.night, to: V.market, ids: () => ids },

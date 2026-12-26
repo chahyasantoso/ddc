@@ -17,13 +17,19 @@ export const COLOR = {
   pink: "#d62f6b",
   blue: "#2a3bf0",
   paper: "#fffaf0",
+  pave: "#042628",
+  counter: "#1f8a5b",
 } as const;
+export type Color = keyof typeof COLOR;
 
 /** The colour of a scene's ground, and whether what is printed on it has to be dark or light to show. */
 export interface Ground {
-  readonly color: keyof typeof COLOR;
+  readonly color: Color;
   readonly print: "dark" | "light";
 }
+
+/** A colour as the CSS knows it. */
+export const cssColor = (name: Color) => `var(--${name})`;
 
 /** The colours as CSS variables, for the page's `<html style>`. */
 export const colorVariables = Object.entries(COLOR)

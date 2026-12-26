@@ -9,19 +9,23 @@ import { createPaper, dodge, put, roundBox, say } from "../paper";
 import type { Round } from "../round";
 import { waterAt } from "../route";
 import { SECTIONS } from "../sections";
-import { COLOR } from "../theme";
+import { COLOR, cssColor } from "../theme";
 import { V } from "../timeline";
 import type { World } from "../world";
+
+const section = SECTIONS.tasikmalaya;
 
 export function baso(w: World, { orb }: Round): PhotoScene {
   const { engine, plan, words, gaze, hold, story } = w,
     act = w.act(V.drain - 4, V.code + 66),
     paper = createPaper(w, act);
   const clock = w.between(V.drain, V.code + 60),
-    ids = SECTIONS.tasikmalaya;
+    ids = section.photos;
 
   // The pink table shows outside the circle of water that is left.
-  engine.derive(act.make("iris"), [clock], (p) => ({
+  const table = act.make("iris");
+  put(table, { "--ground": cssColor(section.ground.color) });
+  engine.derive(table, [clock], (p) => ({
     z: 140,
     hx: plan.pool.x,
     hy: plan.pool.y,
@@ -35,7 +39,7 @@ export function baso(w: World, { orb }: Round): PhotoScene {
   };
   const letters = paper.letters(
     () => words.baso,
-    COLOR.cream,
+    COLOR[section.wordColor],
     [clock, orb],
     (l, i, _n, p, o) => {
       const v = p.v!,
@@ -63,7 +67,7 @@ export function baso(w: World, { orb }: Round): PhotoScene {
 
   /** Payung geulis, the painted paper umbrella of Tasikmalaya. The bowl lands and it springs open. A photo pulled past it spins it. */
   const umbrella = (at: () => Slot, late: number, way: number) => {
-    const node = act.make("payung", `<img src="/roda/payung.webp" alt="" decoding="sync">`);
+    const node = act.make("payung", `<img src="/roda/${section.props.umbrella}.webp" alt="" decoding="sync">`);
     w.fit(() => put(node, roundBox(at())));
     engine.derive(node, [clock, gaze, ...hold.presses], (p, g, ...presses) => {
       const u = seg(p.v!, V.payung + late, V.payung + 34 + late),
@@ -119,10 +123,10 @@ export function baso(w: World, { orb }: Round): PhotoScene {
     say(
       w,
       "say-tsm",
-      { title: "Tasikmalaya", text: story.caption(id) },
+      { title: section.place, text: story.caption(id) },
       V.serve + i * V.each,
       V.serve - 10 + (i + 1) * V.each,
-      COLOR.paper,
+      COLOR[section.textColor],
     ),
   );
 
@@ -132,7 +136,7 @@ export function baso(w: World, { orb }: Round): PhotoScene {
     ids,
     from: V.pop,
     to: V.code + 50,
-    ground: { color: "pink", print: "dark" },
+    ground: section.ground,
     print: { kind: "paper", act, width: () => wide()[1] },
     grip: { kind: "pull", over: 157 },
     /** Out of the soup like baso, and into a fan around the bowl. */

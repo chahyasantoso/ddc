@@ -1,7 +1,9 @@
 /** Every place on the page, for one window: where the words stand, and what the wheel does between them. Pure numbers. */
 import { type Table, createTable } from "./table";
 import { type Face, letterWidth, setColumn, setWord, type Slot, type Word } from "./lettering";
+import { heightFor } from "./props";
 import { CARD } from "./route";
+import { type Look, SECTIONS, STOPS, TITLE, wordOf } from "./sections";
 
 export interface Plan {
   W: number;
@@ -42,17 +44,6 @@ export interface Words {
   list: Word[];
 }
 
-/** The list of stops: the word, which of its letters stands in the column of Os, and what stays in its Os. */
-export const STOPS = [
-  { section: "surabaya", text: "GASPOL", o: 4, place: "Surabaya", in: ["roda"] },
-  { section: "nganjuk", text: "NASGOR", o: 4, place: "Nganjuk", in: ["nasgor"] },
-  { section: "wonosobo", text: "WONOSOBO", o: 3, place: "Wonosobo", in: ["kol", "tomat", "rawit", "cabai"] },
-  { section: "purwokerto", text: "SOTO", o: 1, place: "Purwokerto", in: ["soto", "soto"] },
-  { section: "gomblang", text: "GOMBLANG", o: 1, place: "Curug Gomblang", in: ["ban"] },
-  { section: "tasikmalaya", text: "BASO", o: 3, place: "Tasikmalaya", in: ["baso"] },
-  { section: "bandung", text: "NGODING", o: 2, place: "Bandung", in: ["tunggu"] },
-] as const;
-
 /** Below this width for each px of height the page is laid out for a phone. */
 export const isPhone = (W: number, H: number) => W / H < 0.9;
 
@@ -60,38 +51,44 @@ export const isPhone = (W: number, H: number) => W / H < 0.9;
 export function createPlan(face: Face, W: number, H: number, tall: number): { plan: Plan; words: Words } {
   const phone = isPhone(W, H);
   const m = phone ? W * 0.045 : W * 0.03;
-  const row = (rows: string[], wide: string, y: number, tall: number, inset = 0) =>
-    setWord(face, phone ? rows : [wide], m + inset, H * y, W - 2 * (m + inset), H * tall);
-  const roda = phone
-    ? setWord(face, ["RO", "DA"], m, H * 0.2, W - 2 * m, H * 0.26)
-    : setWord(face, ["RODA"], m, H * 0.16, W - 2 * m, H * 0.54);
-  const gaspol = row(["GAS", "POL"], "GASPOL", phone ? 0.09 : 0.1, phone ? 0.17 : 0.36);
-  const nasgor = row(["NAS", "GOR"], "NASGOR", phone ? 0.09 : 0.1, phone ? 0.17 : 0.36);
-  const gateTall = W * 0.98 * (1348 / 828); // on a phone the word hangs from the gate's crossbar
+  /** A phone shows a word in its rows, a wide window as one. */
+  const rowsOf = (look: Look) => (phone ? look.rows : [wordOf(look)]);
+  const row = (look: Look, y: number, tall: number) => setWord(face, rowsOf(look), m, H * y, W - 2 * m, H * tall);
+  /** Beside the photos a word has no room to stand in one row. */
+  const inHalves = (look: Look) => {
+    const word = wordOf(look),
+      half = word.length / 2;
+    return [word.slice(0, half), word.slice(half)];
+  };
+  const roda = row(TITLE, phone ? 0.2 : 0.16, phone ? 0.26 : 0.54);
+  const gaspol = row(SECTIONS.surabaya, phone ? 0.09 : 0.1, phone ? 0.17 : 0.36);
+  const nasgor = row(SECTIONS.nganjuk, phone ? 0.09 : 0.1, phone ? 0.17 : 0.36);
+  const gateTall = heightFor(SECTIONS.gomblang.props.tallGate, W * 0.98); // on a phone the word hangs from the gate's crossbar
   const gomblang = phone
-    ? setWord(face, ["GOM", "BLANG"], W * 0.19, H * 0.95 - gateTall * 0.745, W * 0.62, H * 0.12)
-    : setWord(face, ["GOMBLANG"], W * 0.5 - H * 0.55, H * 0.45, H * 1.1, H * 0.2);
+    ? setWord(face, rowsOf(SECTIONS.gomblang), W * 0.19, H * 0.95 - gateTall * 0.745, W * 0.62, H * 0.12)
+    : setWord(face, rowsOf(SECTIONS.gomblang), W * 0.5 - H * 0.55, H * 0.45, H * 1.1, H * 0.2);
   const byur = setWord(face, ["BYUR!"], m, H * (phone ? 0.1 : 0.075), W - 2 * m, H * (phone ? 0.3 : 0.25));
-  const wonosobo = row(["WONO", "SOBO"], "WONOSOBO", phone ? 0.09 : 0.1, phone ? 0.125 : 0.27);
+  const wonosobo = row(SECTIONS.wonosobo, phone ? 0.09 : 0.1, phone ? 0.125 : 0.27);
   const soto = phone
-    ? setWord(face, ["SOTO"], m, H * 0.1, W - 2 * m, H * 0.15)
-    : setWord(face, ["SO", "TO"], m, H * 0.09, W * 0.44 - m, H * 0.25);
+    ? row(SECTIONS.purwokerto, 0.1, 0.15)
+    : setWord(face, inHalves(SECTIONS.purwokerto), m, H * 0.09, W * 0.44 - m, H * 0.25);
   const baso = phone
-    ? setWord(face, ["BASO"], m, H * 0.095, W - 2 * m, H * 0.15)
-    : setWord(face, ["BASO"], W * 0.05, H * 0.59, W * 0.67, H * 0.32);
-  const ngoding = row(["NGO", "DING"], "NGODING", phone ? 0.09 : 0.08, phone ? 0.115 : 0.23);
+    ? row(SECTIONS.tasikmalaya, 0.095, 0.15)
+    : setWord(face, rowsOf(SECTIONS.tasikmalaya), W * 0.05, H * 0.59, W * 0.67, H * 0.32);
+  const ngoding = row(SECTIONS.bandung, phone ? 0.09 : 0.08, phone ? 0.115 : 0.23);
   const { cap } = face;
   // The list: the widest left and right sides decide its size.
+  const stops = STOPS.map((stop) => ({ text: wordOf(stop), o: stop.column }));
   const width = (t: string) => [...t].reduce((n, c) => n + letterWidth(face, c), 0);
-  const left = Math.max(...STOPS.map((l) => width(l.text.slice(0, l.o)))),
-    right = Math.max(...STOPS.map((l) => width(l.text.slice(l.o + 1))));
+  const left = Math.max(...stops.map((l) => width(l.text.slice(0, l.o)))),
+    right = Math.max(...stops.map((l) => width(l.text.slice(l.o + 1))));
   const size = Math.min(
     (W - 2 * m) / (left + right + cap * 1.12),
-    ((H * (phone ? 0.68 : 0.86)) / STOPS.length / cap) * 0.84,
+    ((H * (phone ? 0.68 : 0.86)) / stops.length / cap) * 0.84,
   );
-  const step = phone ? Math.min(size * cap * 2.05, H * 0.11) : (H * 0.88) / STOPS.length;
+  const step = phone ? Math.min(size * cap * 2.05, H * 0.11) : (H * 0.88) / stops.length;
   const cx = (W - (right - left) * size) / 2;
-  const list = setColumn(face, STOPS, cx, (H - step * (STOPS.length - 1) - size * cap) / 2, step, size);
+  const list = setColumn(face, stops, cx, (H - step * (stops.length - 1) - size * cap) / 2, step, size);
   const words: Words = { roda, gaspol, nasgor, gomblang, byur, wonosobo, soto, baso, ngoding, list };
   const spots = (xs: number[], y: number, r: number, tilt: number): Slot[] => xs.map((x) => ({ x: W * x, y, r, tilt }));
   const o = baso.slots[0]!;
@@ -115,7 +112,7 @@ export function createPlan(face: Face, W: number, H: number, tall: number): { pl
       : spots([0.375, 0.56, 0.745, 0.93], H * 0.905, H * 0.088, 52),
     bowl: phone ? { x: W / 2, y: H * 0.57, r: W * 0.19, tilt: 46 } : { ...o, r: o.r * 1.14, tilt: 16 },
     fan: H * (phone ? 0.232 : 0.46),
-    column: list.map((w, i) => w.slots[STOPS[i]!.text.slice(0, STOPS[i]!.o).split("O").length - 1]!),
+    column: list.map((w, i) => w.slots[stops[i]!.text.slice(0, stops[i]!.o).split("O").length - 1]!),
     roll: phone ? W * 0.34 : H * 0.29,
     ground: H * (phone ? 0.93 : 0.92),
     table: createTable(W, H, phone),

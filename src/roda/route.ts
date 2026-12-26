@@ -5,11 +5,9 @@ import { hop, io, seg, spring, TAU } from "./curves";
 import { ROLLS, sheetAt } from "./grounds";
 import { assertNever } from "./never";
 import type { Plan } from "./plan";
+import type { Kind } from "./sections";
 import { V } from "./timeline";
 
-/** What the round thing can be. */
-export const KINDS = ["roda", "nasgor", "ban", "tomat", "soto", "baso", "tunggu"] as const;
-export type Kind = (typeof KINDS)[number];
 export interface Orb {
   x: number;
   y: number;

@@ -23,7 +23,7 @@ export const LOOK = 33;
 /** What a circle that lies on the table keeps of its height on the page. */
 export const LYING = Math.sin(LOOK * RAD);
 const UPRIGHT = Math.cos(LOOK * RAD);
-const PHOTOS = SECTIONS.nganjuk.length;
+const PHOTOS = SECTIONS.nganjuk.photos.length;
 
 /** How far the table has turned, in degrees. It rests a while with each photo in front of the plate, and ends with the
  *  last one there. */
