@@ -6,7 +6,6 @@ import { hidden, type PhotoScene, pose } from "../gallery";
 import { createPaper, put, say } from "../paper";
 import { heightFor } from "../props";
 import { drained } from "../route";
-import { SECTIONS } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import { WHEEL_LEVEL, type World } from "../world";
@@ -18,9 +17,10 @@ const WAVES = [
 ] as const;
 
 export function byur(w: World): PhotoScene {
-  const { engine, plan, words } = w,
+  const { engine, plan, words, story } = w,
     act = w.act(V.splash - 44, V.shut + 10),
-    paper = createPaper(w, act);
+    paper = createPaper(w, act),
+    ids = story.shownIn("gomblang");
   const clock = w.between(V.splash - 40, V.shut + 6),
     time = w.awake(V.splash, V.shut + 6),
     swell = w.awake(V.fall, V.pool + 10);
@@ -118,7 +118,7 @@ export function byur(w: World): PhotoScene {
       from = V.pool - 6 + k * 3.4,
       u = seg(v, from, from + 24);
     if (u <= 0) return hidden;
-    const a = (k / SECTIONS.gomblang.photos.length) * TAU + v * 0.0052 + t * 0.03;
+    const a = (k / ids.length) * TAU + v * 0.0052 + t * 0.03;
     const x = c.x + Math.cos(a) * W * (phone ? 0.375 : 0.35),
       y = c.y + Math.sin(a) * H * (phone ? 0.265 : 0.215);
     return pose(
@@ -135,7 +135,7 @@ export function byur(w: World): PhotoScene {
     );
   };
   return {
-    ids: SECTIONS.gomblang.photos,
+    ids,
     from: V.pool - 6,
     to: V.shut,
     ground: { color: "water", print: "dark" },

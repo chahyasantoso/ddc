@@ -93,10 +93,6 @@ dialog::backdrop {
 .drop span {
   color: var(--soft);
 }
-.pending-note {
-  margin-bottom: 1rem;
-  color: var(--soft);
-}
 .pending {
   display: grid;
   gap: 1rem;
@@ -208,6 +204,13 @@ dialog::backdrop {
 .editor-more {
   display: grid;
   border-block: 1px solid var(--line);
+}
+.section-choice {
+  padding: 0.625rem 0;
+}
+.uploader .section-choice {
+  margin-bottom: 1rem;
+  padding: 0;
 }
 .editor-more .btn {
   justify-self: start;

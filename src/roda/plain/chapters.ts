@@ -12,23 +12,25 @@ export interface Chapter {
   readonly shots: Shot[];
 }
 
-const sectionOf = (id: number) =>
-  (Object.keys(SECTIONS) as SectionName[]).find((name) => SECTIONS[name].photos.includes(id));
+const RIDE = Object.keys(SECTIONS);
+const byRide = (a: Chapter, b: Chapter) => RIDE.indexOf(a.section!) - RIDE.indexOf(b.section!);
 
-/** Every photo, in the order of the ride. One that no scene has goes with the next one of its stop, or with the last. */
+/** Every photo, in the order of the ride. One that is meant for no section goes with the next one of its stop, or with the last. */
 export function chaptersOf(stops: readonly Stop[]): Chapter[] {
   const chapters: Chapter[] = [];
   for (const { name, shots } of stops) {
-    const known = shots.map(({ id }) => sectionOf(id));
+    const meant = shots.map(({ section }) => section);
     for (const [i, shot] of shots.entries()) {
-      const section = [...known.slice(i), ...known.slice(0, i).reverse()].find((found) => found);
+      const section = [...meant.slice(i), ...meant.slice(0, i).reverse()].find((found) => found) ?? undefined;
       const place = section ? SECTIONS[section].place : name;
       let chapter = chapters.find((c) => c.section === section && c.place === place);
       if (!chapter) chapters.push((chapter = { section, place, shots: [] }));
       chapter.shots.push(shot);
     }
   }
-  return chapters;
+  // A photo may be meant for the section of another stop. The sections still come in their own order.
+  const sections = chapters.filter(({ section }) => section).sort(byRide);
+  return chapters.map((chapter) => (chapter.section ? sections.shift()! : chapter));
 }
 
 /** Finds the pictures that are cut from photos. */

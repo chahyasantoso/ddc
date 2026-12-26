@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { filling, placeOf } from '../../lib/admin/places';
 import { assertNever } from '../../lib/assertNever';
 import { plateAt } from '../../ride/geo';
 import { PhotoEditor } from './PhotoEditor';
@@ -13,13 +14,15 @@ import { Confirm, Icon, Plate, useToast } from './ui';
 type Open = { kind: 'photo'; id: number } | { kind: 'upload'; files: File[] } | { kind: 'edit' } | { kind: 'delete' };
 
 export function StopPage({ stop }: { stop: Stop }) {
-  const { reorder } = useStore();
+  const { stops, reorder } = useStore();
   const say = useToast();
   const [open, setOpen] = useState<Open | null>(null);
   const close = () => setOpen(null);
   const [over, setOver] = useState(false);
   /** The order being made, while sorting. */
   const [order, setOrder] = useState<number[] | null>(null);
+  const all = stops.flatMap((s) => s.photos);
+  const places = filling(all, stop);
   const missing = stop.photos.filter(bare).length;
 
   async function finishSorting() {
@@ -66,7 +69,7 @@ export function StopPage({ stop }: { stop: Stop }) {
       {stop.photos.length === 0 ? (
         <div className="empty">
           <h2>Belum ada foto di sini</h2>
-          <p>Foto baru tampil di roda terakhir dan galeri situs. Pilih beberapa sekaligus kalau mau.</p>
+          <p>Pilih beberapa sekaligus kalau mau. Kamu bisa tentukan bagian situs tempat fotonya tampil.</p>
         </div>
       ) : (
         <>
@@ -87,13 +90,14 @@ export function StopPage({ stop }: { stop: Stop }) {
               )
             )}
           </div>
+          <p className="places">{order ? 'Foto paling depan dapat tempat lebih dulu.' : places && `Terisi di situs: ${places}`}</p>
           {order ? (
             <SortGrid photos={stop.photos} order={order} onOrder={setOrder} />
           ) : (
             <ul className="grid">
               {stop.photos.map((p, i) => (
                 <li key={p.id}>
-                  <PhotoTile photo={p} label={`Foto ${i + 1}`} onOpen={() => setOpen({ kind: 'photo', id: p.id })} />
+                  <PhotoTile photo={p} label={`Foto ${i + 1}`} place={placeOf(all, p)} onOpen={() => setOpen({ kind: 'photo', id: p.id })} />
                 </li>
               ))}
             </ul>

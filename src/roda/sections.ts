@@ -32,8 +32,8 @@ export interface Section<Prop extends string = string, Lies extends Kind | Dish 
   readonly props: Readonly<Record<Prop, Picture>>;
   /** What of them the plain story shows, from left to right. The rider is no prop: Chahya is cut out of a photo. */
   readonly foot: readonly Standing<NoInfer<Prop> | "rider">[];
-  /** Its photos by id, in the order in which they show. */
-  readonly photos: readonly number[];
+  /** How many photos its scene has places for. Which ones get them: `placedIn` in `places.ts`. */
+  readonly most: number;
 }
 /** Lets the compiler check that `foot` names only props that the section has. */
 const section = <Prop extends string, Lies extends Kind | Dish>(it: Section<Prop, Lies>) => it;
@@ -66,7 +66,7 @@ export const SECTIONS = {
       { prop: "houses", tall: 0.44 },
       { prop: "palm", tall: 0.84, flip: true },
     ],
-    photos: [9, 10],
+    most: 2,
   }),
   nganjuk: section({
     place: "Nganjuk",
@@ -78,7 +78,7 @@ export const SECTIONS = {
     textColor: "cream",
     props: { lamps: "lampu", tent: "tenda" },
     foot: [{ prop: "tent", tall: 0.94 }],
-    photos: [11, 12, 13],
+    most: 5,
   }),
   wonosobo: section({
     place: "Wonosobo",
@@ -94,7 +94,7 @@ export const SECTIONS = {
       { prop: "mountains", tall: 0.62 },
       { prop: "parasol", tall: 0.7, flip: true },
     ],
-    photos: [16, 14, 15],
+    most: 3,
   }),
   purwokerto: section({
     place: "Purwokerto",
@@ -109,7 +109,7 @@ export const SECTIONS = {
       { prop: "bottles", tall: 0.6 },
       { prop: "tin", tall: 0.76 },
     ],
-    photos: [17, 18, 19, 20, 21, 22],
+    most: 6,
   }),
   gomblang: section({
     place: "Curug Gomblang",
@@ -135,7 +135,7 @@ export const SECTIONS = {
       { prop: "fern", tall: 0.64 },
       { prop: "monstera", tall: 0.74, flip: true },
     ],
-    photos: [24, 25, 31, 27, 32, 33, 26, 34, 35, 36, 37, 38],
+    most: 12,
   }),
   tasikmalaya: section({
     place: "Tasikmalaya",
@@ -151,7 +151,7 @@ export const SECTIONS = {
       { prop: "umbrella", tall: 1.1 },
       { prop: "umbrella", tall: 0.76 },
     ],
-    photos: [40, 41, 42, 43, 39],
+    most: 6,
   }),
   bandung: section({
     place: "Bandung",
@@ -163,10 +163,12 @@ export const SECTIONS = {
     textColor: "cream",
     props: {},
     foot: [], // the chairs are drawn by the style sheets
-    photos: [44, 45, 46, 47, 48, 49, 50, 53, 52, 54, 55, 56, 57],
+    most: 13,
   }),
 };
 export type SectionName = keyof typeof SECTIONS;
+export const isSectionName = (name: unknown): name is SectionName =>
+  typeof name === "string" && Object.hasOwn(SECTIONS, name);
 
 /** The same as a list. */
 export const STOPS: readonly Section[] = Object.values(SECTIONS);

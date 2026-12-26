@@ -1,6 +1,6 @@
 /** NGODING, Bandung. The wheel stamps the page, and it turns over tile by tile into an editor. The photos are the audience. */
 import { mix } from "gerak/moves";
-import { io, out, seg, spring, turnOf, wake } from "../curves";
+import { io, out, seg, spring, turnFor, turnOf, wake } from "../curves";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import { createPaper, dodge, put } from "../paper";
 import type { Plan } from "../plan";
@@ -11,8 +11,8 @@ import { V } from "../timeline";
 import type { World } from "../world";
 
 const section = SECTIONS.bandung;
-/** The photos that take turns on the big screen. */
-const ON_SCREEN: readonly number[] = [44, 47, 48, 54, 57];
+/** How many photos take turns on the big screen. */
+const TURNS = 5;
 const TILES = 60;
 const KEY = 6; // how long one letter takes to type
 
@@ -56,26 +56,41 @@ const rowsOf = ({ W, H, phone }: Plan): Row[] =>
       ];
 const MOST_ROWS = 3;
 
-function seatAt(p: Plan, k: number) {
-  let before = 0;
+/** Where photo k of n sits. With empty chairs left, those are at the back and at the sides. */
+function seatAt(p: Plan, k: number, n: number) {
+  let empty = section.most - n,
+    before = 0;
   for (const [r, { seats, w, gap, y }] of rowsOf(p).entries()) {
-    const place = k - before;
-    if (place < seats) return { x: p.W / 2 + (place - (seats - 1) / 2) * gap, y, w, z: 163 + r * 2 };
-    before += seats;
+    const free = Math.min(seats, empty),
+      place = k - before;
+    if (place < seats - free) {
+      const chair = place + Math.floor(free / 2);
+      return { x: p.W / 2 + (chair - (seats - 1) / 2) * gap, y, w, z: 163 + r * 2 };
+    }
+    empty -= free;
+    before += seats - free;
   }
   throw new Error(`NGODING has no seat ${k}`);
 }
 
-/** Whose turn on the big screen it is, and how much. */
-const showing = (v: number, k: number) =>
-  (v < V.show ? 0 : turnOf(v, k, ON_SCREEN.length, V.show, V.slide, 16)) * (1 - seg(v, V.codeEnd - 4, V.codeEnd + 6));
+/** Those of the photos that go up to the big screen: spread evenly, with the first and the last among them. */
+const forScreen = (ids: readonly number[]) => {
+  const turns = Math.min(TURNS, ids.length),
+    step = turns > 1 ? (ids.length - 1) / (turns - 1) : 0;
+  return Array.from({ length: turns }, (_, i) => ids[Math.round(i * step)]!);
+};
 
 export function ngoding(w: World, { orb }: Round): PhotoScene {
   const { engine, plan, words, story } = w,
     act = w.act(V.code - 6, V.ring + 52),
     paper = createPaper(w, act);
   const clock = w.between(V.code - 2, V.ringIn + 6),
-    ids = section.photos;
+    ids = story.shownIn("bandung"),
+    onScreen = forScreen(ids),
+    long = turnFor(onScreen.length, TURNS, V.slide);
+  /** Whose turn on the big screen it is, and how much. */
+  const showing = (v: number, k: number) =>
+    (v < V.show ? 0 : turnOf(v, k, onScreen.length, V.show, long, 16)) * (1 - seg(v, V.codeEnd - 4, V.codeEnd + 6));
 
   // --- The page turns over --------------------------------------------------------------------------------------------------
   const tiles = Array.from({ length: TILES }, () => act.make("tile"));
@@ -140,7 +155,7 @@ export function ngoding(w: World, { orb }: Round): PhotoScene {
   // --- The big screen -----------------------------------------------------------------------------------------------------------
   const screen = act.make(
     "layar",
-    `<header><i></i><i></i><i></i></header>${ON_SCREEN.map(() => `<div class="kode"><b></b><p></p></div>`).join("")}<div class="muat"></div>`,
+    `<header><i></i><i></i><i></i></header>${onScreen.map(() => `<div class="kode"><b></b><p></p></div>`).join("")}<div class="muat"></div>`,
   );
   w.fit(() => {
     const s = screenAt(plan);
@@ -148,11 +163,11 @@ export function ngoding(w: World, { orb }: Round): PhotoScene {
   });
   engine.derive(screen, [clock], (p) => {
     const up = wake(seg(p.v!, V.win, V.win + 20));
-    return { z: 162, perspective: plan.H * 1.6, rotateX: up.rotateX!, opacity: up.opacity! };
+    return { z: 162, perspective: plan.H * 1.6, rotateX: up.rotateX!, opacity: onScreen.length ? up.opacity! : 0 };
   });
   screen.querySelectorAll<HTMLElement>(".kode").forEach((node, k) => {
     node.querySelector("b")!.textContent = `bandung/foto-${k + 1}.jpg`;
-    node.querySelector("p")!.textContent = story.caption(ON_SCREEN[k]!);
+    node.querySelector("p")!.textContent = story.caption(onScreen[k]!);
     engine.derive(node, [clock], (p) => {
       const a = seg(showing(p.v!, k), 0.55, 1);
       return { y: 14 * (1 - a), opacity: a };
@@ -192,18 +207,18 @@ export function ngoding(w: World, { orb }: Round): PhotoScene {
     print: {
       kind: "paper",
       act,
-      width: (k) => (ON_SCREEN.includes(ids[k]!) ? screenAt(plan).photo : Math.max(...rowsOf(plan).map((r) => r.w))),
+      width: (k) => (onScreen.includes(ids[k]!) ? screenAt(plan).photo : Math.max(...rowsOf(plan).map((r) => r.w))),
     },
     /** Down into its chair, and up to the big screen when it is on. */
     at(k, { v }) {
-      const seat = seatAt(plan, k),
+      const seat = seatAt(plan, k, ids.length),
         from = V.sit + k * 3.4,
         u = seg(v, from, from + 26);
       if (u <= 0) return hidden;
       const drop = 1 - spring(u, 1.2),
         y = seat.y - plan.H * 1.05 * drop,
         tilt = ((k * 7) % 5) - 2;
-      const turn = ON_SCREEN.indexOf(ids[k]!),
+      const turn = onScreen.indexOf(ids[k]!),
         a = turn < 0 ? 0 : showing(v, turn);
       if (a <= 0) return pose(seat.x, y, seat.w, { z: seat.z, rotate: drop * 60 + tilt });
       const s = screenAt(plan),

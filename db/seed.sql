@@ -36,3 +36,7 @@ INSERT INTO photos (checkpoint_id, photo_url, caption, "order", is_backdrop) VAL
 -- ↑ is_backdrop=1: purwokerto-3.png becomes the cinematic backdrop for Purwokerto
   (4, '/uploads/seed/purwokerto-4.png', 'Alun-alun Purwokerto waktu sore. Rame orang jalan-jalan, suasana sore yang menyenangkan.', 3, 1),
   (4, '/uploads/seed/purwokerto-5.png', 'Parkir motor di pinggir sawah, di bawah bayang-bayang Gunung Slamet yang megah.', 4, 0);
+
+-- Where RODA shows them. Mojokerto and Malang have no section of their own.
+UPDATE photos SET section = 'surabaya' WHERE checkpoint_id = 1;
+UPDATE photos SET section = 'purwokerto' WHERE checkpoint_id = 4;

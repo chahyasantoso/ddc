@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { likelySection, roomIn } from '../../lib/admin/places';
 import { optimizeForAi } from '../../lib/image-service';
 import { PendingPhoto } from './PendingPhoto';
-import type { Stop } from './store';
+import { SectionChoice } from './SectionChoice';
+import { useStore, type Stop } from './store';
 import { Icon, Sheet, Spinner } from './ui';
 import { useAiCaption } from './useAiCaption';
 import { preparedOf, useUploads, type Item } from './useUploads';
@@ -10,6 +12,8 @@ import { preparedOf, useUploads, type Item } from './useUploads';
 export function Uploader({ stop, files, onClose }: { stop: Stop; files: File[]; onClose: () => void }) {
   const { busy, write } = useAiCaption();
   const { items, progress, add, change, remove, send } = useUploads(stop);
+  const { stops } = useStore();
+  const [section, setSection] = useState(() => likelySection(stop));
   const input = useRef<HTMLInputElement>(null);
   const begun = useRef(false);
 
@@ -47,7 +51,7 @@ export function Uploader({ stop, files, onClose }: { stop: Stop; files: File[]; 
             <button
               type="button"
               className="btn main"
-              onClick={() => void send().then((done) => done && onClose())}
+              onClick={() => void send(section).then((done) => done && onClose())}
               disabled={!ready || preparing || sending || busy !== null}
             >
               {(sending || preparing) && <Spinner />}
@@ -76,7 +80,15 @@ export function Uploader({ stop, files, onClose }: { stop: Stop; files: File[]; 
         </button>
       ) : (
         <>
-          <p className="pending-note">Foto baru tampil di roda terakhir dan galeri situs.</p>
+          <SectionChoice
+            value={section}
+            hint={roomIn(
+              stops.flatMap((s) => s.photos),
+              section,
+            )}
+            disabled={sending}
+            onChange={setSection}
+          />
           <ul className="pending">
             {items.map((item) => (
               <PendingPhoto

@@ -8,10 +8,11 @@ export async function loadStops(): Promise<Stop[]> {
   try {
     return (await listStops()).map((stop) => ({
       name: stop.location_name,
-      shots: stop.photos.map(({ id, photo_url, caption }) => ({
+      shots: stop.photos.map(({ id, photo_url, caption, section }) => ({
         id,
         url: photo_url,
         caption: approvedCaption(id, caption) ?? (caption ?? "").trim(),
+        section,
       })),
     }));
   } catch (e) {

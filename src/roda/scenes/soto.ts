@@ -1,6 +1,6 @@
 /** SOTO, Purwokerto. The wheel lands, and the shock stands the food stall up. The photos hang from a rod, like sachets in a warung. */
 import { mix } from "gerak/moves";
-import { hop, io, out, RAD, seg, spring, turnOf, wake } from "../curves";
+import { hop, io, out, RAD, seg, spring, turnFor, turnOf, wake } from "../curves";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import { swept, thrown } from "../grounds";
 import type { Slot } from "../lettering";
@@ -15,6 +15,10 @@ import type { World } from "../world";
 
 const section = SECTIONS.purwokerto,
   { props } = section;
+/** Taken on the way to Purwokerto, in Banjarnegara. */
+const IN_BANJARNEGARA = 17;
+/** How many strips the rod has room for, with two photos each. */
+const STRIPS = 3;
 
 const counter = ({ H, W, phone }: Plan): Prop[] =>
   phone
@@ -27,13 +31,13 @@ const counter = ({ H, W, phone }: Plan): Prop[] =>
         { src: props.bottles, x: W * 0.395, foot: H * 0.94, h: H * 0.18, z: 46, sway: 12, late: 2 },
       ];
 
-/** Where strip i of the photos hangs, and how large its photos are. */
+/** Where a strip of photos hangs, and how large its photos are. `i` is its place on the rod, from 0 to 2. */
 function strip({ W, H, phone }: Plan, i: number) {
   const w = phone ? W * 0.285 : H * 0.28;
   return {
     w,
     h: w * 1.305,
-    x: phone ? W * [0.18, 0.5, 0.82][i]! : W * 0.565 + i * Math.max(w * 1.09, W * 0.155),
+    x: phone ? W * (0.18 + i * 0.32) : W * 0.565 + i * Math.max(w * 1.09, W * 0.155),
     top: H * (phone ? 0.262 : 0.075),
   };
 }
@@ -43,7 +47,9 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
     act = w.act(V.soto - 6, V.jungle + 100),
     paper = createPaper(w, act);
   const clock = w.between(V.soto - 2, V.jungle + 90),
-    ids = section.photos;
+    ids = story.shownIn("purwokerto"),
+    long = turnFor(ids.length, section.most, V.turn),
+    unused = STRIPS - Math.ceil(ids.length / 2);
   /** The shock of the landing goes out from the wheel, and wakes the paper that it passes. */
   const shock = (v: number, x: number, y: number, late: number, len: number) => {
     const t = V.soto + 12 + (Math.hypot(x - plan.W / 2, (y - plan.H) * 0.6) / plan.W) * 34 + late;
@@ -138,7 +144,7 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
   const rod = act.make("rod");
   w.fit(() => {
     const a = strip(plan, 0),
-      b = strip(plan, 2),
+      b = strip(plan, STRIPS - 1),
       over = a.w * 0.6;
     put(rod, { left: a.x - over, top: a.top - 14, width: b.x - a.x + over * 2 });
   });
@@ -160,9 +166,9 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
     say(
       w,
       "say-pwt",
-      { title: i ? section.place : "Banjarnegara", text: story.caption(id) },
-      V.tell + 2 + i * V.turn,
-      V.tell - 8 + (i + 1) * V.turn,
+      { title: id === IN_BANJARNEGARA ? "Banjarnegara" : section.place, text: story.caption(id) },
+      V.tell + 2 + i * long,
+      V.tell - 8 + (i + 1) * long,
       COLOR[section.textColor],
     ),
   );
@@ -179,7 +185,7 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
       const { W, H, phone } = plan,
         i = Math.floor(k / 2),
         low = k % 2,
-        s = strip(plan, i),
+        s = strip(plan, i + unused / 2),
         from = V.renteng + i * 7;
       const u1 = seg(v, from, from + 22),
         u2 = seg(v, from + 15, from + 40);
@@ -194,7 +200,7 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
       const x = s.x - Math.sin(swing * RAD) * down,
         y = s.top + Math.cos(swing * RAD) * down;
       const a =
-        turnOf(v, k, ids.length, V.tell, V.turn, 14) *
+        turnOf(v, k, ids.length, V.tell, long, 14) *
         seg(v, V.tell - 12, V.tell + 6) *
         (1 - seg(v, V.sotoEnd - 6, V.sotoEnd + 8));
       const bye = swept(plan, "jungle", 54, v, s.x, y, k);

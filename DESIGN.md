@@ -64,6 +64,24 @@ The photos are the story. Everything else makes room for them.
 - Never show a real number plate.
 - The photos stay in Cloudinary. Don't commit them.
 
+### Which photos, and how many
+
+Chahya chooses in the admin panel in which section a photo shows. The first ones in the order of the ride get the places.
+
+| Section | Most photos |
+|---|---|
+| GASPOL | 2 |
+| NASGOR | 5 |
+| WONOSOBO | 3 |
+| SOTO | 6 |
+| GOMBLANG and BYUR! | 12 |
+| BASO | 6 |
+| NGODING | 13, five of them on the big screen |
+
+- A section has to look finished with any number up to that, also with none. Fewer photos stand in the middle or at both sides, never with a hole where one is missing, and each rests longer.
+- Every photo is on the last wheel, in the gallery and in the plain story, whether it has a place or not.
+- A caption too long for its place ends in dots. The gallery shows the whole of it.
+
 ### Opening a photo
 
 A tap on any photo opens it. It's the same sheet of paper all the way, never a copy that appears.
@@ -72,7 +90,7 @@ A tap on any photo opens it. It's the same sheet of paper all the way, never a c
 - **It lands on a pile of prints**, on a table in the colour of the scene. The next two photos stick out from under it. Nothing holds them down: no tape, no pins.
 - The wheel is printed on the table, and turns when a photo passes. On dark grounds it's printed in `cream`, on the others in `ink`.
 - The caption is a torn receipt. The round yellow sticker has the place and the count.
-- Only opening and closing are a show. Next and previous take a quarter of a second, and stay in the section. On the last wheel they go through all 48.
+- Only opening and closing are a show. Next and previous take a quarter of a second, and stay in the section. On the last wheel they go through all photos.
 
 ## Paper
 

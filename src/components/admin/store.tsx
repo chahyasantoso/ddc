@@ -92,7 +92,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         patch(id, change);
         return attempt(
           () => api.editPhoto(id, change),
-          () => before && patch(id, { ...(change.caption !== undefined && { caption: before.caption }), ...(change.is_backdrop !== undefined && { is_backdrop: before.is_backdrop }) }),
+          () => {
+            if (!before) return;
+            const { caption, is_backdrop, section } = before;
+            const old = { caption, is_backdrop, section };
+            patch(id, Object.fromEntries(Object.entries(old).filter(([field]) => field in change)));
+          },
         );
       },
       removePhoto: (photo: Photo) =>

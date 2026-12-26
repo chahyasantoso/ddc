@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { explain, placeOf } from '../../lib/admin/places';
 import { sized } from '../../ride/text';
 import { Picture, SHARP } from './Picture';
+import { SectionChoice } from './SectionChoice';
 import { bare, useStore } from './store';
 import { Confirm, Icon, Modal, Spinner, Switch, useToast } from './ui';
 import { useAiCaption } from './useAiCaption';
@@ -114,6 +116,16 @@ export function PhotoEditor({ ids: given, start, onClose }: PhotoEditorProps) {
           <small>*kata* jadi miring</small>
         </div>
         <div className="editor-more">
+          <SectionChoice
+            value={photo.section}
+            hint={explain(
+              placeOf(
+                all.map((p) => p.photo),
+                photo,
+              ),
+            )}
+            onChange={(section) => void editPhoto(photo.id, { section })}
+          />
           <Switch
             label="Latar perhentian"
             hint="Hanya dipakai di versi pertama situs"

@@ -1,6 +1,6 @@
 /** GOMBLANG, the waterfall. The jungle opens in layers, near ones fast and far ones slow, and the wheel goes over the falls. */
 import { clamp, seeded } from "gerak/moves";
-import { io, seg, wake } from "../curves";
+import { io, seg, turnFor, wake } from "../curves";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import { inWake } from "../grounds";
 import { brushed } from "../hold";
@@ -147,9 +147,11 @@ const LEDGE: readonly (readonly [number, number, Picture])[] = [
 ];
 
 export function gomblang(w: World, { orb }: Round): PhotoScene {
-  const { engine, plan, words, gaze, hold } = w,
+  const { engine, plan, words, gaze, hold, story } = w,
     act = w.act(V.jungle - 4, V.pool + 12),
-    paper = createPaper(w, act);
+    paper = createPaper(w, act),
+    ids = story.shownIn("gomblang"),
+    apart = turnFor(ids.length, section.most, 15);
   const clock = w.between(V.jungle, V.pool + 6),
     time = w.awake(V.fall, V.pool + 10),
     wakes = inWake(plan, "jungle");
@@ -257,17 +259,17 @@ export function gomblang(w: World, { orb }: Round): PhotoScene {
   );
 
   return {
-    ids: section.photos,
+    ids,
     from: V.fall,
     to: V.pool - 6,
     ground: section.ground,
     print: { kind: "card" },
     grip: { kind: "pull", over: WHEEL_LEVEL + 30, trail: (x, y) => spray(w, chance, x, y) },
-    soon: { from: V.jungle, to: V.shut, ids: () => section.photos },
+    soon: { from: V.jungle, to: V.shut, ids: () => ids },
     /** Down the falls after the wheel, blown about. Every third one falls on this side of the wheel. */
     at(k, { v, gust }) {
       const { W, H, phone } = plan,
-        u = (v - (V.fall + 34 + k * 15)) / 92;
+        u = (v - (V.fall + 26.5 + (k + 0.5) * apart)) / 92;
       if (u <= 0 || u >= 1) return hidden;
       const lanes = phone ? [0.3, 0.72, 0.42, 0.66] : [0.27, 0.72, 0.38, 0.63, 0.2, 0.8],
         close = k % 3 === 0;

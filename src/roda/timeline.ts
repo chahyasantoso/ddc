@@ -49,7 +49,7 @@ export const V = {
   pop: 2596,
   out: 14,
   serve: 2656,
-  each: 33,
+  each: 27.5,
   basoEnd: 2826,
   // NGODING, Bandung: the wheel stamps the page, and the page turns over tile by tile.
   code: 2862,

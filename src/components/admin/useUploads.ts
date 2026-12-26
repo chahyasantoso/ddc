@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, messageOf } from '../../lib/admin/api';
 import { assertNever } from '../../lib/assertNever';
 import { optimizeImage } from '../../lib/image-service';
+import type { SectionName } from '../../roda/sections';
 import { useStore, type Stop } from './store';
 import { useToast } from './ui';
 
@@ -78,8 +79,8 @@ export function useUploads(stop: Stop) {
     }
   }
 
-  /** Gives true when nothing is left in the list. */
-  async function send(): Promise<boolean> {
+  /** Sends them all to one section. Gives true when nothing is left in the list. */
+  async function send(section: SectionName | null): Promise<boolean> {
     const batch = items.flatMap((item) => {
       const prepared = preparedOf(item.upload);
       return prepared ? [{ item, prepared }] : [];
@@ -90,7 +91,8 @@ export function useUploads(stop: Stop) {
       setProgress({ done: n, of: batch.length });
       change(item.key, { upload: { state: 'sending', ...prepared } });
       try {
-        putPhoto(await api.addPhoto(stop.id, prepared.file, item.caption.trim(), order, item.backdrop));
+        const about = { caption: item.caption.trim(), order, is_backdrop: item.backdrop ? 1 : 0, section };
+        putPhoto(await api.addPhoto(stop.id, prepared.file, about));
         remove(item.key);
         order++;
         sent++;

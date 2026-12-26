@@ -127,6 +127,7 @@ mark {
   font-weight: 700;
 }
 .field input:not([type='radio']),
+.field select,
 .field textarea,
 .pending textarea {
   width: 100%;
@@ -152,6 +153,14 @@ mark {
 }
 .field .btn {
   justify-self: start;
+}
+.section-choice small {
+  color: var(--soft);
+}
+.section-choice select {
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
 }
 .with-button {
   position: relative;

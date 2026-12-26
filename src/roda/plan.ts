@@ -47,8 +47,14 @@ export interface Words {
 /** Below this width for each px of height the page is laid out for a phone. */
 export const isPhone = (W: number, H: number) => W / H < 0.9;
 
-/** `H` is the height with a phone's address bar showing, `tall` the height without it. */
-export function createPlan(face: Face, W: number, H: number, tall: number): { plan: Plan; words: Words } {
+/** `onTable` is how many photos stand on the turning table. `H` is the height with a phone's address bar showing, `tall` the height without it. */
+export function createPlan(
+  face: Face,
+  W: number,
+  H: number,
+  tall: number,
+  onTable: number,
+): { plan: Plan; words: Words } {
   const phone = isPhone(W, H);
   const m = phone ? W * 0.045 : W * 0.03;
   /** A phone shows a word in its rows, a wide window as one. */
@@ -115,7 +121,7 @@ export function createPlan(face: Face, W: number, H: number, tall: number): { pl
     column: list.map((w, i) => w.slots[stops[i]!.text.slice(0, stops[i]!.o).split("O").length - 1]!),
     roll: phone ? W * 0.34 : H * 0.29,
     ground: H * (phone ? 0.93 : 0.92),
-    table: createTable(W, H, phone),
+    table: createTable(W, H, phone, onTable),
     pool: { x: W / 2, y: H * (phone ? 0.6 : 0.635), r: phone ? W * 0.2 : H * 0.145 },
     hub: { x: W / 2, y: H * 0.5, r: hub },
     near: card / (CARD * hub),

@@ -48,12 +48,13 @@ export const api = {
   editStop: (id: number, input: StopInput) => call<Checkpoint>(`/api/checkpoints/${id}`, 'PATCH', input),
   deleteStop: (id: number) => call(`/api/checkpoints/${id}`, 'DELETE'),
 
-  addPhoto(stopId: number, file: File, caption: string, order: number, backdrop: boolean) {
+  addPhoto(stopId: number, file: File, { caption, order, is_backdrop, section }: Required<PhotoChange>) {
     const form = new FormData();
     form.append('photo', file);
     form.append('caption', caption);
     form.append('order', String(order));
-    form.append('is_backdrop', backdrop ? '1' : '0');
+    form.append('is_backdrop', String(is_backdrop));
+    form.append('section', section ?? '');
     return call<Photo>(`/api/checkpoints/${stopId}/photos`, 'POST', form);
   },
   editPhoto: (id: number, change: PhotoChange) => call<Photo>(`/api/photos/${id}`, 'PATCH', change),
