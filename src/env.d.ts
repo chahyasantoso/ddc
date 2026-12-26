@@ -1,5 +1,8 @@
 /// <reference types="@astrojs/cloudflare" />
 
+/** True only in the build of the live site; see `astro.config.mjs`. */
+declare const __LIVE_BUILD__: boolean;
+
 declare namespace Cloudflare {
   interface Env {
     ADMIN_PASSWORD?: string;

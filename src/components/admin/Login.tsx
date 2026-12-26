@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { api, messageOf } from '../../lib/admin/api';
 import { Icon, Spinner } from './ui';
-import { JAVA } from './java';
+import { Word } from './SceneWord';
+import { TITLE } from '../../roda/sections';
 
 export function Login({ expired, onLogin }: { expired: boolean; onLogin: () => void }) {
   const [password, setPassword] = useState('');
@@ -24,14 +25,12 @@ export function Login({ expired, onLogin }: { expired: boolean; onLogin: () => v
 
   return (
     <main className="login">
-      <svg className="login-map" viewBox="20 40 950 290" aria-hidden="true">
-        <path d={JAVA} />
-      </svg>
+      <Word look={TITLE} round={() => '/roda/roda.webp'} />
       <form onSubmit={submit}>
         <h1>
           DDC <b>Admin</b>
         </h1>
-        <p>Tempat mengatur cerita, foto, dan perhentian di situs DDC.</p>
+        <p>Tempat mengatur scene, foto, dan perhentian di situs DDC.</p>
         <label className="field">
           <span>Password</span>
           <span className="with-button">

@@ -2,19 +2,36 @@ import { useEffect } from 'react';
 import { assertNever } from '../../lib/assertNever';
 import { Journey } from './Journey';
 import { Library } from './Library';
+import { ScenePage } from './ScenePage';
 import { Settings } from './Settings';
 import { StopPage } from './StopPage';
 import { bare, useStore, type Stop } from './store';
 import { Icon, type IconName } from './ui';
 import { usePage, type Page } from './usePage';
 
-type Tab = Exclude<Page['name'], 'stop'>;
+type Tab = 'journey' | 'library' | 'settings';
+type RidePageOf = Exclude<Page, { name: 'settings' }>;
 
 const TABS: { name: Tab; href: string; label: string; icon: IconName }[] = [
   { name: 'journey', href: '/', label: 'Perjalanan', icon: 'route' },
   { name: 'library', href: '/foto', label: 'Foto', icon: 'photos' },
   { name: 'settings', href: '/atur', label: 'Pengaturan', icon: 'settings' },
 ];
+
+/** The tab that a page is under. */
+function tabOf(page: Page): Tab {
+  switch (page.name) {
+    case 'journey':
+    case 'scene':
+    case 'stop':
+      return 'journey';
+    case 'library':
+    case 'settings':
+      return page.name;
+    default:
+      return assertNever(page);
+  }
+}
 
 export function Panel({ onLogout }: { onLogout: () => Promise<void> }) {
   const page = usePage();
@@ -24,7 +41,7 @@ export function Panel({ onLogout }: { onLogout: () => Promise<void> }) {
     void loadAi();
   }, [load, loadAi]);
 
-  const tab: Tab = page.name === 'stop' ? 'journey' : page.name;
+  const tab = tabOf(page);
   const todo = stops.flatMap((s) => s.photos).filter(bare).length;
 
   return (
@@ -51,7 +68,7 @@ export function Panel({ onLogout }: { onLogout: () => Promise<void> }) {
 }
 
 /** A page that shows the ride, or how far reading it has come. */
-function RidePage({ page }: { page: Exclude<Page, { name: 'settings' }> }) {
+function RidePage({ page }: { page: RidePageOf }) {
   const { ride, load } = useStore();
   switch (ride.status) {
     case 'loading':
@@ -79,15 +96,17 @@ function RidePage({ page }: { page: Exclude<Page, { name: 'settings' }> }) {
   }
 }
 
-function ReadyPage({ page, stops }: { page: Exclude<Page, { name: 'settings' }>; stops: Stop[] }) {
+function ReadyPage({ page, stops }: { page: RidePageOf; stops: Stop[] }) {
   switch (page.name) {
     case 'journey':
-      return <Journey stops={stops} />;
+      return <Journey stops={stops} by={page.by} />;
     case 'library':
-      return <Library stops={stops} />;
+      return <Library stops={stops} by={page.by} />;
+    case 'scene':
+      return <ScenePage key={page.scene} scene={page.scene} stops={stops} />;
     case 'stop': {
       const stop = stops.find((s) => s.id === page.id);
-      return stop ? <StopPage key={stop.id} stop={stop} /> : <Journey stops={stops} />;
+      return stop ? <StopPage key={stop.id} stop={stop} /> : <Journey stops={stops} by="stop" />;
     }
     default:
       return assertNever(page);

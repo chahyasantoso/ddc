@@ -10,7 +10,7 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'imag
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const TONES: readonly CaptionTone[] = ['descriptive', 'poetic', 'casual', 'storytelling', 'minimal'];
 
-const LIMIT = { name: 120, note: 2000, caption: 2000, context: 4000, key: 200, url: 1000 } as const;
+const LIMIT = { name: 120, caption: 2000, context: 4000, key: 200, url: 1000 } as const;
 
 export async function readFields(request: Request): Promise<Fields> {
   const body: unknown = await request.json().catch(() => null);
@@ -29,14 +29,9 @@ function text(value: unknown, label: string, max: number): string {
   return value;
 }
 
-function between(value: unknown, label: string, min: number, max: number): number {
-  if (typeof value !== 'number' || !(value >= min && value <= max)) throw badRequest(`${label} tidak valid.`);
-  return value;
-}
-
 function order(value: unknown): number {
-  if (!Number.isInteger(value)) throw badRequest('Urutan tidak valid.');
-  return between(value, 'Urutan', 0, 10_000);
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 10_000) throw badRequest('Urutan tidak valid.');
+  return value;
 }
 
 /** Null is a choice too: only on the last wheel. */
@@ -51,19 +46,13 @@ const given = <T>(value: unknown, read: (value: unknown) => T): T | undefined =>
 export function toStop(fields: Fields): StopInput {
   const location_name = text(fields.location_name, 'Nama tempat', LIMIT.name).trim();
   if (!location_name) throw badRequest('Nama tempat wajib diisi.');
-  return {
-    location_name,
-    lat: between(fields.lat, 'Garis lintang', -90, 90),
-    lng: between(fields.lng, 'Garis bujur', -180, 180),
-    description: given(fields.description, (v) => text(v, 'Catatan', LIMIT.note)) ?? null,
-  };
+  return { location_name };
 }
 
 export function toPhotoChange(fields: Fields): PhotoChange {
   return {
     caption: given(fields.caption, (v) => text(v, 'Caption', LIMIT.caption)),
     order: given(fields.order, order),
-    is_backdrop: given(fields.is_backdrop, (v) => (v ? 1 : 0)),
     section: fields.section === undefined ? undefined : section(fields.section),
   };
 }
@@ -72,7 +61,6 @@ export interface NewPhoto {
   file: File;
   caption: string;
   order: number;
-  is_backdrop: number;
   section: SectionName | null;
 }
 
@@ -85,7 +73,6 @@ export function toNewPhoto(form: FormData): NewPhoto {
     file,
     caption: text(form.get('caption') ?? '', 'Caption', LIMIT.caption),
     order: order(Number(form.get('order') ?? 0)),
-    is_backdrop: form.get('is_backdrop') === '1' ? 1 : 0,
     section: section(form.get('section') || null),
   };
 }

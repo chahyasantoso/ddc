@@ -1,5 +1,5 @@
 /** All photos: how each one is drawn, where it is, and which one lies under a finger. A scene only says where its photos go. */
-import { sized } from "../ride/text";
+import { sized } from "../lib/text";
 import type { Act } from "./acts";
 import { photoCards } from "./cards";
 import { eyeDistance, type Pose, RAD } from "./curves";

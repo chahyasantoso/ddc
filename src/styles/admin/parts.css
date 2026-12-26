@@ -7,7 +7,7 @@
   gap: 0.5rem;
   min-height: 48px;
   padding: 0 1.25rem;
-  border-radius: var(--round);
+  border-radius: 99px;
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
@@ -23,19 +23,15 @@
   opacity: 0.45;
 }
 .btn.main {
-  background: var(--main);
-  color: var(--on-main);
+  background: var(--ink);
+  color: var(--yellow);
 }
 .btn.quiet {
   background: var(--well);
 }
-.btn.quiet[aria-pressed='true'] {
-  background: var(--mark);
-  color: var(--night);
-}
 .btn.danger {
-  background: var(--bad-fill);
-  color: #fff;
+  background: var(--bad);
+  color: var(--paper);
 }
 .btn.text {
   padding: 0;
@@ -46,7 +42,7 @@
 }
 .btn.small {
   min-height: 44px;
-  padding: 0 0.875rem;
+  padding: 0 1rem;
   font-size: 0.9375rem;
 }
 .round {
@@ -65,10 +61,10 @@
 @media (hover: hover) {
   .round:hover:not(:disabled),
   .btn.quiet:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--ink) 14%, var(--well));
+    background: color-mix(in srgb, currentColor 14%, transparent);
   }
   .btn.main:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--main) 88%, var(--soft));
+    background: color-mix(in srgb, var(--ink) 86%, var(--yellow));
   }
 }
 
@@ -86,35 +82,71 @@
   }
 }
 
-/* The front half of a number plate: the letters say which region a stop is in. */
-.plate {
-  display: grid;
-  place-items: center;
-  flex: none;
-  min-width: 44px;
-  height: 32px;
-  padding: 2px 8px 0;
-  border-radius: 7px;
-  background: #fff;
-  color: #14161f;
-  box-shadow:
-    inset 0 0 0 2px #fff,
-    inset 0 0 0 3.5px #14161f;
-  font: 800 1rem/1 'Anybody Variable', sans-serif;
+/* A word of RODA, in the size of the text around it. The hole of an O is as large as the wheel in it. */
+.word {
+  display: inline-block;
+  color: var(--word);
+  font: 400 1em/0.87 var(--display);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
 }
-
+.word img {
+  display: inline-block;
+  width: 0.7875em;
+  height: 0.7875em;
+  margin: 0 0.024em;
+  border-radius: 50%;
+  vertical-align: -0.019em;
+  filter: drop-shadow(0 0.025em 0.03em var(--shade));
+}
+/* A scene's name in small: a strip of its paper. */
+.tag {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--cut);
+  background: var(--ground);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
 mark {
   display: inline-block;
-  padding: 0.125rem 0.5rem 0;
-  border-radius: 6px;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--cut);
   background: var(--mark);
-  color: var(--night);
-  font-size: 0.875rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
   font-weight: 700;
+}
+/* Yellow on yellow would not show. */
+.scene mark {
+  background: var(--paper);
+}
+
+/* Two sides of one switch. */
+.choice {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--well);
+}
+.choice a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 0.9375rem;
+  border-radius: 99px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.choice a[aria-current] {
+  background: var(--ink);
+  color: var(--yellow);
 }
 
 .field {
   display: grid;
+  align-content: start;
   gap: 0.5rem;
   min-width: 0;
   padding: 0;
@@ -134,8 +166,8 @@ mark {
   min-height: 48px;
   padding: 0.6875rem 0.875rem;
   border: 1.5px solid var(--line);
-  border-radius: 12px;
-  background: light-dark(#fff, #0a1038);
+  border-radius: var(--cut);
+  background: white;
   outline-offset: 0;
 }
 .field textarea,
@@ -146,6 +178,9 @@ mark {
   max-height: 14rem;
   resize: vertical;
 }
+.field select {
+  text-overflow: ellipsis;
+}
 .field ::placeholder,
 .pending ::placeholder {
   color: var(--soft);
@@ -154,19 +189,11 @@ mark {
 .field .btn {
   justify-self: start;
 }
-.section-choice small {
-  color: var(--soft);
-}
-.section-choice select {
-  color: inherit;
-  font: inherit;
-  text-overflow: ellipsis;
-}
 .with-button {
   position: relative;
 }
-.with-button input {
-  padding-right: 3.25rem !important;
+.field .with-button input {
+  padding-right: 3.25rem;
 }
 .with-button .round {
   position: absolute;
@@ -177,45 +204,15 @@ mark {
   color: var(--bad);
   font-weight: 600;
 }
-
-.switch {
+/* Why something can't be deleted. */
+.kept {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 48px;
-  font-weight: 700;
-  cursor: pointer;
+  gap: 0.625rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
 }
-.switch small {
-  display: block;
-  font-weight: 400;
-}
-.switch input {
-  appearance: none;
-  flex: none;
-  width: 52px;
-  height: 32px;
-  border-radius: 16px;
-  background: light-dark(#7f87a8, #4b5596);
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-.switch input::before {
-  content: '';
-  display: block;
-  width: 24px;
-  height: 24px;
-  margin: 4px;
-  border-radius: 50%;
-  background: #fff;
-  transition: translate 0.25s var(--ease);
-}
-.switch input:checked {
-  background: light-dark(#0a7a4b, #1d9c65);
-}
-.switch input:checked::before {
-  translate: 20px 0;
+.kept .icon {
+  margin-top: 0.2em;
 }
 
 .empty {
@@ -244,10 +241,10 @@ mark {
   margin: 0 auto;
   padding: 0.75rem 1.125rem;
   border: 0;
-  border-radius: var(--round);
-  background: light-dark(#0a1140, #fffaf0);
-  color: light-dark(#fff, #0a1140);
-  box-shadow: 0 8px 30px rgb(6 10 38 / 0.35);
+  border-radius: var(--cut);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--lift);
   font-weight: 600;
   animation: drop-in 0.35s var(--ease);
 }
@@ -255,16 +252,19 @@ mark {
   display: none;
 }
 .toast[data-bad] {
-  background: var(--bad-fill);
-  color: #fff;
+  background: var(--bad);
 }
 .toast button {
   min-height: 44px;
   margin: -0.5rem 0;
   padding: 0;
+  color: var(--yellow);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.toast[data-bad] button {
+  color: inherit;
 }
 @keyframes drop-in {
   from {

@@ -19,6 +19,7 @@ import { soto } from "./scenes/soto";
 import { wonosobo } from "./scenes/wonosobo";
 import { isLoading, show } from "./showing";
 import { readStory } from "./story";
+import { arrivalOf, V } from "./timeline";
 import { createTurn } from "./turn";
 import { createWorld } from "./world";
 
@@ -54,6 +55,9 @@ async function start(off: AbortSignal) {
   createFrame(world);
 
   if (new URLSearchParams(location.search).has("atur")) (await import("./tuning")).showTuning(world.pace.feel);
+
+  const arrival = arrivalOf(location.hash.slice(1));
+  if (arrival !== undefined) world.pace.jump(arrival / V.end);
 
   await round.warm();
   if (!isLoading()) throw new Error("The plain story shows already.");

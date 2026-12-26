@@ -9,4 +9,6 @@ export class HttpError extends Error {
 }
 
 export const badRequest = (message: string): HttpError => new HttpError(400, message);
+/** The request is fine, but what is there now rules it out. */
+export const conflict = (message: string): HttpError => new HttpError(409, message);
 export const notFound = (what: string): HttpError => new HttpError(404, `${what} tidak ditemukan.`);

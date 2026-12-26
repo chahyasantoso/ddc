@@ -3,6 +3,7 @@ import { placedIn } from '../../roda/places';
 import { type Section, SECTIONS, type SectionName, wordOf } from '../../roda/sections';
 import { assertNever } from '../assertNever';
 import type { CheckpointWithPhotos, Photo } from '../db';
+import { type SceneId, sceneOf } from './scenes';
 
 export const SECTION_NAMES = Object.keys(SECTIONS) as SectionName[];
 export const wordFor = (name: SectionName): string => wordOf(SECTIONS[name]);
@@ -30,6 +31,14 @@ export function explain(place: Place): string {
   }
 }
 
+/** How many photos a scene has, out of how many it can show. */
+export function howFull(photos: readonly Photo[], scene: SceneId): string {
+  const meant = photos.filter((p) => sceneOf(p) === scene).length;
+  if (scene === 'roda') return `${meant} foto`;
+  const placed = placedIn(photos, scene).length;
+  return `${placed} dari ${SECTIONS[scene].most} foto${meant > placed ? `, ${meant - placed} antre` : ''}`;
+}
+
 /** What happens to new photos that are meant for a section. */
 export function roomIn(photos: readonly Photo[], section: SectionName | null): string {
   if (!section) return 'Tampil di roda terakhir dan di galeri.';
@@ -44,6 +53,12 @@ export function likelySection({ location_name, photos }: CheckpointWithPhotos): 
   const latest = photos.findLast((p) => p.section)?.section;
   const sameName = SECTION_NAMES.find((name) => (SECTIONS[name] as Section).place.toLowerCase() === location_name.trim().toLowerCase());
   return latest ?? sameName ?? null;
+}
+
+/** The stop that a scene's next photo is most likely from: that of its latest one, the one with the same name, or the end of the ride so far. */
+export function likelyStop(stops: readonly CheckpointWithPhotos[], scene: SceneId): CheckpointWithPhotos | undefined {
+  const latest = stops.findLast((s) => s.photos.some((p) => sceneOf(p) === scene));
+  return latest ?? (scene === 'roda' ? undefined : stops.find((s) => likelySection(s) === scene)) ?? stops.at(-1);
 }
 
 /** How full the sections are that a stop's photos are meant for. */

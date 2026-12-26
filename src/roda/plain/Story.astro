@@ -2,7 +2,7 @@
 /** The plain story: every photo with its caption, in order, in the colours and words of the ride. It needs no script. Screen readers get it
  *  under the moving one too. */
 import '../../styles/roda-plain.css';
-import { plain, sized } from '../../ride/text';
+import { plain, sized } from '../../lib/text';
 import { RIDER } from '../cuts';
 import { WIDTHS } from '../pictures';
 import { RATIO } from '../props';
@@ -17,7 +17,7 @@ interface Props {
 }
 const { stops } = Astro.props;
 const chapters = chaptersOf(stops);
-const cutter = createCutter(stops);
+const cutter = createCutter(stops.flatMap(({ shots }) => shots));
 const count = chapters.reduce((sum, { shots }) => sum + shots.length, 0);
 const rounds = (look: Look) => look.rounds.map(cutter.round);
 const numbers = new Map(chapters.flatMap(({ shots }) => shots).map(({ id }, i) => [id, i + 1]));

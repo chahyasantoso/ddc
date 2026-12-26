@@ -47,8 +47,7 @@ The admin panel decides, not the code. Each photo has a `section` in the databas
 - A scene gets its photos from `story.shownIn(name)` and has to look right with any number of them, from none to `most`. `turnFor` (`curves.ts`) shares out its time: fewer photos rest longer.
 - `most` is what fits on a phone at 412 × 780 without photos covering each other. Look at stills before you raise it.
 - The plain story has room for all of them, so there waiting photos show in their section too.
-- Fixed by photo id are only the cut-outs in `cuts.ts`, and the name Banjarnegara for photo 17 in `soto.ts`.
-- A database without the column gets it on the first visit, with the sections that the photos had before: `src/lib/server/photoSections.ts` and `db/migration_photo_sections.sql`.
+- Fixed by photo id are only the cut-outs in `cuts.ts`, whose photos the server refuses to delete, and the name Banjarnegara for photo 17 in `soto.ts`.
 
 ## When the ride can't start
 
@@ -92,11 +91,11 @@ A phone's browser has little memory for drawings, and leaves out what does not f
 - `/?polos` shows the plain story. Run Lighthouse on that one: on `/` it takes the loading screen for the page.
 - `/?atur` shows sliders for how the scroll feels under a finger (`tuning.ts`). They change only the page that is open. The numbers for everyone are `FEEL` in `pace.ts`.
 - The sample data has photos for two sections only, and no dishes: those are cut out of photos by their id in the live database.
-- `src/lib/approvedCaptions.ts` holds approved captions that the database does not have yet. Remove it once it does.
+- `/#nganjuk` opens the ride at that scene, with any name from `SECTIONS`, or `roda` for the last wheel. The moments are `ARRIVALS` in `timeline.ts`. The admin panel links to them.
 - Name a CSS variable in a pose without its dashes: `hx` becomes `--hx`.
 - In a pose, `z` is the level on the page, and `depth` is how far a card really comes out of it. `rotateX` leans the top back when it is positive on a round thing (`tiltX`), and towards you when it is negative on a card.
 - Set a value on a card with a key from `CARD_KEYS` (`cards.ts`). `opacity` would copy its materials.
 - Paper props: `NODE_PATH=$(npm root -g) node assets-src/roda/props.mjs [names]` (needs Playwright).
 - The share picture and the site's icon: `assets-src/roda/share.mjs`, run the same way while the dev server is on.
-- `vendor/gerak-0.0.0.tgz` was packed from gerak's main on 24 December 2026. Both `/` and `/versi-1` use it.
+- `vendor/gerak-0.0.0.tgz` was packed from gerak's main on 24 December 2026.
 - Not tested yet: Safari, Firefox, frame rate on a graphics card.

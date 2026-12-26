@@ -1,5 +1,4 @@
 /** The stops as the ride needs them, read on the server. */
-import { approvedCaption } from "../lib/approvedCaptions";
 import { listStops } from "../lib/server/journal";
 import type { Stop } from "./story";
 
@@ -11,7 +10,7 @@ export async function loadStops(): Promise<Stop[]> {
       shots: stop.photos.map(({ id, photo_url, caption, section }) => ({
         id,
         url: photo_url,
-        caption: approvedCaption(id, caption) ?? (caption ?? "").trim(),
+        caption: caption.trim(),
         section,
       })),
     }));

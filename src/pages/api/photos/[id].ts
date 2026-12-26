@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
-import { notFound } from '../../../lib/server/errors';
+import { cutFrom } from '../../../lib/admin/cutouts';
+import { conflict, notFound } from '../../../lib/server/errors';
 import { adminRoute, json } from '../../../lib/server/http';
 import { readFields, toId, toPhotoChange } from '../../../lib/server/input';
 import { deletePhoto, editPhoto, findPhoto } from '../../../lib/server/journal';
@@ -17,6 +18,8 @@ export const PATCH = adminRoute(async ({ request, params }) => {
 export const DELETE = adminRoute(async ({ params }) => {
   const photo = await findPhoto(toId(params.id));
   if (!photo) throw notFound('Foto');
+  const needed = cutFrom(photo.id);
+  if (needed) throw conflict(needed);
   if (!isSample(photo.photo_url)) await getStorageProvider(env).deletePhoto(photo.photo_url);
   await deletePhoto(photo.id);
   return json({ success: true });

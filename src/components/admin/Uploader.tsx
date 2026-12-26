@@ -1,19 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { likelySection, roomIn } from '../../lib/admin/places';
+import { roomIn } from '../../lib/admin/places';
 import { optimizeForAi } from '../../lib/image-service';
+import type { SectionName } from '../../roda/sections';
 import { PendingPhoto } from './PendingPhoto';
 import { SectionChoice } from './SectionChoice';
-import { useStore, type Stop } from './store';
+import { StopChoice } from './StopChoice';
+import { useStore } from './store';
 import { Icon, Sheet, Spinner } from './ui';
 import { useAiCaption } from './useAiCaption';
 import { preparedOf, useUploads, type Item } from './useUploads';
 
+/** Where photos go: the stop where they were taken, and the section that shows them. */
+export interface Target {
+  stopId: number;
+  section: SectionName | null;
+}
+
 /** Pick photos, write captions if wanted, send. What fails stays in the list to be sent again. */
-export function Uploader({ stop, files, onClose }: { stop: Stop; files: File[]; onClose: () => void }) {
+export function Uploader({ target: likely, files, onClose }: { target: Target; files: File[]; onClose: () => void }) {
   const { busy, write } = useAiCaption();
-  const { items, progress, add, change, remove, send } = useUploads(stop);
+  const { items, progress, add, change, remove, send } = useUploads();
   const { stops } = useStore();
-  const [section, setSection] = useState(() => likelySection(stop));
+  const [{ stopId, section }, setTarget] = useState(likely);
+  const stop = stops.find((s) => s.id === stopId)!;
   const input = useRef<HTMLInputElement>(null);
   const begun = useRef(false);
 
@@ -38,7 +47,7 @@ export function Uploader({ stop, files, onClose }: { stop: Stop; files: File[]; 
 
   return (
     <Sheet
-      title={`Tambah foto ke ${stop.location_name}`}
+      title="Tambah foto"
       className="uploader"
       onClose={onClose}
       closable={!sending}
@@ -51,7 +60,7 @@ export function Uploader({ stop, files, onClose }: { stop: Stop; files: File[]; 
             <button
               type="button"
               className="btn main"
-              onClick={() => void send(section).then((done) => done && onClose())}
+              onClick={() => void send(stop, section).then((done) => done && onClose())}
               disabled={!ready || preparing || sending || busy !== null}
             >
               {(sending || preparing) && <Spinner />}
@@ -80,15 +89,18 @@ export function Uploader({ stop, files, onClose }: { stop: Stop; files: File[]; 
         </button>
       ) : (
         <>
-          <SectionChoice
-            value={section}
-            hint={roomIn(
-              stops.flatMap((s) => s.photos),
-              section,
-            )}
-            disabled={sending}
-            onChange={setSection}
-          />
+          <div className="targets">
+            <SectionChoice
+              value={section}
+              hint={roomIn(
+                stops.flatMap((s) => s.photos),
+                section,
+              )}
+              disabled={sending}
+              onChange={(to) => setTarget({ stopId, section: to })}
+            />
+            <StopChoice value={stopId} stops={stops} disabled={sending} onChange={(to) => setTarget({ stopId: to, section })} />
+          </div>
           <ul className="pending">
             {items.map((item) => (
               <PendingPhoto

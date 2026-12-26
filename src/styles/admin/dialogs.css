@@ -10,7 +10,7 @@ dialog {
   color: inherit;
 }
 dialog::backdrop {
-  background: rgb(6 10 38 / 0.6);
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
   animation: fade 0.25s;
 }
 @keyframes fade {
@@ -39,8 +39,8 @@ dialog::backdrop {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  border-radius: 24px 24px 0 0;
-  background: light-dark(#fff, #10174a);
+  border-radius: var(--cut) var(--cut) 0 0;
+  background: var(--card);
   overflow: hidden;
 }
 .sheet-head {
@@ -88,7 +88,7 @@ dialog::backdrop {
   width: 100%;
   padding: 2.5rem 1.25rem;
   border: 2px dashed var(--line);
-  border-radius: 18px;
+  border-radius: var(--cut);
 }
 .drop span {
   color: var(--soft);
@@ -108,8 +108,9 @@ dialog::backdrop {
   place-items: center;
   height: 88px;
   overflow: hidden;
-  border-radius: 12px;
+  border: 3px solid white;
   background: var(--well);
+  box-shadow: 0 2px 5px var(--shade);
 }
 .pending-photo img {
   width: 100%;
@@ -171,12 +172,14 @@ dialog::backdrop {
 .editor-photo {
   flex: 1 1 0;
   min-height: 96px;
-  background: #060a26;
+  padding: 0.875rem;
+  background: var(--ground);
 }
 .editor-photo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  filter: drop-shadow(0 6px 10px var(--shade));
 }
 .editor-side {
   display: grid;
@@ -187,13 +190,6 @@ dialog::backdrop {
 }
 .editor-side textarea {
   max-height: 9.5rem;
-}
-.editor-draft {
-  color: var(--soft);
-  font-size: 0.9375rem;
-}
-.editor-draft mark {
-  margin-right: 0.25rem;
 }
 .editor-tools {
   display: flex;
@@ -208,9 +204,13 @@ dialog::backdrop {
 .section-choice {
   padding: 0.625rem 0;
 }
-.uploader .section-choice {
-  margin-bottom: 1rem;
-  padding: 0;
+.editor-more .kept {
+  padding-bottom: 0.625rem;
+}
+.targets {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 .editor-more .btn {
   justify-self: start;

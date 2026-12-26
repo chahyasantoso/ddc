@@ -1,85 +1,129 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { type Place, placeOf } from '../../lib/admin/places';
+import { placeNameOf, SCENES, sceneOf } from '../../lib/admin/scenes';
+import { assertNever } from '../../lib/assertNever';
 import type { Photo } from '../../lib/db';
+import { GroupChoice } from './GroupChoice';
 import { PhotoEditor } from './PhotoEditor';
 import { PhotoTile } from './PhotoTile';
-import { bare, draftFor, type Stop } from './store';
+import { SceneTag } from './SceneWord';
+import { bare, type Stop } from './store';
 import { morph } from './ui';
+import type { Grouping } from './usePage';
 
-const FILTERS: { key: string; label: string; keep: (p: Photo) => boolean }[] = [
-  { key: 'bare', label: 'Tanpa caption', keep: bare },
-  { key: 'all', label: 'Semua', keep: () => true },
-  { key: 'wide', label: 'Latar', keep: (p) => p.is_backdrop === 1 },
-];
+interface Group {
+  key: string | number;
+  name: string;
+  title: ReactNode;
+  href: string;
+  photos: Photo[];
+  /** Whether a photo's mark says where it shows. */
+  tells: (place: Place) => boolean;
+}
+
+function groupsOf(stops: Stop[], by: Grouping): Group[] {
+  switch (by) {
+    case 'scene': {
+      const photos = stops.flatMap((s) => s.photos);
+      return SCENES.map((scene) => ({
+        key: scene,
+        name: placeNameOf(scene),
+        title: (
+          <>
+            <SceneTag scene={scene} /> {placeNameOf(scene)}
+          </>
+        ),
+        href: `#/scene/${scene}`,
+        photos: photos.filter((p) => sceneOf(p) === scene),
+        tells: (place) => place.state === 'waiting',
+      }));
+    }
+    case 'stop':
+      return stops.map((s) => ({
+        key: s.id,
+        name: s.location_name,
+        title: s.location_name,
+        href: `#/henti/${s.id}`,
+        photos: s.photos,
+        tells: () => true,
+      }));
+    default:
+      return assertNever(by);
+  }
+}
+
+type Filter = 'bare' | 'all';
 
 /** Every photo of the ride in one place, starting with the ones that still need a caption. */
-export function Library({ stops }: { stops: Stop[] }) {
+export function Library({ stops, by }: { stops: Stop[]; by: Grouping }) {
   const photos = stops.flatMap((s) => s.photos);
-  const missing = photos.filter(bare).length;
-  const [filter, setFilter] = useState(missing ? 'bare' : 'all');
+  const todo = photos.filter(bare).map((p) => p.id);
+  const [chosen, setFilter] = useState<Filter>('bare');
   const [open, setOpen] = useState<{ ids: number[]; start: number } | null>(null);
-  const { keep } = FILTERS.find((f) => f.key === filter)!;
-  const shown = stops.map((s) => ({ ...s, photos: s.photos.filter(keep) })).filter((s) => s.photos.length);
-  const ids = shown.flatMap((s) => s.photos.map((p) => p.id));
-  const done = photos.length - missing;
-  const drafts = photos.filter(draftFor).length;
-  const todo = photos.filter((p) => bare(p) || draftFor(p)).map((p) => p.id);
+  const filter = todo.length ? chosen : 'all';
+  const shown = groupsOf(stops, by)
+    .map((g) => ({ ...g, photos: filter === 'all' ? g.photos : g.photos.filter(bare) }))
+    .filter((g) => g.photos.length);
+  const ids = shown.flatMap((g) => g.photos.map((p) => p.id));
+  const filters: { key: Filter; label: string; count: number }[] = [
+    { key: 'bare', label: 'Tanpa caption', count: todo.length },
+    { key: 'all', label: 'Semua', count: photos.length },
+  ];
 
   return (
     <div className="library">
       <header className="top">
         <h1>Foto</h1>
+        <GroupChoice by={by} hrefs={{ scene: '#/foto', stop: '#/foto/henti' }} />
       </header>
 
-      {photos.length > 0 && (
-        <section className="progress" data-done={!missing || undefined}>
-          <p>
-            <strong>{done}</strong> dari {photos.length} foto sudah punya caption
-          </p>
-          <meter min={0} max={photos.length} value={done} aria-label="Foto yang sudah punya caption" />
-          {todo.length > 0 && (
-            <button
-              type="button"
-              className="btn main"
-              onClick={() => setOpen({ ids: todo, start: todo[0]! })}
-            >
-              {drafts ? `Periksa ${drafts} draf caption` : 'Tulis satu per satu'}
+      {todo.length > 0 && (
+        <>
+          <section className="progress">
+            <p>
+              <strong>{photos.length - todo.length}</strong> dari {photos.length} foto sudah punya caption
+            </p>
+            <meter min={0} max={photos.length} value={photos.length - todo.length} aria-label="Foto yang sudah punya caption" />
+            <button type="button" className="btn main" onClick={() => setOpen({ ids: todo, start: todo[0]! })}>
+              Tulis satu per satu
             </button>
-          )}
-        </section>
+          </section>
+          <div className="chips" role="group" aria-label="Saring foto">
+            {filters.map((f) => (
+              <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => void morph(() => setFilter(f.key))}>
+                {f.label} <span>{f.count}</span>
+              </button>
+            ))}
+          </div>
+        </>
       )}
 
-      <div className="chips" role="group" aria-label="Saring foto">
-        {FILTERS.map((f) => (
-          <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => void morph(() => setFilter(f.key))}>
-            {f.label} <span>{photos.filter(f.keep).length}</span>
-          </button>
-        ))}
-      </div>
-
-      {shown.map((s) => (
-        <section key={s.id}>
+      {shown.map((g) => (
+        <section key={g.key}>
           <h2>
-            <a href={`#/henti/${s.id}`}>{s.location_name}</a>
+            <a href={g.href}>{g.title}</a>
           </h2>
           <ul className="grid">
-            {s.photos.map((p, i) => (
-              <li key={p.id}>
-                <PhotoTile photo={p} label={`${s.location_name}, foto ${i + 1}`} onOpen={() => setOpen({ ids, start: p.id })} />
-              </li>
-            ))}
+            {g.photos.map((p, i) => {
+              const place = placeOf(photos, p);
+              return (
+                <li key={p.id}>
+                  <PhotoTile
+                    photo={p}
+                    label={`${g.name}, foto ${i + 1}`}
+                    place={g.tells(place) ? place : undefined}
+                    onOpen={() => setOpen({ ids, start: p.id })}
+                  />
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
-      {ids.length === 0 && (
+      {photos.length === 0 && (
         <div className="empty">
-          <h2>{filter === 'bare' && photos.length ? 'Semua foto sudah punya caption' : 'Belum ada foto'}</h2>
-          <p>
-            {filter === 'bare' && photos.length
-              ? 'Tidak ada yang perlu ditulis lagi.'
-              : filter === 'wide'
-                ? 'Belum ada foto dengan "Latar perhentian".'
-                : 'Buka sebuah perhentian untuk menambah foto.'}
-          </p>
+          <h2>Belum ada foto</h2>
+          <p>Buka sebuah scene untuk menambah foto.</p>
         </div>
       )}
       {open && <PhotoEditor {...open} onClose={() => setOpen(null)} />}
