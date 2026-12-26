@@ -9,19 +9,22 @@ import type { Plan } from "../plan";
 import { heightFor } from "../props";
 import type { Round } from "../round";
 import { SECTIONS } from "../sections";
-import { COLOR } from "../theme";
+import { COLOR, cssColor } from "../theme";
 import { V } from "../timeline";
 import type { World } from "../world";
+
+const section = SECTIONS.purwokerto,
+  { props } = section;
 
 const counter = ({ H, W, phone }: Plan): Prop[] =>
   phone
     ? [
-        { src: "kaleng", x: W * 0.86, foot: H * 0.95, h: H * 0.09, z: 45, late: 8 },
-        { src: "botol", x: W * 0.71, foot: H * 0.95, h: H * 0.07, z: 45, late: 5 },
+        { src: props.tin, x: W * 0.86, foot: H * 0.95, h: H * 0.09, z: 45, late: 8 },
+        { src: props.bottles, x: W * 0.71, foot: H * 0.95, h: H * 0.07, z: 45, late: 5 },
       ]
     : [
-        { src: "kaleng", x: W * 0.465, foot: H * 0.935, h: H * 0.23, z: 45, sway: 8, late: 4 },
-        { src: "botol", x: W * 0.395, foot: H * 0.94, h: H * 0.18, z: 46, sway: 12, late: 2 },
+        { src: props.tin, x: W * 0.465, foot: H * 0.935, h: H * 0.23, z: 45, sway: 8, late: 4 },
+        { src: props.bottles, x: W * 0.395, foot: H * 0.94, h: H * 0.18, z: 46, sway: 12, late: 2 },
       ];
 
 /** Where strip i of the photos hangs, and how large its photos are. */
@@ -40,7 +43,7 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
     act = w.act(V.soto - 6, V.jungle + 100),
     paper = createPaper(w, act);
   const clock = w.between(V.soto - 2, V.jungle + 90),
-    ids = SECTIONS.purwokerto;
+    ids = section.photos;
   /** The shock of the landing goes out from the wheel, and wakes the paper that it passes. */
   const shock = (v: number, x: number, y: number, late: number, len: number) => {
     const t = V.soto + 12 + (Math.hypot(x - plan.W / 2, (y - plan.H) * 0.6) / plan.W) * 34 + late;
@@ -48,13 +51,14 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
   };
 
   const backdrop = act.make("sheet soto", `<div class="still"><div class="counter"></div></div>`);
+  put(backdrop, { "--ground": cssColor(section.ground.color) });
   engine.derive(backdrop, [clock], (p) => {
     const up = wake(seg(p.v!, V.soto, V.soto + 24));
     return { z: 40, perspective: plan.H * 1.6, rotateX: up.rotateX!, opacity: up.opacity! };
   });
   const letters = paper.letters(
     () => words.soto,
-    COLOR.red,
+    COLOR[section.wordColor],
     [clock, orb],
     (l, i, _n, p, o) => {
       const v = p.v!,
@@ -156,10 +160,10 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
     say(
       w,
       "say-pwt",
-      { title: i ? "Purwokerto" : "Banjarnegara", text: story.caption(id) },
+      { title: i ? section.place : "Banjarnegara", text: story.caption(id) },
       V.tell + 2 + i * V.turn,
       V.tell - 8 + (i + 1) * V.turn,
-      COLOR.ink,
+      COLOR[section.textColor],
     ),
   );
 
@@ -167,7 +171,7 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
     ids,
     from: V.renteng,
     to: V.jungle + 98,
-    ground: { color: "lime", print: "dark" },
+    ground: section.ground,
     print: { kind: "paper", act, width: () => strip(plan, 0).w * (plan.phone ? 1.5 : 1.13) },
     grip: { kind: "pull", over: 49 },
     /** Two photos to a strip, folded up over each other. The strip drops open and swings. */

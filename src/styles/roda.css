@@ -4,6 +4,9 @@
   box-sizing: border-box;
 }
 html {
+  /* Printed on the road and on the pavement, in the ride and in the plain story. */
+  --marks: repeating-linear-gradient(90deg, var(--yellow) 0 70px, transparent 70px 130px);
+  --studs: radial-gradient(circle, #b98a12 0 26%, transparent 28%);
   background: var(--yellow);
   color: var(--ink);
   font-family: "Gabarito Variable", system-ui, sans-serif;
@@ -112,6 +115,10 @@ html[data-showing="moving"] #start {
   visibility: hidden;
 }
 
+/* --ground is the colour of the section, from src/roda/sections.ts. */
+:is(.sheet, .iris, .tile) {
+  background: var(--ground);
+}
 .sheet {
   width: calc(100% + 40px);
   height: 100%;
@@ -129,24 +136,13 @@ html[data-showing="moving"] #start {
   inset: 0;
   will-change: transform;
 }
-.sheet.coral {
-  background: var(--coral);
-}
-.sheet.night {
-  background: var(--night);
-}
 .sheet.market {
-  background: var(--sky);
   height: calc(100% + 40px);
   width: 100%;
 }
 .sheet.soto {
-  background: var(--lime);
   width: 100%;
   transform-origin: 50% 100%;
-}
-.sheet.jungle {
-  background: var(--jungle);
 }
 .lip {
   position: absolute;
@@ -221,7 +217,7 @@ html[data-showing="moving"] #start {
     linear-gradient(var(--cream) 0 0) 0 0 / 100% 7px no-repeat,
     radial-gradient(60px 14px at 30% 40%, rgba(255, 255, 255, 0.2), transparent) 0 0 / 190px 60px,
     radial-gradient(90px 10px at 70% 60%, rgba(0, 40, 20, 0.25), transparent) 40px 10px / 230px 74px,
-    #1f8a5b;
+    var(--counter);
 }
 .rod {
   height: 14px;
@@ -235,7 +231,6 @@ html[data-showing="moving"] #start {
   inset: 0;
   width: 100%;
   height: 100%;
-  background: var(--pink);
   -webkit-mask: radial-gradient(
     circle at calc(var(--hx) * 1px) calc(var(--hy) * 1px),
     transparent calc(var(--hr) * 1px),
@@ -257,9 +252,9 @@ html[data-showing="moving"] #start {
   height: 100%;
 }
 .tile {
-  background: var(--blue);
   backface-visibility: hidden;
 }
+/* A shade darker than its ground, --blue. */
 .tile.odd {
   background: #2536e2;
 }
@@ -350,7 +345,7 @@ html[data-showing="moving"] #start {
   right: 0;
   top: calc(100svh * 0.062);
   height: 7px;
-  background: repeating-linear-gradient(90deg, var(--yellow) 0 70px, transparent 70px 130px);
+  background: var(--marks);
 }
 .pave {
   position: absolute;
@@ -358,7 +353,7 @@ html[data-showing="moving"] #start {
   right: 0;
   top: calc(100svh * 0.9);
   bottom: 0;
-  background: #042628;
+  background: var(--pave);
 }
 .pave::after {
   content: "";
@@ -368,7 +363,7 @@ html[data-showing="moving"] #start {
   top: calc(100svh * 0.028);
   height: calc(100svh * 0.026);
   background:
-    radial-gradient(circle at 50% 50%, #b98a12 0 26%, transparent 28%) 0 0 / 14px 14px,
+    var(--studs) 0 0 / 14px 14px,
     var(--yolk);
 }
 
@@ -434,7 +429,7 @@ html[data-showing="moving"] #start {
 .cloth {
   border-radius: 50%;
   background: #0d5a58;
-  box-shadow: 0 10px 0 #042628;
+  box-shadow: 0 10px 0 var(--pave);
 }
 .cloth .lying {
   aspect-ratio: 1;

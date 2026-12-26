@@ -4,8 +4,8 @@ import { Group } from "three";
 import { giveWay, out, type Pose, seg, spring, wake } from "../curves";
 import { thrown } from "../grounds";
 import { createPaper, put, say } from "../paper";
-import { STOPS } from "../plan";
 import type { Round } from "../round";
+import { STOPS, TITLE, wordOf } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import { Ghost } from "../movers";
@@ -18,7 +18,7 @@ export function title(w: World, { orb }: Round) {
   const wakes = engine.element(new Ghost("title"), { u: 0 });
   const letters = createPaper(w, act).letters(
     () => words.roda,
-    COLOR.ink,
+    COLOR[TITLE.wordColor],
     [w.between(0, V.gone + 40), orb, wakes],
     (l, i, _n, p, o, s) => {
       const v = p.v!;
@@ -55,7 +55,7 @@ export function title(w: World, { orb }: Round) {
     },
     -1,
     V.rev + 20,
-    COLOR.ink,
+    COLOR[TITLE.textColor],
   );
   return () => {
     wakes.run((t) => (t > 1500 ? null : { u: t / 1300 }), {}, { at: engine.time().current + 120 });
@@ -72,7 +72,7 @@ export function list(w: World, { orb, copy }: Round) {
   const clock = w.between(V.list - 4, V.coral + 80);
   STOPS.forEach((stop, r) => {
     const word = () => words.list[r]!;
-    const letters = paper.letters(word, COLOR.ink, [clock, orb], (l, i, _n, p, o) => {
+    const letters = paper.letters(word, COLOR[TITLE.wordColor], [clock, orb], (l, i, _n, p, o) => {
       const v = p.v!,
         c = plan.column[r]!,
         side = Math.sign(l.x - c.x);
@@ -108,8 +108,8 @@ export function list(w: World, { orb, copy }: Round) {
     });
 
     // What stays in each O once the wheel has been through it.
-    const own = stop.text.slice(0, stop.o).split("O").length - 1; // the O that the wheel falls through
-    stop.in.forEach((name, k) => {
+    const own = wordOf(stop).slice(0, stop.column).split("O").length - 1; // the O that the wheel falls through
+    stop.rounds.forEach((name, k) => {
       const holder = new Group(),
         inner = copy(name);
       if (name === "soto" && k === 1) inner.rotation.z = 2.4; // the second bowl is not the same as the first

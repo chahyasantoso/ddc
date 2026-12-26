@@ -1,5 +1,5 @@
 /* The plain story of RODA: the same paper, letters and colours, but nothing moves. It has to work in any browser, so the newer units have an
-   older one before them. The colours with a name come from src/roda/theme.ts, --ground, --word and --text from the section. */
+   older one before them. The colours with a name come from src/roda/theme.ts, --ground, --word and --text from src/roda/sections.ts. */
 #story {
   --edge: max(4vw, 16px);
   overflow: hidden; /* leaning prints may reach over the edge */
@@ -56,7 +56,6 @@ html:is([data-showing="loading"], [data-showing="moving"]) #story img {
 }
 
 #story header {
-  --word: var(--ink);
   padding: 76px var(--edge) 56px;
 }
 #story .about {
@@ -210,7 +209,7 @@ html:is([data-showing="loading"], [data-showing="moving"]) #story img {
 }
 #surabaya .standing::before {
   background:
-    repeating-linear-gradient(90deg, var(--yellow) 0 70px, transparent 70px 130px) 0 24px / 100% 7px no-repeat,
+    var(--marks) 0 24px / 100% 7px no-repeat,
     var(--ink);
 }
 #surabaya .rider {
@@ -222,9 +221,9 @@ html:is([data-showing="loading"], [data-showing="moving"]) #story img {
 }
 #nganjuk .standing::before {
   background:
-    radial-gradient(circle, #b98a12 0 26%, transparent 28%) 0 8px / 14px 14px repeat-x,
+    var(--studs) 0 8px / 14px 14px repeat-x,
     linear-gradient(var(--yolk) 0 0) 0 8px / 100% 14px no-repeat,
-    #042628;
+    var(--pave);
 }
 #wonosobo .standing {
   --floor: 40px;
@@ -241,7 +240,7 @@ html:is([data-showing="loading"], [data-showing="moving"]) #story img {
 #purwokerto .standing::before {
   background:
     linear-gradient(var(--cream) 0 0) 0 0 / 100% 7px no-repeat,
-    #1f8a5b;
+    var(--counter);
 }
 #gomblang .standing > * {
   margin: 0 -10px; /* a thicket */
