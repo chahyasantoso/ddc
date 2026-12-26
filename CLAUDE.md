@@ -27,7 +27,7 @@ What that means here:
 ## Never
 
 - Run `db/schema.sql` against the live database. It drops the stops and photos.
-- Drop or rename a column that the live site still reads. Previews share its database, so that has to wait for the release (`src/lib/server/tidy.ts`).
+- Drop or rename a column that the live site still reads. Previews share its database, so that has to wait for the release (see DEVELOPMENT_LEARNINGS.md).
 - Commit the ride photos, or private details about anyone.
 - Alter people in photos, or show a real number plate.
 - Merge, or change live data, without chahya's word. A preview deployment uses the live database too.

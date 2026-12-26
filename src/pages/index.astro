@@ -10,6 +10,8 @@ import { COLOR, colorVariables } from '../roda/theme';
 import { V } from '../roda/timeline';
 
 const stops = await loadStops();
+// Without photos there is no story. Whoever checks the site or searches it should not take that for the page.
+if (!stops.length) Astro.response.status = 503;
 const title = 'RODA, cerita foto naik Vario dari Surabaya ke Bandung';
 const about = 'Naik Vario lawas dari Surabaya ke Bandung untuk Dicoding Developer Conference, lewat Nganjuk, Wonosobo, Purwokerto, Curug Gomblang, dan Tasikmalaya.';
 // A closing tag inside a caption must not end the data's own script tag.

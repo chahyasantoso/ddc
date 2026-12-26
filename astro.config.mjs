@@ -18,8 +18,6 @@ export default defineConfig({
   },
 
   vite: {
-    // Whether this is the build of the live site. Previews share its database.
-    define: { __LIVE_BUILD__: JSON.stringify(process.env.CF_PAGES_BRANCH === 'master') },
     plugins: [tailwindcss()],
     server: {
       watch: {

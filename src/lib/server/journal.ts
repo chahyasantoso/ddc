@@ -6,7 +6,6 @@ import type { AiChange, PhotoChange, StopInput } from '../changes';
 import type { Checkpoint, CheckpointWithPhotos, Photo } from '../db';
 import { getDB, type D1PreparedStatement } from '../db-client';
 import type { NewPhoto } from './input';
-import { tidyOnce } from './tidy';
 
 const query = async (sql: string, ...values: unknown[]): Promise<D1PreparedStatement> => (await getDB(env)).prepare(sql).bind(...values);
 const all = async <T>(sql: string): Promise<T[]> => (await (await getDB(env)).prepare(sql).all<T>()).results;
@@ -26,7 +25,6 @@ const known = (photo: Photo): Photo => ({ ...photo, section: isSectionName(photo
 
 /** The stops in the order of the ride, each with its photos in their order. */
 export async function listStops(): Promise<CheckpointWithPhotos[]> {
-  await tidyOnce(await getDB(env));
   const [stops, photos] = await Promise.all([
     all<Checkpoint>(`SELECT ${STOP} FROM checkpoints ORDER BY id`),
     all<Photo>(`SELECT ${PHOTO} FROM photos ORDER BY checkpoint_id, "order", id`),
