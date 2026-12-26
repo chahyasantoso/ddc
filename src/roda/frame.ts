@@ -17,7 +17,7 @@ const DARK = [
 ] as const;
 
 export function createFrame(w: World) {
-  const { engine, page, smooth, pace, stage, plan } = w;
+  const { engine, page, smooth, pace, stage, plan, off } = w;
   engine.derive(w.gl, [page], (p) => ({ z: CANVAS_LEVELS.findLast(({ from }) => p.v! > from)!.z }));
   const mark = document.querySelector<HTMLElement>("#mark")!;
   engine.watch(smooth, (n) => {
@@ -37,9 +37,9 @@ export function createFrame(w: World) {
     () => {
       if (sameSize()) place = pace.value.current;
     },
-    { passive: true },
+    { passive: true, signal: off },
   );
-  addEventListener("resize", () => {
+  const refit = () => {
     if (sameSize()) {
       w.resize();
     } else {
@@ -49,5 +49,6 @@ export function createFrame(w: World) {
       pace.jump(place);
     }
     engine.draw();
-  });
+  };
+  addEventListener("resize", refit, { signal: off });
 }

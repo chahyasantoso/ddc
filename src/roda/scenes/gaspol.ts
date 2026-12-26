@@ -1,6 +1,7 @@
 /** GASPOL, Surabaya. The wheel rolls the street in, and the rider stands up out of a photo. */
 import { mix } from "gerak/moves";
 import { out, seg, wake } from "../curves";
+import { RIDER, riderIn } from "../cuts";
 import type { PhotoScene } from "../gallery";
 import { hidden, pose } from "../gallery";
 import { inWake, swept, thrown } from "../grounds";
@@ -12,8 +13,6 @@ import { SECTIONS } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import type { World } from "../world";
-
-const RIDER = { photo: 10, crop: "c_crop,x_214,y_461,w_452,h_511", shape: 452 / 511 };
 
 const street = ({ H, W, phone, ground }: Plan): Prop[] => {
   const f = ground - H * 0.035;
@@ -75,7 +74,7 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
     doll = act.make("doll", rider ? `<i class="edge"></i><i class="me"></i>` : "");
   if (rider)
     doll.querySelector<HTMLElement>(".me")!.style.backgroundImage =
-      `url(${JSON.stringify(rider.url.replace("/upload/", `/upload/${RIDER.crop}/f_auto,q_auto/`))})`;
+      `url(${JSON.stringify(riderIn(rider.url) ?? rider.url)})`;
   const dollX = () => plan.W * (plan.phone ? 0.37 : 0.455);
   w.fit(() => {
     const h = plan.H * (plan.phone ? 0.37 : 0.56),

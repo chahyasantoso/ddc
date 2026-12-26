@@ -17,6 +17,7 @@ import { list, title } from "./scenes/opening";
 import { ring } from "./scenes/ring";
 import { soto } from "./scenes/soto";
 import { wonosobo } from "./scenes/wonosobo";
+import { isLoading, show } from "./showing";
 import { readStory } from "./story";
 import { createTurn } from "./turn";
 import { createWorld } from "./world";
@@ -37,10 +38,10 @@ async function loadFace(): Promise<Face> {
   };
 }
 
-async function start() {
+async function start(off: AbortSignal) {
   const story = readStory(document.querySelector("#data")!.textContent!);
   if (!story.photos.length) throw new Error("There are no photos to ride with.");
-  const world = createWorld(story, await loadFace());
+  const world = createWorld(story, await loadFace(), off);
   const turn = createTurn(world);
   const round = await createRound(world, turn);
 
@@ -55,14 +56,17 @@ async function start() {
   if (new URLSearchParams(location.search).has("atur")) (await import("./tuning")).showTuning(world.pace.feel);
 
   await round.warm();
-  document.documentElement.classList.add("ready");
+  if (!isLoading()) throw new Error("The plain story shows already.");
+  show("moving");
   round.arrive();
   wakeTitle();
 }
 
+const off = new AbortController();
 ready(
-  start().catch((e) => {
+  start(off.signal).catch((e) => {
     console.error(e);
-    document.documentElement.classList.add("ready", "failed"); // the plain story shows instead
+    off.abort();
+    show("stuck");
   }),
 );

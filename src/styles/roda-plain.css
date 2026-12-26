@@ -1,0 +1,300 @@
+/* The plain story of RODA: the same paper, letters and colours, but nothing moves. It has to work in any browser, so the newer units have an
+   older one before them. The colours with a name come from src/roda/theme.ts, --ground, --word and --text from the section. */
+#story {
+  --edge: max(4vw, 16px);
+  overflow: hidden; /* leaning prints may reach over the edge */
+}
+/* Under the ride it is there for screen readers only, and its pictures would hold up the ride's own. */
+html:is([data-showing="loading"], [data-showing="moving"]) #story {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+html:is([data-showing="loading"], [data-showing="moving"]) #story img {
+  display: none;
+}
+
+#story :is(h1, h2, p, figure) {
+  margin: 0;
+}
+#story .spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#story a {
+  color: inherit;
+}
+#story a:focus-visible {
+  outline: 3px solid;
+  outline-offset: 4px;
+}
+
+/* --wide and --row are how wide the whole word and one of its rows are for a font size of 1, so each fills the page from edge to edge. */
+.word {
+  display: flex;
+  font: 400 1px/0.87 "Bowlby One";
+  font-size: calc((100vw - 2 * var(--edge) - 16px) / var(--wide));
+  font-size: min(calc((100vw - 2 * var(--edge) - 16px) / var(--wide)), 52vh);
+  color: var(--word);
+  white-space: nowrap;
+}
+.word > span {
+  font-kerning: none;
+  letter-spacing: -0.012em;
+}
+.word img {
+  width: 0.7875em;
+  height: 0.7875em;
+  margin: 0 0.024em;
+  vertical-align: -0.019em;
+  border-radius: 50%;
+  filter: drop-shadow(0 0.025em 0.03em rgba(14, 10, 6, 0.4));
+}
+
+#story header {
+  --word: var(--ink);
+  padding: 76px var(--edge) 56px;
+}
+#story .about {
+  max-width: 24em;
+  margin-top: 28px;
+  font-size: 21px;
+  line-height: 1.36;
+  font-weight: 500;
+}
+#stuck {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  max-width: 560px;
+  margin-top: 28px !important;
+  padding: 14px 14px 14px 18px;
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: 0 6px 14px rgba(20, 12, 4, 0.2);
+  font-size: 17px;
+  line-height: 1.36;
+  font-weight: 500;
+}
+#stuck a,
+#story footer a {
+  flex: none;
+  padding: 0 22px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--yellow);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 46px;
+  text-decoration: none;
+}
+#story nav {
+  display: grid;
+  gap: 4px;
+  margin-top: 48px;
+}
+#story nav a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  text-decoration: none;
+}
+#story nav .word {
+  font-size: 34px;
+  font-size: clamp(34px, 5.2vw, 60px);
+}
+.place {
+  flex: none;
+  width: 8.2em;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#story section {
+  position: relative;
+  padding: 72px var(--edge) 0;
+  background: var(--ground);
+  color: var(--text);
+}
+#story h2 {
+  margin-top: 26px;
+  font: 400 25px/1.2 "Bowlby One";
+}
+.prints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 52px 44px;
+  max-width: 1180px;
+  margin: 34px auto 0;
+}
+.prints figure {
+  width: calc(50% - 22px);
+  max-width: 340px;
+}
+/* The shape of a photo is known only when it is there. Most stand, so the room for one that stands is kept. */
+.prints img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto 3 / 4;
+  padding: 4.23%;
+  background:
+    linear-gradient(#d9cdb4 0 0) content-box,
+    var(--paper);
+  box-shadow: 0 13px 24px rgba(20, 12, 4, 0.26);
+  color: var(--ink);
+  transform: rotate(-1.6deg);
+}
+.prints figure:nth-child(3n + 2) img {
+  transform: rotate(1.3deg);
+}
+.prints figure:nth-child(3n) img {
+  transform: rotate(-0.6deg);
+}
+.prints figcaption {
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.42;
+  font-weight: 500;
+}
+
+/* What stands at the foot of a section, on the ground of the next. */
+.standing {
+  --strip: 34vw;
+  --strip: min(34vw, 300px);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: calc(var(--strip) + var(--floor, 0px));
+  margin: 56px calc(var(--edge) * -1) 0;
+  padding: 0 var(--edge) var(--floor, 0px);
+  overflow: hidden;
+}
+.standing > * {
+  position: relative;
+  flex: none;
+  height: calc(var(--strip) * var(--tall));
+}
+.standing .flip {
+  transform: scaleX(-1);
+}
+.standing::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--floor, 0px);
+}
+/* Chahya, cut out of a photo by an outline, with the white edge of a sticker. */
+.rider {
+  background: url(/roda/chahya-tepi.webp) 0 0 / 100% 100%;
+}
+.rider img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask: url(/roda/chahya-potong.webp) 0 0 / 100% 100%;
+  mask: url(/roda/chahya-potong.webp) 0 0 / 100% 100%;
+}
+#surabaya .standing {
+  --floor: 54px;
+}
+#surabaya .standing::before {
+  background:
+    repeating-linear-gradient(90deg, var(--yellow) 0 70px, transparent 70px 130px) 0 24px / 100% 7px no-repeat,
+    var(--ink);
+}
+#surabaya .rider {
+  bottom: -14px;
+}
+#nganjuk .standing {
+  --floor: 34px;
+  justify-content: center;
+}
+#nganjuk .standing::before {
+  background:
+    radial-gradient(circle, #b98a12 0 26%, transparent 28%) 0 8px / 14px 14px repeat-x,
+    linear-gradient(var(--yolk) 0 0) 0 8px / 100% 14px no-repeat,
+    #042628;
+}
+#wonosobo .standing {
+  --floor: 40px;
+  justify-content: space-around;
+}
+#wonosobo .standing::before {
+  background: url(/roda/sawah.webp) 0 0 / auto 100% repeat-x;
+}
+#purwokerto .standing {
+  --floor: 46px;
+  justify-content: center;
+  gap: 18px;
+}
+#purwokerto .standing::before {
+  background:
+    linear-gradient(var(--cream) 0 0) 0 0 / 100% 7px no-repeat,
+    #1f8a5b;
+}
+#gomblang .standing > * {
+  margin: 0 -10px; /* a thicket */
+}
+#tasikmalaya .standing > * {
+  margin-bottom: calc(var(--strip) * var(--tall) * -0.42);
+}
+#bandung .standing {
+  height: 130px;
+}
+#bandung .standing::before {
+  height: 130px;
+  background: url(/roda/kursi.webp) 50% 0 / 120px 130px repeat-x;
+}
+
+#story footer {
+  padding: 56px var(--edge) 72px;
+  text-align: center;
+}
+#story footer a {
+  display: inline-block;
+}
+
+@media (max-width: 700px) {
+  .prints figure {
+    width: 100%;
+    max-width: 440px;
+  }
+  .prints img {
+    width: 82vw;
+    max-width: 380px;
+  }
+  /* The prints hang left and right of the middle by turns. */
+  .prints figure:nth-child(even) img {
+    margin-left: auto;
+  }
+}
+/* A phone: each row of a word fills the page by itself. */
+@media (max-aspect-ratio: 9/10) {
+  .word {
+    display: block;
+    font-size: inherit;
+  }
+  .word > span {
+    display: block;
+    font-size: calc((100vw - 2 * var(--edge)) / var(--row));
+  }
+  #story nav .word > span {
+    font-size: inherit;
+  }
+  #bandung .standing,
+  #bandung .standing::before {
+    height: 84px;
+    background-size: 78px 84px;
+  }
+}

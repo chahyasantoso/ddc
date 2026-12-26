@@ -44,13 +44,13 @@ export interface Words {
 
 /** The list of stops: the word, which of its letters stands in the column of Os, and what stays in its Os. */
 export const STOPS = [
-  { text: "GASPOL", o: 4, place: "Surabaya", in: ["roda"] },
-  { text: "NASGOR", o: 4, place: "Nganjuk", in: ["nasgor"] },
-  { text: "WONOSOBO", o: 3, place: "Wonosobo", in: ["kol", "tomat", "rawit", "cabai"] },
-  { text: "SOTO", o: 1, place: "Purwokerto", in: ["soto", "soto"] },
-  { text: "GOMBLANG", o: 1, place: "Curug Gomblang", in: ["ban"] },
-  { text: "BASO", o: 3, place: "Tasikmalaya", in: ["baso"] },
-  { text: "NGODING", o: 2, place: "Bandung", in: ["tunggu"] },
+  { section: "surabaya", text: "GASPOL", o: 4, place: "Surabaya", in: ["roda"] },
+  { section: "nganjuk", text: "NASGOR", o: 4, place: "Nganjuk", in: ["nasgor"] },
+  { section: "wonosobo", text: "WONOSOBO", o: 3, place: "Wonosobo", in: ["kol", "tomat", "rawit", "cabai"] },
+  { section: "purwokerto", text: "SOTO", o: 1, place: "Purwokerto", in: ["soto", "soto"] },
+  { section: "gomblang", text: "GOMBLANG", o: 1, place: "Curug Gomblang", in: ["ban"] },
+  { section: "tasikmalaya", text: "BASO", o: 3, place: "Tasikmalaya", in: ["baso"] },
+  { section: "bandung", text: "NGODING", o: 2, place: "Bandung", in: ["tunggu"] },
 ] as const;
 
 /** Below this width for each px of height the page is laid out for a phone. */

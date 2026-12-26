@@ -23,19 +23,36 @@ Each layer only knows the ones above it.
 
 | Layer | Files | What it holds |
 |---|---|---|
-| Data | `load.ts` `theme.ts` `sections.ts` `captions.ts` `pictures.ts` `story.ts` | Colours, which section shows which photo, the photos and captions from the database, which copy of a picture to ask for |
+| Data | `load.ts` `theme.ts` `sections.ts` `captions.ts` `pictures.ts` `props.ts` `cuts.ts` `story.ts` | Colours, which section shows which photo, the photos and captions from the database, which copy of a picture to ask for, the paper props, and what is cut out of the photos |
 | Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
 | Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` `album/sheet.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop, a sheet in the wind |
 | World | `movers.ts` `acts.ts` `hold.ts` `pace.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, how fast a finger may scroll the story, and the one gerak engine with its writers and the scroll |
 | Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all 48 photos |
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, the place of each, and the ground they lie on when opened |
-| Page | `look.ts` `album/album.ts` `frame.ts` `main.ts` | Tapping, the gallery, what goes round the story, and the one place where all parts are put together |
+| Page | `look.ts` `album/album.ts` `frame.ts` `showing.ts` `main.ts` | Tapping, the gallery, what goes round the story, whether the ride or the plain story shows, and the one place where all parts are put together |
+| Plain story | `plain/chapters.ts` `plain/Story.astro` `plain/Word.astro` | The ride as a still page, made on the server from the same data. It uses the first two layers only |
 
 `album/` is what opens when a photo is tapped: `wind.ts` is the geometry of paper that bends, `sheet.ts` draws it, `flight.ts` is the way from the page to the pile and back, and `album.ts` is the pile of prints itself. It draws the flight on a canvas of its own (`air` in `world.ts`), which has no size while the gallery is closed.
 
 `never.ts` has `assertNever`, the end of every switch over a union.
 
-Looks and stacking order are in `src/styles/roda.css`, those of the gallery in `roda-album.css`. The paper props are drawn by `assets-src/roda/props.mjs` into `public/roda/`. `assets-src/roda/cut.py` cuts the rider out of photo 10 and saves only the outline, never the photo.
+Looks and stacking order are in `src/styles/roda.css`, those of the gallery in `roda-album.css`, those of the plain story in `roda-plain.css`. The paper props are drawn by `assets-src/roda/props.mjs` into `public/roda/`. `assets-src/roda/cut.py` cuts the rider out of photo 10 and saves only the outline, never the photo.
+
+## When the ride can't start
+
+The plain story is always in the page, and it shows unless a script says otherwise. So a visitor without JavaScript needs nothing special. `data-showing` on `<html>` says what is on:
+
+| `data-showing` | The visitor sees | Set by |
+|---|---|---|
+| none | The plain story | Nobody: no JavaScript, or a browser that can't draw the ride |
+| `loading` | "Pompa ban dulu…", and after 9 seconds a link to the plain story | The first script in `index.astro` |
+| `moving` | The ride | `main.ts`, once everything is there |
+| `stuck` | The plain story with "Coba lagi" | The first script when a file does not arrive, `main.ts` when the ride fails, or `/?polos` |
+
+- That first script and the few lines of CSS after it stand in the page itself, because any file may be the one that does not arrive. They also have to be readable for old browsers.
+- After `stuck` the ride must leave the page alone. What listens to the scroll or the window takes the signal `off` of the world.
+- A photo that no scene has shows with the next one of its stop. A stop that no scene has gets a section with only its name.
+- The wheel, the tube and the spinner are stills of the 3D ones: `assets-src/roda/rounds.mjs`. The dishes come from the photo host (`dishIn` in `cuts.ts`), so no part of a photo is in the repository.
 
 ## Adding a scene
 
@@ -44,7 +61,7 @@ Looks and stacking order are in `src/styles/roda.css`, those of the gallery in `
 3. Set its word in `plan.ts`, and add it to `STOPS` for the list.
 4. Add a leg to `LEGS` in `route.ts` and say what the wheel does there. The compiler asks for the missing case.
 5. Write `scenes/<name>.ts`: ground, letters, props, captions, and where photo `k` is at the moment `m`. With a `grip`, its photos can be pulled: letters and props then give way by themselves, anything else asks `brushed` (`hold.ts`).
-6. Add it to the list in `main.ts`.
+6. Add it to the list in `main.ts`, and to `LOOKS` in `plain/chapters.ts` for the plain story.
 7. Go through the list at the end of DESIGN.md.
 
 ## What a phone can hold
@@ -60,6 +77,7 @@ A phone's browser has little memory for drawings, and leaves out what does not f
 ## Working on it
 
 - In dev, `window.roda.V` has the timeline. `/?frames` shows gerak's frame recorder.
+- `/?polos` shows the plain story. Run Lighthouse on that one: on `/` it takes the loading screen for the page.
 - `/?atur` shows sliders for how the scroll feels under a finger (`tuning.ts`). They change only the page that is open. The numbers for everyone are `FEEL` in `pace.ts`.
 - The photos are asked for by their id in the live database. The sample data has other ids, so most places stay empty with it.
 - `captions.ts` holds approved captions that the database does not have yet. Remove it once it does.

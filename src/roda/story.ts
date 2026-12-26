@@ -8,9 +8,14 @@ export interface Photo {
   readonly caption: string;
   readonly stop: string;
 }
+export interface Shot {
+  id: number;
+  url: string;
+  caption: string;
+}
 export interface Stop {
   name: string;
-  shots: { id: number; url: string; caption: string }[];
+  shots: Shot[];
 }
 
 export interface Story {

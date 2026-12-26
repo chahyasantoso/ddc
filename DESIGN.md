@@ -126,8 +126,22 @@ A visitor can play with the photos. It's an extra to find, never something the s
 ## For everyone
 
 - With reduced motion set, the scroll still tells the story, but nothing moves by itself.
-- Without WebGL, or if RODA fails to start, the plain story shows: every photo with its caption, in order. Screen readers get that one too.
+- Without JavaScript or WebGL, or if RODA fails to start, the plain story shows: every photo with its caption, in order. Screen readers get that one too.
 - Everything that works by touch works by mouse and by keyboard: arrows, Enter, Escape. Pulling a photo about is the exception, as it shows nothing that you would miss.
+
+### The plain story
+
+The same ride as one ordinary, still page. `/?polos` shows it. All of the above holds there too, with these differences:
+
+- One section for each stop, in the colours of its scene. GOMBLANG and BYUR! are one, on `jungle`.
+- The word goes from edge to edge, with a still of its round thing in each O. Dishes come out of the ride's photos, as in the scenes.
+- Every photo is a flat print, leaning a little, with its caption under it.
+- The scene's paper props stand in one row at the foot of the section, on the ground of the next.
+- Nothing moves.
+- Whoever gets it because RODA couldn't start reads that in one line, with "Coba lagi" beside it. Without JavaScript that line stays away, since trying again wouldn't help.
+- Nobody waits without a way out: after 9 seconds the loading screen offers "Lihat fotonya dulu".
+
+A change to a scene's colour, word or props has to show in both: `LOOKS` in `src/roda/plain/chapters.ts`.
 
 ## What holds everywhere
 
@@ -150,4 +164,5 @@ Don't bring RODA's scenery into the admin panel. A tool should be calm.
 - [ ] You looked at stills at all four sizes, also halfway through each move and while scrolling back.
 - [ ] No photo is empty, late or cut through a face.
 - [ ] It works with reduced motion, and with 64 MB of graphics memory.
+- [ ] The plain story (`/?polos`) still tells the same.
 - [ ] If you changed a rule, you changed it here.
