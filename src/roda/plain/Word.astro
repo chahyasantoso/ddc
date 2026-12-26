@@ -1,0 +1,28 @@
+---
+/** A word in paper letters from edge to edge, with a picture of the round thing in each O. Only for the eye: the same is said beside it. */
+import { rowWidth } from './chapters';
+
+interface Props {
+  /** The lines that a phone shows. A wide window sets them as one. */
+  rows: readonly string[];
+  /** The pictures in the Os, from left to right. */
+  rounds: readonly string[];
+}
+const { rows, rounds } = Astro.props;
+let o = 0;
+const lines = rows.map((row) => ({
+  wide: rowWidth(row),
+  letters: row.split(/(O)/).map((text) => ({ text, round: text === 'O' ? rounds[o++] : undefined })),
+}));
+const wide = lines.reduce((sum, line) => sum + line.wide, 0);
+---
+
+<span class="word" aria-hidden="true" style={`--wide:${wide.toFixed(3)}`}>
+  {
+    lines.map((line) => (
+      <span style={`--row:${line.wide.toFixed(3)}`}>
+        {line.letters.map(({ text, round }) => (round ? <img src={round} alt="O" width="96" height="96" loading="lazy" /> : text))}
+      </span>
+    ))
+  }
+</span>

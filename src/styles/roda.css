@@ -13,44 +13,9 @@ body {
   margin: 0;
 }
 /* --screens is the length of the ride in hundredths of a screen, from timeline.ts. */
-html.moves body {
+html:is([data-showing="loading"], [data-showing="moving"]) body {
   height: calc(var(--screens) * 1vh);
   height: calc(var(--screens) * 1svh);
-}
-
-/* The plain story: for a browser with no WebGL 2, and for screen readers under the moving one. */
-#story {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 24px;
-}
-#story h1 {
-  font: 400 72px/1 "Bowlby One";
-}
-#story img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-#story figure {
-  margin: 0 0 32px;
-}
-html.moves:not(.failed) #story {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-html.plain #stage,
-html.plain #start,
-html.failed #stage,
-html.failed #start {
-  display: none;
-}
-html.failed body {
-  height: auto;
 }
 
 #stage {
@@ -86,7 +51,7 @@ html.failed body {
   z-index: 158;
 }
 #mark {
-  position: fixed;
+  position: absolute;
   z-index: 200;
   left: calc(max(3vw, 16px) - 12px);
   top: 6px;
@@ -100,6 +65,9 @@ html.failed body {
   color: var(--ink);
   transition: color 0.3s;
 }
+[data-showing="moving"] #mark {
+  position: fixed;
+}
 #mark.pale {
   color: var(--cream);
 }
@@ -108,8 +76,7 @@ html.failed body {
   position: fixed;
   inset: 0;
   z-index: 199;
-  display: grid;
-  place-items: end start;
+  place-content: end start;
   padding: max(3vw, 16px);
   background: var(--yellow);
   transition:
@@ -121,7 +88,26 @@ html.failed body {
   font-size: 20px;
   font-weight: 600;
 }
-html.ready #start {
+/* Whoever waits for long is offered the plain story. */
+#start .slow {
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 500;
+  animation: offer 0.3s 9s backwards;
+}
+#start a {
+  display: inline-block;
+  padding: 12px 0;
+  color: inherit;
+  font-weight: 700;
+}
+@keyframes offer {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+html[data-showing="moving"] #start {
   opacity: 0;
   visibility: hidden;
 }

@@ -1,0 +1,94 @@
+---
+/** The plain story: every photo with its caption, in order, in the colours and words of the ride. It needs no script. Screen readers get it
+ *  under the moving one too. */
+import '../../styles/roda-plain.css';
+import { plain, sized } from '../../ride/text';
+import { RIDER } from '../cuts';
+import { WIDTHS } from '../pictures';
+import { RATIO } from '../props';
+import type { Stop } from '../story';
+import { chaptersOf, createCutter, LOOKS, type Section, type Standing, stopOf } from './chapters';
+import Word from './Word.astro';
+
+interface Props {
+  stops: readonly Stop[];
+}
+const { stops } = Astro.props;
+const chapters = chaptersOf(stops);
+const cutter = createCutter(stops);
+const count = chapters.reduce((sum, { shots }) => sum + shots.length, 0);
+const rounds = (section: Section) => stopOf(section).in.map(cutter.round);
+const numbers = new Map(chapters.flatMap(({ shots }) => shots).map(({ id }, i) => [id, i + 1]));
+
+const colors = (section: Section | undefined) => {
+  const { ground, word, text } = section ? LOOKS[section] : ({ ground: 'yellow', word: 'ink', text: 'ink' } as const);
+  return `--ground:var(--${ground});--word:var(--${word});--text:var(--${text})`;
+};
+/** The copies of a photo that the ride asks for too. */
+const copies = (url: string) =>
+  sized(url, WIDTHS[1]) === url ? undefined : WIDTHS.slice(1, 4).map((w) => `${sized(url, w)} ${w}w`).join(',');
+const size = ({ src, tall }: Standing) => `--tall:${tall};aspect-ratio:${src === 'rider' ? RIDER.shape : RATIO[src]}`;
+---
+
+<main id="story">
+  <header>
+    <h1><span class="spoken">RODA</span><Word rows={['RO', 'DA']} rounds={[cutter.round('roda')]} /></h1>
+    <p class="about">Cerita naik Vario dari Surabaya ke Bandung untuk Dicoding Developer Conference.{count > 0 && ` ${count} foto, satu roda.`}</p>
+    <div id="stuck" role="status" data-nosnippet>
+      Rodanya belum mau jalan{count > 0 && ', tapi ceritanya lengkap di sini'}. <a href="/">Coba lagi</a>
+    </div>
+    {count === 0 && <p class="about">Fotonya belum bisa diambil. Coba buka lagi sebentar lagi.</p>}
+    <nav aria-label="Perhentian">
+      {
+        chapters.map(
+          ({ section, place }) =>
+            section && (
+              <a href={`#${section}`}>
+                <span class="place">{place}</span>
+                <Word rows={[stopOf(section).text]} rounds={rounds(section)} />
+              </a>
+            ),
+        )
+      }
+    </nav>
+  </header>
+  {
+    chapters.map(({ section, place, shots }) => (
+      <section id={section} style={colors(section)}>
+        {section && <Word rows={LOOKS[section].rows} rounds={rounds(section)} />}
+        <h2>{place}</h2>
+        <div class="prints">
+          {shots.map(({ id, url, caption }) => (
+            <figure>
+              <img
+                src={sized(url, WIDTHS[2])}
+                srcset={copies(url)}
+                sizes="(max-width: 700px) 82vw, 340px"
+                alt={`Foto ${numbers.get(id)} dari ${count}, ${place}`}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>{plain(caption)}</figcaption>
+            </figure>
+          ))}
+        </div>
+        {section && (
+          <div class="standing" aria-hidden="true">
+            {LOOKS[section].standing.map((one) =>
+              one.src === 'rider' ? (
+                cutter.rider() && (
+                  <span class="rider" style={size(one)}>
+                    <img src={cutter.rider()} alt="" loading="lazy" />
+                  </span>
+                )
+              ) : (
+                <img src={`/roda/${one.src}.webp`} class:list={{ flip: one.flip }} style={size(one)} alt="" loading="lazy" />
+              ),
+            )}
+          </div>
+        )}
+      </section>
+    ))
+  }
+  {count > 0 && <footer><a href="#story">Dari Surabaya lagi</a></footer>}
+</main>

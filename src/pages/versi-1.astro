@@ -63,7 +63,7 @@ const data = JSON.stringify({ stops }).replace(/</g, '\\u003c');
     <meta property="og:description" content={about} />
     {cover?.url.startsWith('https:') && <meta property="og:image" content={sized(cover.url, 1200)} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <script is:inline>
       // The ride needs WebGL 2; without it, or with ?foto, the page stays the plain photo story below.
       if (!/[?&]foto\b/.test(location.search) && window.WebGL2RenderingContext) document.documentElement.classList.add('ride');

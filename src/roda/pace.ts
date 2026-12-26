@@ -57,7 +57,8 @@ export interface Pace {
   jump(to: number): void;
 }
 
-export function createPace(engine: Pick<Engine<never>, "value" | "cross">): Pace {
+/** `off` gives the scroll back to the page, for when the ride can't go on. */
+export function createPace(engine: Pick<Engine<never>, "value" | "cross">, off: AbortSignal): Pace {
   const scroll = scrollValue(engine);
   const value = engine.value(scroll.value.current);
   const feel: Feel = { ...FEEL };
@@ -119,9 +120,10 @@ export function createPace(engine: Pick<Engine<never>, "value" | "cross">): Pace
     driver = { by: "flick", since: performance.now() };
     waitForQuiet();
   };
-  addEventListener("touchstart", touch, { passive: true });
-  addEventListener("touchend", letGo, { passive: true });
-  addEventListener("touchcancel", letGo, { passive: true });
+  const listening = { passive: true, signal: off };
+  addEventListener("touchstart", touch, listening);
+  addEventListener("touchend", letGo, listening);
+  addEventListener("touchcancel", letGo, listening);
 
   return {
     value,
