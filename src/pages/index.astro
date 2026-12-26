@@ -3,15 +3,15 @@ import '@fontsource/bowlby-one/400.css';
 import '@fontsource-variable/gabarito';
 import '../styles/roda.css';
 import '../styles/roda-album.css';
-import { sized } from '../ride/text';
+import Head from '../roda/Head.astro';
 import { loadStops } from '../roda/load';
+import Story from '../roda/plain/Story.astro';
 import { COLOR, colorVariables } from '../roda/theme';
 import { V } from '../roda/timeline';
 
 const stops = await loadStops();
-const cover = stops[0]?.shots[0]?.url;
-const title = 'DDC — satu roda, dari Surabaya ke Bandung';
-const about = 'Cerita foto naik Vario dari Surabaya ke Bandung untuk Dicoding Developer Conference. Satu roda menggelinding sepanjang jalan dan jadi huruf O di setiap kota.';
+const title = 'RODA, cerita foto naik Vario dari Surabaya ke Bandung';
+const about = 'Naik Vario lawas dari Surabaya ke Bandung untuk Dicoding Developer Conference, lewat Nganjuk, Wonosobo, Purwokerto, Curug Gomblang, dan Tasikmalaya.';
 // A closing tag inside a caption must not end the data's own script tag.
 const data = JSON.stringify({ stops }).replace(/</g, '\\u003c');
 ---
@@ -21,19 +21,31 @@ const data = JSON.stringify({ stops }).replace(/</g, '\\u003c');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={about} />
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={about} />
-    {cover?.startsWith('https:') && <meta property="og:image" content={sized(cover, 1200)} />}
-    <meta name="twitter:card" content="summary_large_image" />
+    <Head title={title} about={about} />
     <meta name="theme-color" content={COLOR.yellow} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <script is:inline>
-      document.documentElement.classList.add(window.WebGL2RenderingContext ? 'moves' : 'plain');
-      history.scrollRestoration = 'manual';
+      // The plain story shows unless this says otherwise. In old words, because old browsers read it too. See src/roda/showing.ts.
+      (function (page) {
+        // A browser that knows `svh` has everything else that the ride is made of.
+        if (!window.WebGL2RenderingContext || !window.CSS || !CSS.supports('height', '1svh')) return;
+        if (/[?&]polos\b/.test(location.search)) return (page.dataset.showing = 'stuck');
+        page.dataset.showing = 'loading';
+        history.scrollRestoration = 'manual';
+        // One of the site's own scripts or styles did not arrive, or could not be read. No other script is sure to be there to notice.
+        addEventListener('error', function (e) {
+          var file = e.target.src || e.target.href || e.filename || '';
+          if (page.dataset.showing === 'loading' && file.indexOf(location.origin + '/_astro/') === 0) page.dataset.showing = 'stuck';
+        }, true);
+      })(document.documentElement);
     </script>
+    <style is:inline>
+      /* Who sees what. It is here because a style sheet may not arrive either. */
+      #stage, #start, #stuck { display: none; }
+      [data-showing='loading'] #stage, [data-showing='moving'] #stage { display: block; }
+      [data-showing='loading'] #start, [data-showing='moving'] #start { display: grid; }
+      [data-showing='stuck'] #stuck { display: flex; }
+    </style>
   </head>
   <body>
     <div id="stage" aria-hidden="true">
@@ -42,28 +54,20 @@ const data = JSON.stringify({ stops }).replace(/</g, '\\u003c');
     </div>
     <div id="probe"></div>
     <a id="mark" href="/">DDC</a>
-    <div id="start" role="status"><p>Pompa ban dulu…</p></div>
-
-    <main id="story">
-      <h1>RODA</h1>
-      <p>Cerita naik Vario dari Surabaya ke Bandung.</p>
-      {
-        stops.map((s) => (
-          <section>
-            <h2>{s.name}</h2>
-            {s.shots.map((p) => (
-              <figure>
-                <img src={sized(p.url, 800)} alt={p.caption.replace(/\*/g, '')} loading="lazy" />
-                <figcaption>{p.caption.replace(/\*/g, '')}</figcaption>
-              </figure>
-            ))}
-          </section>
-        ))
-      }
-    </main>
+    <div id="start" role="status" data-nosnippet>
+      <p>Pompa ban dulu…</p>
+      <p class="slow">Sinyalnya pelan, ya? <a href="/?polos">Lihat fotonya dulu</a></p>
+    </div>
+    <Story stops={stops} />
     <script id="data" type="application/json" is:inline set:html={data} />
     <script>
-      if (document.documentElement.classList.contains('moves')) import('../roda/main');
+      import { isLoading, show } from '../roda/showing';
+
+      if (isLoading())
+        import('../roda/main').catch((e) => {
+          console.error(e);
+          show('stuck');
+        });
     </script>
   </body>
 </html>

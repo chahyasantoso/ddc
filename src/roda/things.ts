@@ -24,6 +24,7 @@ import {
   TorusGeometry,
   Vector2,
 } from "three";
+import type { Cut } from "./cuts";
 
 const TAU = Math.PI * 2;
 const lathe = (points: [number, number][], segments = 128) => {
@@ -204,16 +205,6 @@ export function wheel(): Group {
     bolt.rotation.x = Math.PI / 2;
   }
   return all;
-}
-
-/** Where a round thing lies in a photo: its middle, half axes and turn, in the photo's own pixels. */
-export interface Cut {
-  photo: number;
-  of: [number, number];
-  at: [number, number, number, number, number];
-  shape: "plate" | "bowl" | "basket" | "ball";
-  back: number;
-  glow?: number;
 }
 
 const HEIGHT: Record<Cut["shape"], (r: number) => number> = {

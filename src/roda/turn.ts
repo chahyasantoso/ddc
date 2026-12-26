@@ -26,13 +26,13 @@ export interface Turn {
 export const gust = (v: number, late: number, tug: number) => clamp((v - late) / 46, -1, 1) + tug;
 
 export function createTurn(w: World): Turn {
-  const { engine, plan, scroll } = w;
+  const { engine, plan, pace } = w;
   const count = w.story.photos.length,
     pitch = 360 / count;
   const push = engine.element(new Ghost("push"), { x: 0 });
   const hand = createHand(engine, push, { axis: "x" });
   const late = engine.element(new Ghost("late"), { v: 0 });
-  late.run((n) => ({ v: n * V.end }), {}, { time: engine.smooth(scroll.value, { stiffness: 46, damping: 11 }) });
+  late.run((n) => ({ v: n * V.end }), {}, { time: engine.smooth(pace.value, { stiffness: 46, damping: 11 }) });
   const pull = engine.value(0);
   const tug = engine.element(new Ghost("tug"), { a: 0 });
   tug.run((a) => ({ a }), {}, { time: engine.smooth(pull, { stiffness: 150, damping: 11 }) });

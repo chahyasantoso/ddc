@@ -9,7 +9,6 @@ import {
   obeyReducedMotion,
   pauseWhenHidden,
   routeWriters,
-  scrollValue,
   showFrames,
 } from "gerak/dom";
 import { clamp } from "gerak/moves";
@@ -22,6 +21,7 @@ import { type Drop, drawDrop } from "./drops";
 import { createHold, type Hold } from "./hold";
 import type { Face } from "./lettering";
 import { Ghost, type Mover, type Thing } from "./movers";
+import { createPace, type Pace } from "./pace";
 import { createPlan, type Plan, type Words } from "./plan";
 import { createStage, type Stage } from "./stage";
 import type { Story } from "./story";
@@ -31,6 +31,8 @@ import { V } from "./timeline";
 export const WHEEL_LEVEL = 100;
 
 export interface World {
+  /** Tells when the ride is called off, so that nothing goes on moving the page. */
+  readonly off: AbortSignal;
   readonly stage: HTMLElement;
   readonly gl: HTMLCanvasElement;
   /** The canvas for what flies over the page while a photo opens. The gallery puts it up and sizes it. */
@@ -46,7 +48,8 @@ export interface World {
   /** The scroll as `v`, in hundredths of a screen. It follows the hand smoothly. */
   readonly page: Mover;
   readonly smooth: Signal;
-  readonly scroll: ReturnType<typeof scrollValue>;
+  /** The place in the story that the scroll asks for, never faster than a finger may go. */
+  readonly pace: Pace;
   /** Where the pointer is, from -0.5 to 0.5. It stays 0 on a touch screen. */
   readonly gaze: Mover;
   /** The visitor's hand on the photos, for whatever gives way to it. */
@@ -71,7 +74,7 @@ export interface World {
 
 const find = <T extends HTMLElement>(id: string) => document.querySelector<T>(`#${id}`)!;
 
-export function createWorld(story: Story, face: Face): World {
+export function createWorld(story: Story, face: Face, off: AbortSignal): World {
   const stage = find("stage"),
     probe = find("probe"),
     gl = find<HTMLCanvasElement>("gl"),
@@ -127,15 +130,12 @@ export function createWorld(story: Story, face: Face): World {
   }) as unknown as Engine<Thing>;
   obeyReducedMotion(engine);
   if (recorder) showFrames(recorder);
-  if (import.meta.env.DEV || looking) Object.assign(window, { roda: { engine, V } });
 
   // --- What drives everything -------------------------------------------------------------------------------------------------
   const touch = matchMedia("(pointer: coarse)").matches;
-  const scroll = scrollValue(engine);
-  const smooth = engine.smooth(
-    scroll.value,
-    touch ? { stiffness: 260, damping: 32 } : { stiffness: 95, damping: 19.5 },
-  );
+  const pace = createPace(engine, off);
+  if (import.meta.env.DEV || looking) Object.assign(window, { roda: { engine, V, pace } });
+  const smooth = engine.smooth(pace.value, touch ? { stiffness: 260, damping: 32 } : { stiffness: 95, damping: 19.5 });
   const page = engine.element(new Ghost("page"), { v: 0 });
   page.run((n) => ({ v: n * V.end }), {}, { time: smooth });
 
@@ -178,6 +178,7 @@ export function createWorld(story: Story, face: Face): World {
   resize();
 
   return {
+    off,
     stage,
     gl,
     air,
@@ -190,7 +191,7 @@ export function createWorld(story: Story, face: Face): World {
     engine,
     page,
     smooth,
-    scroll,
+    pace,
     gaze,
     hold: createHold(engine, page, plan),
     resize,

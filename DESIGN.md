@@ -84,6 +84,7 @@ A tap on any photo opens it. It's the same sheet of paper all the way, never a c
 ## Motion
 
 - The scroll is the only timeline. `V` in `timeline.ts` has every moment in hundredths of a screen, and scrolling back plays it backwards.
+- Under a finger the story has a top speed, and a flick dies away soon (`pace.ts`). However hard it is, one flick carries the story about one screen, so no scene is only a flash.
 - Weight comes first. Heavy things ease in and out (`io`), thrown things slow down (`out`), paper springs past its place once (`spring`). Only letters that the wheel has hit may wobble.
 - Things in a group follow each other by 2 to 7 hundredths of a screen, nearest to the wheel first. They never start together.
 - Cards fly along a path that belongs to the place they settle in: a spiral around the plate, a fan out of the bowl, a ring on the water, the rim of the wheel.
@@ -125,8 +126,28 @@ A visitor can play with the photos. It's an extra to find, never something the s
 ## For everyone
 
 - With reduced motion set, the scroll still tells the story, but nothing moves by itself.
-- Without WebGL, or if RODA fails to start, the plain story shows: every photo with its caption, in order. Screen readers get that one too.
+- Without JavaScript or WebGL, or if RODA fails to start, the plain story shows: every photo with its caption, in order. Screen readers get that one too.
 - Everything that works by touch works by mouse and by keyboard: arrows, Enter, Escape. Pulling a photo about is the exception, as it shows nothing that you would miss.
+
+### The plain story
+
+The same ride as one ordinary, still page. `/?polos` shows it. All of the above holds there too, with these differences:
+
+- One section for each stop, in the colours of its scene. GOMBLANG and BYUR! are one, on `jungle`.
+- The word goes from edge to edge, with a still of its round thing in each O. Dishes come out of the ride's photos, as in the scenes.
+- Every photo is a flat print, leaning a little, with its caption under it.
+- The scene's paper props stand in one row at the foot of the section, on the ground of the next.
+- Nothing moves.
+- Whoever gets it because RODA couldn't start reads that in one line, with "Coba lagi" beside it. Without JavaScript that line stays away, since trying again wouldn't help.
+- Nobody waits without a way out: after 9 seconds the loading screen offers "Lihat fotonya dulu".
+
+A change to a scene's colour, word or props has to show in both: `LOOKS` in `src/roda/plain/chapters.ts`.
+
+### In search and in a chat
+
+- The title starts with RODA and says what the page is: a photo story, by Vario, from Surabaya to Bandung. The description names the stops. Both have to read well when cut: about 60 characters for the title, 155 for the description.
+- A shared link shows the word RODA over the road with paper props, never a ride photo, since chat apps crop those and the picture is in the public repository. The site's icon is the wheel on a yellow disc.
+- Only `/` is for search engines. Every other page says `noindex`.
 
 ## What holds everywhere
 
@@ -149,4 +170,5 @@ Don't bring RODA's scenery into the admin panel. A tool should be calm.
 - [ ] You looked at stills at all four sizes, also halfway through each move and while scrolling back.
 - [ ] No photo is empty, late or cut through a face.
 - [ ] It works with reduced motion, and with 64 MB of graphics memory.
+- [ ] The plain story (`/?polos`) still tells the same.
 - [ ] If you changed a rule, you changed it here.

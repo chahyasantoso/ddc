@@ -1,0 +1,50 @@
+---
+/** What search engines and chat apps read about the page. The browser itself needs only the title. */
+interface Props {
+  title: string;
+  about: string;
+}
+const { title, about } = Astro.props;
+const address = new URL('/', Astro.site).href;
+const site = { name: 'DDC', alternateName: 'RODA' };
+const picture = {
+  url: new URL('/roda/bagikan.jpg', Astro.site).href, // made by assets-src/roda/share.mjs
+  width: 1200,
+  height: 630,
+  alt: 'Tulisan RODA dengan roda motor sebagai huruf O, di atas jalan dari Surabaya ke Bandung',
+};
+/** The same in the words of schema.org: https://developers.google.com/search/docs/appearance/structured-data/article */
+const facts = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${address}#site`, url: address, inLanguage: 'id', ...site },
+    {
+      '@type': 'Article',
+      headline: title,
+      description: about,
+      image: picture.url,
+      inLanguage: 'id',
+      mainEntityOfPage: address,
+      isPartOf: { '@id': `${address}#site` },
+      author: { '@type': 'Person', name: 'Chahya', url: address },
+    },
+  ],
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={about} />
+<meta name="robots" content="max-image-preview:large" />
+<link rel="canonical" href={address} />
+<meta property="og:type" content="article" />
+<meta property="og:url" content={address} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content="id_ID" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={about} />
+<meta property="og:image" content={picture.url} />
+<meta property="og:image:width" content={String(picture.width)} />
+<meta property="og:image:height" content={String(picture.height)} />
+<meta property="og:image:alt" content={picture.alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(facts).replace(/</g, '\\u003c')} />

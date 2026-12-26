@@ -3,24 +3,13 @@ import { clamp, mix } from "gerak/moves";
 import { Group, type Object3D } from "three";
 import { sized } from "../ride/text";
 import { out, type Pose, RAD } from "./curves";
+import { type Cut, CUTS, type Dish } from "./cuts";
 import { type Kind, KINDS, orbAt } from "./route";
-import { type Cut, dish, spinner, tube, wheel } from "./things";
+import { dish, spinner, tube, wheel } from "./things";
 import { V } from "./timeline";
 import type { Turn } from "./turn";
 import { Ghost, type Mover } from "./movers";
 import type { World } from "./world";
-
-/** What is cut out of the ride's own photos, by photo id. */
-const CUTS = {
-  nasgor: { photo: 12, of: [810, 1080], at: [629, 774, 174, 88, 8], shape: "plate", back: 0xf4f1ea },
-  soto: { photo: 21, of: [810, 1080], at: [405, 651, 402, 396, 0], shape: "plate", back: 0xc8202f, glow: 1.5 },
-  baso: { photo: 43, of: [810, 1080], at: [423, 675, 372, 290, 3], shape: "bowl", back: 0xf4f6f4, glow: 1.1 },
-  tomat: { photo: 16, of: [810, 1080], at: [606, 593, 87, 49, 8], shape: "basket", back: 0x8d5a3a },
-  cabai: { photo: 16, of: [810, 1080], at: [636, 536, 74, 36, 10], shape: "basket", back: 0x8d5a3a },
-  rawit: { photo: 16, of: [810, 1080], at: [491, 521, 66, 35, 6], shape: "basket", back: 0x8d5a3a },
-  kol: { photo: 16, of: [810, 1080], at: [222, 700, 58, 50, 0], shape: "ball", back: 0xdfe9c0 },
-} satisfies Record<string, Cut>;
-export type Dish = keyof typeof CUTS;
 
 export interface Round {
   /** The wheel's place and turn in the page's px: x, y, r, roll, tiltX, turn, kind, lift, floor and o. */
