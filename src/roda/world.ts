@@ -80,8 +80,8 @@ export function createWorld(story: Story, face: Face, off: AbortSignal): World {
     gl = find<HTMLCanvasElement>("gl"),
     wet = find<HTMLCanvasElement>("wet"),
     air = Object.assign(document.createElement("canvas"), { width: 0, height: 0 });
-  const onTable = story.shownIn("nganjuk").length;
-  const lay = () => createPlan(face, stage.clientWidth, probe.clientHeight, stage.clientHeight, onTable);
+  const photos = { all: story.photos.length, onTable: story.shownIn("nganjuk").length };
+  const lay = () => createPlan(face, stage.clientWidth, probe.clientHeight, stage.clientHeight, photos);
   const { plan, words } = lay();
   const three = createStage(gl);
 

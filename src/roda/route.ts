@@ -441,9 +441,10 @@ export function zoomAt(p: Plan, v: number) {
   const k = p.near ** u;
   return { k, u, x: p.hub.x, y: mix(p.hub.y, p.top + RIM * p.hub.r * k, u) };
 }
-/** The photos stand on the wheel this many hub radii from its middle, and this wide. */
+/** The photos stand on the wheel this many hub radii from its middle. */
 export const RIM = 1.19;
-export const CARD = (TAU * RIM) / 48 / 1.1;
+/** How wide each of `count` photos is on the rim, in hub radii, with a gap between them. Fewer than 48 don't grow. */
+export const cardOnRim = (count: number) => (TAU * RIM) / Math.max(48, count) / 1.1;
 
 // --- The market ------------------------------------------------------------------------------------------------------
 /** What lay in the four Os of WONOSOBO: first in the word, then out on the mat with the other goods. */

@@ -1,8 +1,9 @@
 /** A closer look: a tap on a photo takes it up, wherever it is in the story. */
 import { createAlbum } from "./album/album";
+import { TAU } from "./curves";
 import type { Gallery } from "./gallery";
 import { assertNever } from "../lib/assertNever";
-import { CARD } from "./route";
+import { RIM } from "./route";
 import { V } from "./timeline";
 import type { Turn } from "./turn";
 import type { World } from "./world";
@@ -15,13 +16,15 @@ type Tap =
   | { readonly kind: "open"; readonly photo: number };
 
 export function createLook(w: World, turn: Turn, gallery: Gallery, middle: () => number) {
-  const { stage, plan } = w;
+  const { stage, plan, story } = w;
   const album = createAlbum(w, gallery);
+  /** How far apart two photos stand on the last wheel, in px. */
+  const apart = () => (TAU * RIM * plan.hub.r * plan.near) / story.photos.length;
   const atEnd = () => w.now() > V.nearIn;
 
   const tapAt = (e: MouseEvent): Tap => {
     if (album.isOpen || (e.target as HTMLElement).closest(".album, .again")) return { kind: "none" };
-    const by = atEnd() ? Math.round((e.clientX - plan.W / 2) / (CARD * plan.hub.r * plan.near * 1.1)) : 0;
+    const by = atEnd() ? Math.round((e.clientX - plan.W / 2) / apart()) : 0;
     if (by) return { kind: "turn", by };
     const photo = gallery.photoAt(e.clientX, e.clientY);
     return photo < 0 ? { kind: "none" } : { kind: "open", photo };

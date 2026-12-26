@@ -5,7 +5,7 @@ import { CircleGeometry, Mesh, MeshBasicMaterial } from "three";
 import { io, out, type Pose, RAD, seg, TAU } from "../curves";
 import { hidden, type Moment, type PhotoScene, pose } from "../gallery";
 import { say } from "../paper";
-import { CARD, RIM, spinAt, zoomAt } from "../route";
+import { RIM, spinAt, zoomAt } from "../route";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import type { Turn } from "../turn";
@@ -102,7 +102,7 @@ export function ring(w: World, turn: Turn, last: PhotoScene): Ring {
         deg = ((((i * pitch + spinAt(v) + (v > V.near ? turned : 0)) % 360) + 540) % 360) - 180;
       const a = (deg - 90) * RAD,
         far = RIM * plan.hub.r * z.k,
-        wide = CARD * plan.hub.r * z.k,
+        wide = plan.card * plan.hub.r * z.k,
         x = z.x + Math.cos(a) * far,
         y = z.y + Math.sin(a) * far;
       if (z.u > 0.4 && (x < -wide * 1.5 || x > plan.W + wide * 1.5 || y > plan.H + wide * 2)) return hidden;
