@@ -11,7 +11,7 @@ html:is([data-showing="loading"], [data-showing="moving"]) #story {
   height: 1px;
   clip-path: inset(50%);
 }
-html:is([data-showing="loading"], [data-showing="moving"]) #story img {
+html:is([data-showing="loading"], [data-showing="moving"]) #story :is(img, .standing) {
   display: none;
 }
 

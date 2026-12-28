@@ -1,6 +1,5 @@
 /** The Three.js stage over the paper: one world unit is one CSS px at z = 0. */
 import {
-  AmbientLight,
   CanvasTexture,
   DataTexture,
   DirectionalLight,
@@ -28,12 +27,10 @@ export function createStage(canvas: HTMLCanvasElement) {
   renderer.toneMappingExposure = 1.05;
   const scene = new Scene();
   const camera = new PerspectiveCamera(VIEW, 1, 50, 20000);
-  // 3-point studio lighting so Frame 1 reads crisp and metallic without a synchronous PMREM pass.
-  const sun = new DirectionalLight(0xfff2dc, 2.3);
+  // Two-light rig keeps shader light loops minimal while preserving contrast on Stage 1.
+  const sun = new DirectionalLight(0xfff2dc, 2.4);
   sun.position.set(-0.5, 0.9, 1.1);
-  const rim = new DirectionalLight(0xdbe8ff, 0.85);
-  rim.position.set(0.75, -0.35, 0.7);
-  scene.add(sun, rim, new HemisphereLight(0xfff7ea, 0x3a3d45, 0.85), new AmbientLight(0xffffff, 0.2));
+  scene.add(sun, new HemisphereLight(0xfff7ea, 0x383b44, 1.0));
 
   let envReady = false;
   /** Lazily attaches a lightweight procedural 64x32 studio environment map so Stage 1 avoids PMREM cost. */
@@ -152,15 +149,15 @@ export function createStage(canvas: HTMLCanvasElement) {
     /** A soft round shadow, 1 unit in radius. */
     shadow(): Group {
       const c = document.createElement("canvas");
-      c.width = c.height = 256;
+      c.width = c.height = 64;
       const x = c.getContext("2d")!;
-      const g = x.createRadialGradient(128, 128, 20, 128, 128, 128);
+      const g = x.createRadialGradient(32, 32, 5, 32, 32, 32);
       g.addColorStop(0, "rgba(14,10,6,1)");
       g.addColorStop(0.72, "rgba(14,10,6,.92)");
       g.addColorStop(0.86, "rgba(14,10,6,.42)");
       g.addColorStop(1, "rgba(14,10,6,0)");
       x.fillStyle = g;
-      x.fillRect(0, 0, 256, 256);
+      x.fillRect(0, 0, 64, 64);
       const mesh = new Mesh(
         new PlaneGeometry(2, 2),
         new MeshBasicMaterial({

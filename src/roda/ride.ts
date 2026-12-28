@@ -19,6 +19,15 @@ import type { World } from "./world";
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
 export async function startRide(world: World, turn: Turn, round: Round, waitForTextures = false): Promise<void> {
+  // Warm up Cloudinary only once Stage 2 actually begins fetching photos.
+  const cloudinary = "https://res.cloudinary.com";
+  if (!document.head.querySelector(`link[rel="preconnect"][href="${cloudinary}"]`)) {
+    const link = document.createElement("link");
+    link.rel = "preconnect";
+    link.href = cloudinary;
+    link.crossOrigin = "anonymous";
+    document.head.appendChild(link);
+  }
   await round.loadRest(waitForTextures);
   if (world.off.aborted) return;
   world.three.enableEnv();
