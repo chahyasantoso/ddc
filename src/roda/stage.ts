@@ -95,7 +95,9 @@ export function createStage(canvas: HTMLCanvasElement) {
     front = new Scene();
   renderer.autoClear = false;
   let before = () => {};
+  let paused = false;
   const render = () => {
+    if (paused) return;
     before();
     renderer.clear();
     for (const layer of [behind, scene, front]) {
@@ -119,6 +121,10 @@ export function createStage(canvas: HTMLCanvasElement) {
     /** Runs `fn` at the start of every drawing. */
     beforeEach(fn: () => void) {
       before = fn;
+    },
+    /** Holds WebGL draws while the opening DOM letters paint and shaders compile across frames. */
+    setPaused(on: boolean) {
+      paused = on;
     },
     /** `tall` is the height the page is laid out for; the canvas may be taller once a phone's address bar goes away. */
     resize(width: number, height: number, tall: number, dpr: number) {
@@ -178,11 +184,16 @@ export function createStage(canvas: HTMLCanvasElement) {
       m.opacity = a;
       o.visible = a > 0;
     },
-    /** Builds the shaders before the first frame, so the first move is not late. */
+    /** Builds the shaders before the first frame, one object per frame so compiles do not stack into a long task. */
     async warm(all: Object3D[]) {
       const was = all.map((o) => o.visible);
-      all.forEach((o) => (o.visible = true));
-      await renderer.compileAsync(scene, camera);
+      all.forEach((o) => (o.visible = false));
+      for (let i = 0; i < all.length; i++) {
+        if (i > 0) await new Promise<void>((r) => requestAnimationFrame(() => r()));
+        all[i]!.visible = true;
+        await renderer.compileAsync(scene, camera);
+        all[i]!.visible = false;
+      }
       all.forEach((o, i) => (o.visible = was[i]!));
     },
   };

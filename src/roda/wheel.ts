@@ -11,7 +11,7 @@ import {
   Matrix3,
   Matrix4,
   Mesh,
-  MeshLambertMaterial,
+  MeshBasicMaterial,
   MeshPhongMaterial,
   Object3D,
   Path,
@@ -155,10 +155,11 @@ export function wheel(): Group {
 
   const words = new Mesh(
     new RingGeometry(0.76, 0.93, 40, 1),
-    new MeshLambertMaterial({
+    new MeshBasicMaterial({
       map: sidewall(),
       transparent: true,
-      color: 0x9a9da3,
+      color: 0x8e9197,
+      toneMapped: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
     }),

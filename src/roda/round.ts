@@ -23,7 +23,7 @@ export interface Round {
   /** A dish with its shadow. `at` says where it is, in the terms of `orb`. */
   serve(name: Dish, inputs: Mover[], at: (...p: Pose[]) => Pose): void;
   /** The wheel rolls in from the left and drops into its place. */
-  arrive(): void;
+  arrive(delay?: number): void;
   /** Builds the shaders before the first frame, so the first move is not late. */
   warm(): Promise<void>;
 }
@@ -213,8 +213,8 @@ export function createRound(w: World, turn: Turn): Round {
         };
       });
     },
-    arrive() {
-      const rolls = (t: number) => clamp((t - 420) / 900, 0, 1);
+    arrive(delay = 420) {
+      const rolls = (t: number) => clamp((t - delay) / 900, 0, 1);
       bodyMoved.lane("arrive", { mode: "add" });
       bodyMoved.run(
         (t) => {
@@ -238,6 +238,6 @@ export function createRound(w: World, turn: Turn): Round {
         { lane: "arrive" },
       );
     },
-    warm: () => three.warm([body]),
+    warm: () => three.warm([shade, body]),
   };
 }

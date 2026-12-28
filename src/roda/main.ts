@@ -32,6 +32,9 @@ async function start(off: AbortSignal) {
   const story = readStory(document.querySelector("#data")!.textContent!);
   if (!story.photos.length) throw new Error("There are no photos to ride with.");
   const world = createWorld(story, await loadFace(), off);
+  // Yield a frame between WebGL context setup and wheel geometry so they do not merge into one long task.
+  await new Promise<void>((r) => requestAnimationFrame(() => r()));
+  if (off.aborted) return;
   const turn = createTurn(world);
   const round = createRound(world, turn);
   const wakeTitle = title(world, round);
@@ -64,12 +67,10 @@ async function start(off: AbortSignal) {
     return;
   }
 
-  // Yield a frame between wheel setup and shader compile so Stage 1 work stays split across frames.
-  await new Promise<void>((r) => requestAnimationFrame(() => r()));
-  await round.warm();
   if (!isLoading()) throw new Error("The plain story shows already.");
+  // Hold #gl transparent until shaders compile so an unrolled wheel never flashes at the center of the O.
+  world.three.setPaused(true);
   show("moving");
-  round.arrive();
   wakeTitle();
 
   // Defer Stage 2 scenes, cards, and dish assets until the visitor interacts or navigates to a hash.
@@ -88,6 +89,15 @@ async function start(off: AbortSignal) {
   for (const name of ["scroll", "wheel", "touchstart", "pointerdown", "keydown", "hashchange"] as const) {
     addEventListener(name, wakeRide, { passive: true, signal: trigger.signal });
   }
+
+  // Paint LCP and DOM letters before compiling shaders one object per frame.
+  await new Promise<void>((r) => requestAnimationFrame(() => r()));
+  if (off.aborted) return;
+  await round.warm();
+  if (off.aborted) return;
+  if (world.now() <= 5) round.arrive(120);
+  world.three.setPaused(false);
+  world.engine.draw();
 }
 
 const off = new AbortController();
