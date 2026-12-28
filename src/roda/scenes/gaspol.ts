@@ -77,8 +77,10 @@ export function gaspol(w: World, { orb }: Round): PhotoScene {
   const rider = story.photo(RIDER.photo),
     doll = act.make("doll", rider ? `<i class="edge"></i><i class="me"></i>` : "");
   if (rider)
-    doll.querySelector<HTMLElement>(".me")!.style.backgroundImage =
-      `url(${JSON.stringify(riderIn(rider.url) ?? rider.url)})`;
+    act.onWarm(() => {
+      doll.querySelector<HTMLElement>(".me")!.style.backgroundImage =
+        `url(${JSON.stringify(riderIn(rider.url) ?? rider.url)})`;
+    });
   const dollX = () => plan.W * (plan.phone ? 0.37 : 0.455);
   w.fit(() => {
     const h = plan.H * (plan.phone ? 0.37 : 0.56),

@@ -1,5 +1,6 @@
 /** The photo gallery: a pile of prints on a table in the colour of the scene. The wind takes a photo off the page, swirls it round and
  *  lays it on top, and takes it back the same way. */
+import "../../styles/roda-album.css";
 import type { Element as Moved, Move } from "gerak";
 import { drag } from "gerak/dom";
 import { clamp, createHand, easeTo, type Hand, springTo } from "gerak/moves";
@@ -11,7 +12,7 @@ import { copyFor, createAhead, drawGlimpse } from "../pictures";
 import { COLOR, type Ground } from "../theme";
 import type { World } from "../world";
 import { blownAlong, type Fly, fly, HOME, OUT, type Place, streaks, type Trip } from "./flight";
-import type { Sheet } from "./sheet";
+import { drawAirborne, type Sheet } from "./sheet";
 
 /** The photos that next and previous go through, and which of them lies on top. */
 interface Open {
@@ -63,6 +64,7 @@ const MARKUP = `<div class="ground"><i class="tyre"></i></div>
   <button class="shut" aria-label="Tutup"></button><button class="prev" aria-label="Foto sebelumnya"></button><button class="next" aria-label="Foto berikutnya"></button>`;
 
 export function createAlbum(w: World, gallery: Gallery) {
+  w.setAirborne(drawAirborne);
   const {
     engine,
     plan,

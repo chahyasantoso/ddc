@@ -82,9 +82,7 @@ html:is([data-showing="loading"], [data-showing="moving"]) body {
   place-content: end start;
   padding: max(3vw, 16px);
   background: var(--yellow);
-  transition:
-    opacity 0.25s,
-    visibility 0s 0.25s;
+  transition: opacity 0.25s;
 }
 #start p {
   margin: 0;
@@ -96,7 +94,7 @@ html:is([data-showing="loading"], [data-showing="moving"]) body {
   margin-top: 10px;
   font-size: 17px;
   font-weight: 500;
-  animation: offer 0.3s 9s backwards;
+  animation: offer 0.3s 9s both;
 }
 #start a {
   display: inline-block;
@@ -107,12 +105,17 @@ html:is([data-showing="loading"], [data-showing="moving"]) body {
 @keyframes offer {
   from {
     opacity: 0;
-    visibility: hidden;
+  }
+  to {
+    opacity: 1;
   }
 }
 html[data-showing="moving"] #start {
   opacity: 0;
-  visibility: hidden;
+  pointer-events: none;
+}
+html[data-showing="moving"] #start[hidden] {
+  display: none;
 }
 
 /* --ground is the colour of the section, from src/roda/sections.ts. */
@@ -187,6 +190,8 @@ html[data-showing="moving"] #start {
   right: 0;
   bottom: 100%;
   height: calc(100svh * 0.12);
+}
+.sheet[data-warm] .street::before {
   background: url(/roda/sawah.webp) 0 0 / auto 100% repeat-x;
 }
 .mat {
@@ -322,8 +327,12 @@ html[data-showing="moving"] #start {
   margin: 0;
 }
 .kursi {
-  background: url(/roda/kursi.webp) 0 0 repeat-x;
+  background-position: 0 0;
+  background-repeat: repeat-x;
   pointer-events: none;
+}
+.kursi[data-warm] {
+  background-image: url(/roda/kursi.webp);
 }
 .kursi::after {
   content: "";
@@ -408,11 +417,13 @@ html[data-showing="moving"] #start {
   position: absolute;
   inset: 0;
 }
-.doll .edge {
+.doll[data-warm] .edge {
   background: url(/roda/chahya-tepi.webp) 0 0 / 100% 100%;
 }
 .doll .me {
   background-size: 100% 100%;
+}
+.doll[data-warm] .me {
   -webkit-mask: url(/roda/chahya-potong.webp) 0 0 / 100% 100%;
   mask: url(/roda/chahya-potong.webp) 0 0 / 100% 100%;
 }
@@ -453,8 +464,13 @@ html[data-showing="moving"] #start {
 .cliff {
   width: 560px;
   height: calc(100lvh + 1400px);
-  background: url(/roda/tebing.webp) 0 0 / 560px 1400px repeat-y;
+  background-position: 0 0;
+  background-size: 560px 1400px;
+  background-repeat: repeat-y;
   left: max(-60px, calc(50vw - 760px)) !important;
+}
+.cliff[data-warm] {
+  background-image: url(/roda/tebing.webp);
 }
 .cliff-r {
   left: auto !important;
@@ -465,6 +481,8 @@ html[data-showing="moving"] #start {
   width: 100%;
   height: 190px;
   margin-top: -120px;
+}
+.brow[data-warm] {
   background:
     url(/roda/pakis.webp) 0 0 / 232px 190px repeat-x,
     url(/roda/pakis-muda.webp) 116px 14px / 232px 190px repeat-x;
@@ -523,10 +541,10 @@ html[data-showing="moving"] #start {
   background-repeat: repeat-x;
   background-size: 1200px 110px;
 }
-.wave-back i {
+.wave-back[data-warm] i {
   background-image: url(/roda/ombak-1.webp);
 }
-.wave-front i {
+.wave-front[data-warm] i {
   background-image: url(/roda/ombak-2.webp);
 }
 .wave::before {

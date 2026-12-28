@@ -6,7 +6,7 @@ import { inWake } from "../grounds";
 import { brushed } from "../hold";
 import { createPaper, type Prop, put, say } from "../paper";
 import type { Plan } from "../plan";
-import { heightFor, type Picture } from "../props";
+import { heightFor, type Picture, propImage } from "../props";
 import type { Round } from "../round";
 import { SECTIONS } from "../sections";
 import { COLOR } from "../theme";
@@ -194,9 +194,7 @@ export function gomblang(w: World, { orb }: Round): PhotoScene {
   const falling = (v: number) => (v > V.fall && v < V.pool + 4 ? 1 : 0);
   const falls = act.make(
     "falls",
-    STREAMS.map(
-      ([src, x]) => `<i class="${src}" style="--hx:${x};background-image:url('/roda/${src}.webp')"></i>`,
-    ).join(""),
+    STREAMS.map(([src, x]) => `<i class="${src}" style="--hx:${x}" data-bg="url('/roda/${src}.webp')"></i>`).join(""),
   );
   engine.derive(falls, [clock], (p) => ({ z: 58, y: Math.max(0, plan.H - gone(p.v!)), opacity: falling(p.v!) }));
   STREAMS.forEach(([, , speed], i) =>
@@ -227,7 +225,7 @@ export function gomblang(w: World, { orb }: Round): PhotoScene {
   LEDGE.forEach(([x, screens, src], i) => {
     const near = i % 2,
       side = x < 0.5 ? -1 : 1,
-      node = act.make("paper", `<img src="/roda/${src}.webp" alt="" decoding="sync">`);
+      node = act.make("paper", propImage(src));
     w.fit(() => {
       const h = plan.H * (plan.phone ? 0.2 : 0.4),
         wide = h / heightFor(src, 1);

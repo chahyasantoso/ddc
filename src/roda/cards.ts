@@ -173,8 +173,8 @@ export function photoCards({ renderer, count, url, sharp, arrived }: Options) {
     anisotropy: 4,
   });
 
-  const box = new BoxGeometry(1, 1, 1, 18, 18, 1),
-    plane = new PlaneGeometry(1, 1, 18, 18);
+  const box = new BoxGeometry(1, 1, 1, 10, 10, 1),
+    plane = new PlaneGeometry(1, 1, 10, 10);
   /** Width over height of each photo. */
   const shape: number[] = Array.from({ length: count }, () => 0.75);
   const cell = (i: number) => ({ x: (i % CELL.across) * CELL.w, y: Math.floor(i / CELL.across) * CELL.h });
@@ -223,7 +223,7 @@ export function photoCards({ renderer, count, url, sharp, arrived }: Options) {
   const fill = async (order: number[]) => {
     const queue = [...order];
     await Promise.all(
-      Array.from({ length: 6 }, async () => {
+      Array.from({ length: 4 }, async () => {
         for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
           const p = await picture(i, CELL.w * 1.35).catch(() => undefined);
           if (!p) continue;
@@ -235,10 +235,16 @@ export function photoCards({ renderer, count, url, sharp, arrived }: Options) {
           c.drawImage(p, (p.width - w / k) / 2, (p.height - h / k) / 2, w / k, h / k, q.x, q.y, w, h);
           p.close();
           if (held.get(i)?.kind !== "ready") showSmall(i);
-          waiting ||= window.setTimeout(redraw, 250);
+          waiting ||= window.setTimeout(redraw, 600);
+          // Yield after each draw so decoding/blitting multiple photos does not coalesce into a long task.
+          await new Promise<void>((r) => setTimeout(r, 0));
         }
       }),
     );
+    if (waiting) {
+      clearTimeout(waiting);
+      redraw();
+    }
   };
 
   // --- Sharp pictures ---------------------------------------------------------------------------------------------------

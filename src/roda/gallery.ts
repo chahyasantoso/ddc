@@ -1,7 +1,7 @@
 /** All photos: how each one is drawn, where it is, and which one lies under a finger. A scene only says where its photos go. */
 import { sized } from "../lib/text";
 import type { Act } from "./acts";
-import { photoCards } from "./cards";
+import { CARD_KEYS, photoCards } from "./cards";
 import { eyeDistance, type Pose, RAD } from "./curves";
 import { brushed, type Grip } from "./hold";
 import { assertNever } from "../lib/assertNever";
@@ -75,12 +75,12 @@ export const pose = (x: number, y: number, w: number, more: Pose = {}): Pose => 
   ...more,
 });
 
-const EARLY = V.soto; // the flat prints up to here are loaded before anything else
 const RETRY = 4000;
 /** How large an empty node over a card is in the style sheet, in px. */
 const PAD = 100;
 
 export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[]) {
+  w.setCardKeys(CARD_KEYS);
   const {
     engine,
     plan,
@@ -163,8 +163,24 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
     scenes
       .flatMap(({ soon }) => (soon && w.now() > soon.from && w.now() < soon.to ? soon.ids().map(indexOf) : []))
       .filter((i) => i >= 0);
-  three.beforeEach(() => cards.tend(Math.min(devicePixelRatio || 1, 2), soon()));
-  void cards.fill(photos.map((_, i) => i));
+  three.beforeEach(() => cards.tend(w.dpr(), soon()));
+  // Fill the shared atlas in first card-scene order so early 3D photos appear crisp sooner.
+  const seen = new Set<number>();
+  const order: number[] = [];
+  for (const scene of scenes) {
+    if (scene.print.kind !== "card") continue;
+    for (const id of scene.ids) {
+      const i = indexOf(id);
+      if (i >= 0 && !seen.has(i)) {
+        seen.add(i);
+        order.push(i);
+      }
+    }
+  }
+  for (let i = 0; i < photos.length; i++) {
+    if (!seen.has(i)) order.push(i);
+  }
+  void cards.fill(order);
   engine.deriveAll(
     cards.cards,
     [page, float, turn.push, turn.late, turn.tug, up, arrived, hold.table, ...hold.pulls, ...hold.presses],
@@ -209,7 +225,6 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
     node: HTMLElement;
     image: HTMLImageElement;
     width: number;
-    early: boolean;
   }
   const flats = photos.flatMap((photo, i): Flat[] => {
     for (const {
@@ -218,7 +233,7 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
     } of roles[i]!) {
       switch (print.kind) {
         case "paper": {
-          const node = print.act.make("card", `<img alt="" draggable="false" decoding="sync">`);
+          const node = print.act.make("card", `<img alt="" draggable="false" decoding="async">`);
           const one: Flat = {
             i,
             photo,
@@ -226,7 +241,6 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
             node,
             image: node.querySelector("img")!,
             width: 0,
-            early: print.act.from < EARLY,
           };
           w.fit(() => {
             one.width = Math.round(print.width(k));
@@ -255,8 +269,8 @@ export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[
     };
     image.src = sceneCopy(photo);
   };
-  flats.filter((f) => f.early).forEach(load);
-  setTimeout(() => flats.filter((f) => !f.early).forEach(load), 1800);
+  // Load each flat print when its act warms ahead of view instead of spiking at boot.
+  flats.forEach((one) => one.act.onWarm(() => load(one)));
   engine.deriveAll(
     flats.map((f) => f.node),
     [page, sway, up, ...hold.pulls, ...hold.presses],

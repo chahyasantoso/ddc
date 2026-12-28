@@ -6,6 +6,7 @@ import { hidden, type PhotoScene, pose } from "../gallery";
 import type { Slot } from "../lettering";
 import { brushed } from "../hold";
 import { createPaper, dodge, put, roundBox, say } from "../paper";
+import { propImage } from "../props";
 import type { Round } from "../round";
 import { waterAt } from "../route";
 import { SECTIONS } from "../sections";
@@ -68,7 +69,7 @@ export function baso(w: World, { orb }: Round): PhotoScene {
 
   /** Payung geulis, the painted paper umbrella of Tasikmalaya. The bowl lands and it springs open. A photo pulled past it spins it. */
   const umbrella = (at: () => Slot, late: number, way: number) => {
-    const node = act.make("payung", `<img src="/roda/${section.props.umbrella}.webp" alt="" decoding="sync">`);
+    const node = act.make("payung", propImage(section.props.umbrella));
     w.fit(() => put(node, roundBox(at())));
     engine.derive(node, [clock, gaze, ...hold.presses], (p, g, ...presses) => {
       const u = seg(p.v!, V.payung + late, V.payung + 34 + late),

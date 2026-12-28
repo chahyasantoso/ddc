@@ -15,8 +15,8 @@ import { clamp } from "gerak/moves";
 import { createThreeWriter } from "gerak/three";
 import { Object3D } from "three";
 import { type Act, createActs } from "./acts";
-import { type Airborne, drawAirborne } from "./album/sheet";
-import { CARD_KEYS } from "./cards";
+import type { Airborne } from "./album/sheet";
+import type { Pose } from "./curves";
 import { type Drop, drawDrop } from "./drops";
 import { createHold, type Hold } from "./hold";
 import type { Face } from "./lettering";
@@ -29,6 +29,10 @@ import { V } from "./timeline";
 
 /** The page's level of the wheel. Paper and photos with a lower one lie behind it. */
 export const WHEEL_LEVEL = 100;
+
+export type CardKey = "bend" | "axis" | "shown" | "large" | "stands" | "level";
+export type CardKeys = Record<CardKey, (o: Object3D, a: number) => void>;
+type DrawAirborne = (c: CanvasRenderingContext2D, thing: Airborne, pose: Pose) => void;
 
 export interface World {
   /** Tells when the ride is called off, so that nothing goes on moving the page. */
@@ -70,6 +74,14 @@ export interface World {
   refit(): void;
   /** Fits the canvases to the window. */
   resize(): void;
+  /** Device pixel ratio capped for the current viewport. */
+  dpr(): number;
+  /** Installs the 3D card pose writers once the gallery module loads. */
+  setCardKeys(keys: CardKeys): void;
+  /** Installs the flying-sheet canvas drawer once the album module loads. */
+  setAirborne(fn: DrawAirborne): void;
+  /** Settles act visibility and warming for the current scroll position. */
+  settle(): void;
 }
 
 const find = <T extends HTMLElement>(id: string) => document.querySelector<T>(`#${id}`)!;
@@ -91,21 +103,31 @@ export function createWorld(story: Story, face: Face, off: AbortSignal): World {
   const recorder = looking
     ? createFrameRecorder(createFrameClock(), { part: () => String(Math.floor(v / 100) * 100) })
     : undefined;
+  // Register card keys and the airborne drawer upfront because gerak snapshots writer hooks at creation.
+  let cardKeys: CardKeys | undefined;
+  let drawAir: DrawAirborne = () => {};
   const dom = createDomWriter();
   const drops = createCanvasWriter<Drop>({ canvas: wet, draw: drawDrop }),
-    flying = createCanvasWriter<Airborne>({ canvas: air, draw: drawAirborne });
+    flying = createCanvasWriter<Airborne>({ canvas: air, draw: (c, thing, pose) => drawAir(c, thing, pose) });
   const solid = createThreeWriter({
     render: three.render,
     view: { camera: three.camera, canvas: gl },
     custom: {
-      ...CARD_KEYS,
+      bend: (o, v) => cardKeys?.bend(o, v),
+      axis: (o, v) => cardKeys?.axis(o, v),
+      shown: (o, v) => {
+        if (cardKeys) cardKeys.shown(o, v);
+        else o.visible = v > 0;
+      },
+      large: (o, v) => cardKeys?.large(o, v),
+      stands: (o, v) => cardKeys?.stands(o, v),
       kind: (o, k) => {
         o.children[0]!.children.forEach((c, i) => (c.visible = i === k));
       },
       dark: (o, a) => three.darken(o, a),
       // A card behind the wheel is drawn before it, one in front after it.
       level: (o, z) => {
-        CARD_KEYS.level(o, z);
+        cardKeys?.level(o, z);
         three.put(o, z > WHEEL_LEVEL ? "front" : "behind");
       },
     },
@@ -169,11 +191,13 @@ export function createWorld(story: Story, face: Face, off: AbortSignal): World {
 
   // --- The window -------------------------------------------------------------------------------------------------------------
   const fits: (() => void)[] = [];
+  // Cap DPR lower on phones to reduce mobile fragment shading cost.
+  const dpr = () => Math.min(devicePixelRatio || 1, plan.phone ? 1.5 : 2);
   const resize = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    three.resize(stage.clientWidth, stage.clientHeight, plan.H, dpr);
-    wet.width = stage.clientWidth * dpr;
-    wet.height = stage.clientHeight * dpr;
+    const ratio = dpr();
+    three.resize(stage.clientWidth, stage.clientHeight, plan.H, ratio);
+    wet.width = stage.clientWidth * ratio;
+    wet.height = stage.clientHeight * ratio;
     drops.redraw?.();
   };
   resize();
@@ -196,6 +220,14 @@ export function createWorld(story: Story, face: Face, off: AbortSignal): World {
     gaze,
     hold: createHold(engine, page, plan),
     resize,
+    dpr,
+    setCardKeys: (keys) => {
+      cardKeys = keys;
+    },
+    setAirborne: (fn) => {
+      drawAir = fn;
+    },
+    settle: () => acts.settle(v),
     now: () => v,
     act: acts.act,
     between: (a, b) => engine.derive(new Ghost(`v${a}`), [page], (p) => ({ v: clamp(p.v!, a, b) })),

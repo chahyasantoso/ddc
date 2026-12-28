@@ -6,7 +6,7 @@ The DDC photo story as paper theatre. One wheel rolls from Surabaya to Bandung a
 
 | File in `scenes/` | Word | What the wheel does |
 |---|---|---|
-| `opening.ts` | RODA, then the list | Drops in, then turns through all seven words |
+| `opening.ts` `list.ts` | RODA, then the list | Drops in, then turns through all seven words |
 | `gaspol.ts` | GASPOL, Surabaya | Is the O, then runs the street over |
 | `nasgor.ts` | NASGOR, Nganjuk | Pulls the night in like a curtain and becomes the plate, in the middle of a turning table with the photos around it |
 | `wonosobo.ts` | WONOSOBO | Unrolls the market from the top. Four baskets are the Os, then hop onto the mat |
@@ -25,11 +25,11 @@ Each layer only knows the ones above it.
 |---|---|---|
 | Data | `load.ts` `theme.ts` `sections.ts` `places.ts` `pictures.ts` `props.ts` `cuts.ts` `story.ts` | Colours, what each section is made of (`sections.ts`), the photos and captions from the database, which photos a section shows (`places.ts`), which copy of a picture to ask for, the paper props, and what is cut out of the photos |
 | Numbers | `timeline.ts` `curves.ts` `lettering.ts` `grounds.ts` `route.ts` `table.ts` `plan.ts` | When, where and how far. They touch no page and no 3D, so any moment can be worked out alone |
-| Drawing | `stage.ts` `things.ts` `cards.ts` `drops.ts` `album/sheet.ts` | The Three.js stage and its three layers, the round things, photos as cards that bend, a drop, a sheet in the wind |
+| Drawing | `stage.ts` `wheel.ts` `things.ts` `cards.ts` `drops.ts` `album/sheet.ts` | The Three.js stage and its three layers, the wheel and other round things, photos as cards that bend, a drop, a sheet in the wind |
 | World | `movers.ts` `acts.ts` `hold.ts` `pace.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, how fast a finger may scroll the story, and the one gerak engine with its writers and the scroll |
 | Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all photos |
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, the place of each, and the ground they lie on when opened |
-| Page | `look.ts` `album/album.ts` `frame.ts` `showing.ts` `main.ts` | Tapping, the gallery, what goes round the story, whether the ride or the plain story shows, and the one place where all parts are put together |
+| Page | `look.ts` `album/album.ts` `frame.ts` `showing.ts` `main.ts` `ride.ts` | Tapping, the gallery, what goes round the story, whether the ride or the plain story shows, Stage 1 opening boot (`main.ts`), and lazy Stage 2 scene setup (`ride.ts`) |
 | Plain story | `plain/chapters.ts` `plain/Story.astro` `plain/Word.astro` | The ride as a still page, made on the server from the same `sections.ts` and the same photos. It uses the first two layers only, and has only its layout for itself |
 | For search and chats | `Head.astro` | Title, description, share picture, main address, and the same facts as structured data. `src/pages/sitemap.xml.ts` and `robots.txt.ts` go with it |
 
