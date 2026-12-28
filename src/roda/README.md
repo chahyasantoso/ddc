@@ -29,7 +29,7 @@ Each layer only knows the ones above it.
 | World | `movers.ts` `acts.ts` `hold.ts` `pace.ts` `world.ts` | What the engine moves, which nodes the browser holds, the visitor's hand on the photos, how fast a finger may scroll the story, and the one gerak engine with its writers and the scroll |
 | Building blocks | `paper.ts` `round.ts` `turn.ts` `splash.ts` `gallery.ts` | Letters, sheets and props; the wheel and dishes; the hand on the last wheel; a burst of drops; all photos |
 | Scenes | `scenes/*.ts` | One file each. A scene returns a `PhotoScene`: which photos it has, from where to where, the place of each, and the ground they lie on when opened |
-| Page | `look.ts` `album/album.ts` `frame.ts` `showing.ts` `main.ts` `ride.ts` | Tapping, the gallery, what goes round the story, whether the ride or the plain story shows, Stage 1 opening boot (`main.ts`), and lazy Stage 2 scene setup (`ride.ts`) |
+| Page | `look.ts` `album/album.ts` `frame.ts` `showing.ts` `main.ts` `ride.ts` | Tapping, the gallery, what goes round the story, whether the ride or the plain story shows, Stage 1 pure-DOM opening with `roda.webp` stand-in (`main.ts`), and lazy Stage 2 that attaches Three.js and mounts scenes (`ride.ts`) |
 | Plain story | `plain/chapters.ts` `plain/Story.astro` `plain/Word.astro` | The ride as a still page, made on the server from the same `sections.ts` and the same photos. It uses the first two layers only, and has only its layout for itself |
 | For search and chats | `Head.astro` | Title, description, share picture, main address, and the same facts as structured data. `src/pages/sitemap.xml.ts` and `robots.txt.ts` go with it |
 

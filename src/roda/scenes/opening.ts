@@ -1,16 +1,22 @@
 /** RODA: the opening title. The wheel rolls in and sits in the O while the letters wake. */
-import { giveWay, seg, wake } from "../curves";
-import { Ghost } from "../movers";
-import { createPaper, say } from "../paper";
-import type { Round } from "../round";
+import { clamp, mix } from "gerak/moves";
+import { giveWay, out, seg, wake } from "../curves";
+import { Ghost, type Mover } from "../movers";
+import { createPaper, put, say } from "../paper";
 import { TITLE } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
-import type { World } from "../world";
+import { WHEEL_LEVEL, type World } from "../world";
 
-/** Returns what the title does when the page opens. */
-export function title(w: World, { orb }: Round) {
-  const { engine, plan, words } = w,
+export interface Opening {
+  wake(): void;
+  waitForArrival(): Promise<void>;
+  retire(): void;
+}
+
+/** Returns controls for the opening title and optional pure-DOM stand-in wheel used in Stage 1. */
+export function title(w: World, standin = false): Opening {
+  const { engine, plan, words, orb } = w,
     act = w.act(-1, V.gone + 60);
   const wakes = engine.element(new Ghost("title"), { u: 0 });
   const letters = createPaper(w, act).letters(
@@ -54,8 +60,110 @@ export function title(w: World, { orb }: Round) {
     V.rev + 20,
     COLOR[TITLE.textColor],
   );
-  return () => {
-    wakes.run((t) => (t > 1500 ? null : { u: t / 1300 }), {}, { at: engine.time().current + 120 });
-    setTimeout(() => !engine.motionReduced() && letters.jolt(plan.roda, 0.8), 1180);
+
+  let retired = false;
+  let arrived = false;
+  let onArrive: (() => void) | undefined;
+  let wheelEl: HTMLElement | undefined;
+  let wheelMoved: Mover | undefined;
+  let imgMoved: Mover | undefined;
+
+  if (standin) {
+    wheelEl = act.make(
+      "roda-standin",
+      '<i class="roda-shadow"></i><img src="/roda/roda.webp" width="560" height="560" alt="" decoding="async" fetchpriority="high">',
+    );
+    const shadowEl = wheelEl.querySelector<HTMLElement>(".roda-shadow")!;
+    const imgEl = wheelEl.querySelector<HTMLImageElement>("img")!;
+    w.fit(() => {
+      const r = plan.roda.r;
+      put(wheelEl!, { left: -r, top: -r, width: r * 2, height: r * 2 });
+    });
+    wheelMoved = engine.derive(wheelEl, [orb], (o) => ({
+      x: o.x!,
+      y: o.y!,
+      scale: o.r! / plan.roda.r,
+      z: WHEEL_LEVEL,
+      opacity: retired ? 0 : o.o!,
+    }));
+    // In DOM +rotate is clockwise, matching Three.js -o.roll!.
+    imgMoved = engine.derive(imgEl, [orb], (o) => ({ rotate: o.roll! }));
+    engine.derive(shadowEl, [orb], (o) => {
+      const l = o.lift!;
+      const s = 1.17 + l * 0.2;
+      return {
+        x: plan.roda.r * (0.05 + l * 0.2),
+        y: plan.roda.r * (0.1 + l * 0.5),
+        scale: s,
+        opacity: retired ? 0 : mix(0.42, 0.18, clamp(l, 0, 1)),
+      };
+    });
+  }
+
+  return {
+    wake() {
+      wakes.run((t) => (t > 1500 ? null : { u: t / 1300 }), {}, { at: engine.time().current + 20 });
+      setTimeout(() => !w.off.aborted && !engine.motionReduced() && letters.jolt(plan.roda, 0.8), 1080);
+      if (!standin || !wheelMoved || !imgMoved) return;
+      if (engine.motionReduced()) {
+        arrived = true;
+        onArrive?.();
+        return;
+      }
+      const rolls = (t: number) => clamp((t - 220) / 900, 0, 1);
+      wheelMoved.lane("arrive", { mode: "add" });
+      wheelMoved.run(
+        (t) => {
+          const u = rolls(t);
+          if (u >= 1) {
+            arrived = true;
+            onArrive?.();
+            return null;
+          }
+          // DOM +y points down, so bouncing upward is negative.
+          return {
+            x: -(plan.roda.x + plan.roda.r * 2) * (1 - out(u)),
+            y: -Math.abs(Math.cos(u * Math.PI * 2.5)) * plan.H * 0.16 * (1 - u),
+          };
+        },
+        {},
+        { lane: "arrive" },
+      );
+      imgMoved.run(
+        (t) => {
+          const u = rolls(t);
+          return u >= 1 ? null : { rotate: -500 * (1 - out(u)) };
+        },
+        {},
+        { lane: "arrive" },
+      );
+    },
+    waitForArrival() {
+      if (!standin || arrived || w.now() > 0 || engine.motionReduced()) return Promise.resolve();
+      return new Promise<void>((resolve) => {
+        let done = false;
+        let stopWatch = () => {};
+        const finish = () => {
+          if (done) return;
+          done = true;
+          onArrive = undefined;
+          stopWatch();
+          clearTimeout(timer);
+          w.off.removeEventListener("abort", finish);
+          resolve();
+        };
+        onArrive = finish;
+        stopWatch = engine.watch(w.smooth, (n) => {
+          if (n * V.end > 0) finish();
+        });
+        w.off.addEventListener("abort", finish, { once: true });
+        // Safety cap so Stage 2 handoff can never stall if the clock is paused.
+        const timer = window.setTimeout(finish, 1300);
+      });
+    },
+    retire() {
+      retired = true;
+      if (wheelEl) wheelEl.hidden = true;
+    },
   };
 }

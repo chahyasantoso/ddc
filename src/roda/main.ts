@@ -4,7 +4,8 @@
 import { ready } from "gerak/dom";
 import { createFrame } from "./frame";
 import type { Face } from "./lettering";
-import { createRound } from "./round";
+import type { RideOptions } from "./ride";
+import type { Round } from "./round";
 import { title } from "./scenes/opening";
 import { isLoading, show } from "./showing";
 import { readStory } from "./story";
@@ -32,18 +33,13 @@ async function start(off: AbortSignal) {
   const story = readStory(document.querySelector("#data")!.textContent!);
   if (!story.photos.length) throw new Error("There are no photos to ride with.");
   const world = createWorld(story, await loadFace(), off);
-  // Yield a frame between WebGL context setup and wheel geometry so they do not merge into one long task.
-  await new Promise<void>((r) => requestAnimationFrame(() => r()));
-  if (off.aborted) return;
   const turn = createTurn(world);
-  const round = createRound(world, turn);
-  const wakeTitle = title(world, round);
   createFrame(world);
 
-  let riding: Promise<void> | undefined;
-  const loadRide = (waitForTextures = false) =>
+  let riding: Promise<Round | undefined> | undefined;
+  const loadRide = (options?: RideOptions) =>
     (riding ??= import("./ride")
-      .then(({ startRide }) => startRide(world, turn, round, waitForTextures))
+      .then(({ startRide }) => startRide(world, turn, options))
       .catch((e) => {
         riding = undefined;
         throw e;
@@ -54,50 +50,42 @@ async function start(off: AbortSignal) {
   const scrolled = scrollY > 0;
 
   if (arrival !== undefined || scrolled || tuning) {
+    const opening = title(world, false);
     if (tuning) (await import("./tuning")).showTuning(world.pace.feel);
     if (arrival !== undefined) world.pace.jump(arrival / V.end);
-    await loadRide(arrival !== undefined);
-    await round.warm();
+    const round = await loadRide({ waitForTextures: arrival !== undefined });
+    if (off.aborted) return;
     if (!isLoading()) throw new Error("The plain story shows already.");
     show("moving");
-    if (arrival === undefined && !scrolled) {
+    if (arrival === undefined && !scrolled && round) {
       round.arrive();
-      wakeTitle();
+      opening.wake();
     }
     return;
   }
 
+  // Stage 1 stays pure DOM with `roda.webp` so Three.js loads only once the visitor interacts.
+  const opening = title(world, true);
   if (!isLoading()) throw new Error("The plain story shows already.");
-  // Hold #gl transparent until shaders compile so an unrolled wheel never flashes at the center of the O.
-  world.three.setPaused(true);
   show("moving");
-  wakeTitle();
+  opening.wake();
 
-  // Defer Stage 2 scenes, cards, and dish assets until the visitor interacts or navigates to a hash.
   const trigger = new AbortController();
   if (off.aborted) return;
   off.addEventListener("abort", () => trigger.abort(), { once: true });
   const wakeRide = (event: Event) => {
     trigger.abort();
     const dest = event.type === "hashchange" ? arrivalOf(location.hash.slice(1)) : undefined;
-    void loadRide()
+    void loadRide({ handoff: opening })
       .then(() => {
         if (dest !== undefined && !off.aborted) world.pace.jump(dest / V.end);
       })
       .catch((e) => console.error(e));
   };
-  for (const name of ["scroll", "wheel", "touchstart", "pointerdown", "keydown", "hashchange"] as const) {
+  const events = ["scroll", "wheel", "touchstart", "pointerdown", "keydown", "hashchange"] as const;
+  for (const name of world.touch ? events : [...events, "pointermove" as const]) {
     addEventListener(name, wakeRide, { passive: true, signal: trigger.signal });
   }
-
-  // Paint LCP and DOM letters before compiling shaders one object per frame.
-  await new Promise<void>((r) => requestAnimationFrame(() => r()));
-  if (off.aborted) return;
-  await round.warm();
-  if (off.aborted) return;
-  if (world.now() <= 5) round.arrive(120);
-  world.three.setPaused(false);
-  world.engine.draw();
 }
 
 const off = new AbortController();
