@@ -1,4 +1,4 @@
-/** The wheel that is the O of every word, separated so Stage 1 avoids pulling in dishes, tube, and spinner.
+/** The wheel that is the O of every word, apart from the other round things so it can be ready before they load.
  *  Radius is 1 and it faces +z. */
 import {
   BufferAttribute,
@@ -11,8 +11,8 @@ import {
   Matrix3,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
-  MeshPhongMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   Object3D,
   Path,
   RingGeometry,
@@ -26,7 +26,7 @@ import {
 
 const TAU = Math.PI * 2;
 
-export const lathe = (points: [number, number][], segments = 40) => {
+export const lathe = (points: [number, number][], segments = 128) => {
   const g = new LatheGeometry(
     points.map(([r, z]) => new Vector2(r, z)),
     segments,
@@ -35,7 +35,7 @@ export const lathe = (points: [number, number][], segments = 40) => {
   return g;
 };
 
-/** Merges transformed copies of `base` into one BufferGeometry to avoid compiling a USE_INSTANCING shader variant. */
+/** Merges transformed copies of `base` into one BufferGeometry so the tread shares the tyre's shader instead of needing an instanced one. */
 function mergeTread(base: BufferGeometry, matrices: Matrix4[]): BufferGeometry {
   const src = base.index ? base.toNonIndexed() : base;
   const posAttr = src.getAttribute("position");
@@ -71,7 +71,7 @@ function mergeTread(base: BufferGeometry, matrices: Matrix4[]): BufferGeometry {
 }
 
 function sidewall(): Texture {
-  const size = 256;
+  const size = 1024;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const c = canvas.getContext("2d")!;
@@ -79,7 +79,7 @@ function sidewall(): Texture {
   c.fillStyle = "#fff";
   c.textAlign = "center";
   c.textBaseline = "middle";
-  c.font = '400 15px "Bowlby One"';
+  c.font = '400 58px "Bowlby One"';
   const write = (text: string, at: number) => {
     const step = 0.092;
     [...text].forEach((letter, i) => {
@@ -94,18 +94,23 @@ function sidewall(): Texture {
   write("SBY–BDG", (TAU * 2) / 3);
   const t = new CanvasTexture(canvas);
   t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
 }
 
 export function wheel(): Group {
   const all = new Group();
-  // Unmapped Phong materials share a single lightweight shader program on Stage 1.
-  const rubber = new MeshPhongMaterial({ color: 0x1c1d20, specular: 0x141518, shininess: 6 });
-  const black = new MeshPhongMaterial({ color: 0x17181b, specular: 0x6f7782, shininess: 65 });
-  const blue = new MeshPhongMaterial({ color: 0x1196e0, specular: 0x99dcff, shininess: 95 });
-  const steel = new MeshPhongMaterial({ color: 0xc9ced3, specular: 0xffffff, shininess: 110 });
-  const add = (g: BufferGeometry, m: MeshPhongMaterial, z = 0) => {
+  const rubber = new MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.78, metalness: 0 });
+  const black = new MeshPhysicalMaterial({
+    color: 0x17181b,
+    roughness: 0.32,
+    metalness: 0.55,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.25,
+  });
+  const blue = new MeshPhysicalMaterial({ color: 0x1196e0, roughness: 0.3, metalness: 0.1, clearcoat: 1 });
+  const steel = new MeshStandardMaterial({ color: 0xc9ced3, roughness: 0.28, metalness: 0.95 });
+  const add = (g: BufferGeometry, m: MeshStandardMaterial, z = 0) => {
     const mesh = new Mesh(g, m);
     mesh.position.z = z;
     all.add(mesh);
@@ -128,15 +133,15 @@ export function wheel(): Group {
     ]),
     rubber,
   );
-  for (const r of [0.775, 0.9]) add(new TorusGeometry(r, 0.006, 6, 40), rubber, 0.176);
+  for (const r of [0.775, 0.9]) add(new TorusGeometry(r, 0.006, 6, 128), rubber, 0.176);
 
   // Tread blocks, which also give the outline its teeth.
-  const N = 32;
+  const N = 44;
   const block = new Shape();
-  block.moveTo(-0.05, 0);
-  block.lineTo(0.028, 0);
-  block.lineTo(0.05, 0.13);
-  block.lineTo(-0.028, 0.13);
+  block.moveTo(-0.045, 0);
+  block.lineTo(0.022, 0);
+  block.lineTo(0.045, 0.13);
+  block.lineTo(-0.022, 0.13);
   block.closePath();
   const matrices: Matrix4[] = [];
   const at = new Object3D();
@@ -154,12 +159,12 @@ export function wheel(): Group {
   add(mergeTread(new ExtrudeGeometry(block, { depth: 0.05, bevelEnabled: false }), matrices), rubber);
 
   const words = new Mesh(
-    new RingGeometry(0.76, 0.93, 40, 1),
-    new MeshBasicMaterial({
+    new RingGeometry(0.76, 0.93, 128, 1),
+    new MeshStandardMaterial({
       map: sidewall(),
       transparent: true,
-      color: 0x8e9197,
-      toneMapped: false,
+      color: 0x9a9da3,
+      roughness: 0.8,
       polygonOffset: true,
       polygonOffsetFactor: -2,
     }),
@@ -181,7 +186,7 @@ export function wheel(): Group {
     ]),
     black,
   );
-  add(new TorusGeometry(0.69, 0.011, 6, 40), blue, 0.128);
+  add(new TorusGeometry(0.69, 0.011, 8, 128), blue, 0.128);
   const spoke = new Shape();
   spoke.moveTo(-0.075, 0.1);
   spoke.lineTo(-0.05, 0.36);
@@ -197,7 +202,7 @@ export function wheel(): Group {
     bevelEnabled: true,
     bevelSize: 0.012,
     bevelThickness: 0.014,
-    bevelSegments: 1,
+    bevelSegments: 3,
   });
   for (let i = 0; i < 5; i++) add(arm, black, 0.02).rotation.z = (i / 5) * TAU;
   const disc = new Shape();
@@ -210,7 +215,7 @@ export function wheel(): Group {
   hole(0, 0, 0.27);
   for (let i = 0; i < 30; i++)
     hole(Math.cos((i / 30) * TAU) * (i % 2 ? 0.32 : 0.375), Math.sin((i / 30) * TAU) * (i % 2 ? 0.32 : 0.375), 0.014);
-  add(new ExtrudeGeometry(disc, { depth: 0.014, bevelEnabled: false, curveSegments: 10 }), steel, -0.05);
+  add(new ExtrudeGeometry(disc, { depth: 0.014, bevelEnabled: false, curveSegments: 48 }), steel, -0.05);
   add(
     lathe(
       [
@@ -222,15 +227,14 @@ export function wheel(): Group {
         [0.17, 0.06],
         [0.17, -0.08],
       ],
-      24,
+      48,
     ),
     black,
   );
   const nut = add(new CylinderGeometry(0.045, 0.045, 0.05, 6), steel, 0.18);
   nut.rotation.x = Math.PI / 2;
-  const boltGeo = new CylinderGeometry(0.016, 0.016, 0.03, 6);
   for (let i = 0; i < 5; i++) {
-    const bolt = add(boltGeo, steel, 0.095);
+    const bolt = add(new CylinderGeometry(0.016, 0.016, 0.03, 6), steel, 0.095);
     bolt.position.set(Math.cos((i / 5) * TAU + 0.3) * 0.13, Math.sin((i / 5) * TAU + 0.3) * 0.13, 0.095);
     bolt.rotation.x = Math.PI / 2;
   }

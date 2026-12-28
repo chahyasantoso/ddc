@@ -53,6 +53,35 @@ html:is([data-showing="loading"], [data-showing="moving"]) body {
 #wet {
   z-index: 158;
 }
+.roda-standin {
+  pointer-events: none;
+  will-change: transform;
+}
+.roda-standin[hidden] {
+  display: none;
+}
+.roda-standin img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+.roda-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* closest-side matches Canvas2D's radial gradient radius so the outer edge fades cleanly to 0 instead of clipping. */
+  background: radial-gradient(
+    closest-side,
+    rgba(14, 10, 6, 1) 16%,
+    rgba(14, 10, 6, 0.92) 76%,
+    rgba(14, 10, 6, 0.42) 88%,
+    rgba(14, 10, 6, 0) 100%
+  );
+  pointer-events: none;
+  will-change: transform, opacity;
+}
 #mark {
   position: absolute;
   z-index: 200;

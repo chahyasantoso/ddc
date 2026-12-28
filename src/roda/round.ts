@@ -5,7 +5,6 @@ import { sized } from "../lib/text";
 import { out, type Pose, RAD } from "./curves";
 import { type Cut, CUTS, type Dish } from "./cuts";
 import { Ghost, type Mover } from "./movers";
-import { orbAt } from "./route";
 import { type Kind, KINDS } from "./sections";
 import { sceneWidth } from "./story";
 import { V } from "./timeline";
@@ -36,7 +35,7 @@ const shadowAt = (r: number, lift: number, wide: number, flat: number) => ({
 const darkness = (lift: number) => mix(0.42, 0.18, clamp(lift, 0, 1));
 
 export function createRound(w: World, turn: Turn): Round {
-  const { engine, plan, three, gaze, page, hold, story } = w;
+  const { engine, plan, three, gaze, page, hold, story, orb } = w;
   const wheelMesh = wheel();
   // Keep 7 direct children aligned with KINDS so `world.ts`'s `kind` writer works identically across Stage 1 and 2.
   const slots = KINDS.map((k) => {
@@ -116,10 +115,6 @@ export function createRound(w: World, turn: Turn): Round {
     return waitForTextures ? restPromise.then(() => texturePromise) : restPromise;
   };
 
-  const orb = engine.derive(new Ghost("orb"), [page], (p) => {
-    const { kind, ...o } = orbAt(plan, p.v!);
-    return { ...o, kind: KINDS.indexOf(kind) };
-  });
   const waiting = KINDS.indexOf("tunggu");
   /** A very large wheel is drawn flat, or it would reach the eye. */
   const depth = (r: number) => Math.min(1, 300 / r);

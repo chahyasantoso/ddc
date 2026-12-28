@@ -25,6 +25,7 @@ const data = JSON.stringify({ stops }).replace(/</g, '\\u003c');
     <Head title={title} about={about} />
     <meta name="theme-color" content={COLOR.yellow} />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+    <link rel="preload" as="image" href="/roda/roda.webp" fetchpriority="high" />
     <script is:inline>
       // The plain story shows unless this says otherwise. In old words, because old browsers read it too. See src/roda/showing.ts.
       (function (page) {

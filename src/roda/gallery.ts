@@ -1,7 +1,7 @@
 /** All photos: how each one is drawn, where it is, and which one lies under a finger. A scene only says where its photos go. */
 import { sized } from "../lib/text";
 import type { Act } from "./acts";
-import { CARD_KEYS, photoCards } from "./cards";
+import { photoCards } from "./cards";
 import { eyeDistance, type Pose, RAD } from "./curves";
 import { brushed, type Grip } from "./hold";
 import { assertNever } from "../lib/assertNever";
@@ -80,7 +80,6 @@ const RETRY = 4000;
 const PAD = 100;
 
 export function createGallery(w: World, turn: Turn, scenes: readonly PhotoScene[]) {
-  w.setCardKeys(CARD_KEYS);
   const {
     engine,
     plan,
