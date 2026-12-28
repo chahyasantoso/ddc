@@ -112,6 +112,7 @@ export function title(w: World, standin = false): Opening {
       }
       const rolls = (t: number) => clamp((t - 220) / 900, 0, 1);
       wheelMoved.lane("arrive", { mode: "add" });
+      imgMoved.lane("arrive", { mode: "add" });
       wheelMoved.run(
         (t) => {
           const u = rolls(t);

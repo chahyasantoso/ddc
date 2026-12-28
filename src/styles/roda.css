@@ -71,11 +71,12 @@ html:is([data-showing="loading"], [data-showing="moving"]) body {
   position: absolute;
   inset: 0;
   border-radius: 50%;
+  /* closest-side matches Canvas2D's radial gradient radius so the outer edge fades cleanly to 0 instead of clipping. */
   background: radial-gradient(
-    circle,
-    rgba(14, 10, 6, 1) 0%,
-    rgba(14, 10, 6, 0.92) 72%,
-    rgba(14, 10, 6, 0.42) 86%,
+    closest-side,
+    rgba(14, 10, 6, 1) 16%,
+    rgba(14, 10, 6, 0.92) 76%,
+    rgba(14, 10, 6, 0.42) 88%,
     rgba(14, 10, 6, 0) 100%
   );
   pointer-events: none;
