@@ -3,20 +3,9 @@
  *  This file only puts the parts together. Where to find what: README.md beside it. How it should look and move: DESIGN.md. */
 import { ready } from "gerak/dom";
 import { createFrame } from "./frame";
-import { createGallery } from "./gallery";
 import type { Face } from "./lettering";
-import { createLook } from "./look";
 import { createRound } from "./round";
-import { baso } from "./scenes/baso";
-import { byur } from "./scenes/byur";
-import { gaspol } from "./scenes/gaspol";
-import { gomblang } from "./scenes/gomblang";
-import { nasgor } from "./scenes/nasgor";
-import { ngoding } from "./scenes/ngoding";
-import { list, title } from "./scenes/opening";
-import { ring } from "./scenes/ring";
-import { soto } from "./scenes/soto";
-import { wonosobo } from "./scenes/wonosobo";
+import { title } from "./scenes/opening";
 import { isLoading, show } from "./showing";
 import { readStory } from "./story";
 import { arrivalOf, V } from "./timeline";
@@ -44,26 +33,61 @@ async function start(off: AbortSignal) {
   if (!story.photos.length) throw new Error("There are no photos to ride with.");
   const world = createWorld(story, await loadFace(), off);
   const turn = createTurn(world);
-  const round = await createRound(world, turn);
-
+  const round = createRound(world, turn);
   const wakeTitle = title(world, round);
-  list(world, round);
-  const stops = [gaspol, nasgor, wonosobo, soto, gomblang, byur, baso].map((scene) => scene(world, round));
-  const last = ngoding(world, round),
-    end = ring(world, turn, last);
-  createLook(world, turn, createGallery(world, turn, [...stops, last, end]), end.middle);
   createFrame(world);
 
-  if (new URLSearchParams(location.search).has("atur")) (await import("./tuning")).showTuning(world.pace.feel);
+  let riding: Promise<void> | undefined;
+  const loadRide = (waitForTextures = false) =>
+    (riding ??= import("./ride")
+      .then(({ startRide }) => startRide(world, turn, round, waitForTextures))
+      .catch((e) => {
+        riding = undefined;
+        throw e;
+      }));
 
   const arrival = arrivalOf(location.hash.slice(1));
-  if (arrival !== undefined) world.pace.jump(arrival / V.end);
+  const tuning = new URLSearchParams(location.search).has("atur");
+  const scrolled = scrollY > 0;
 
+  if (arrival !== undefined || scrolled || tuning) {
+    if (tuning) (await import("./tuning")).showTuning(world.pace.feel);
+    if (arrival !== undefined) world.pace.jump(arrival / V.end);
+    await loadRide(arrival !== undefined);
+    await round.warm();
+    if (!isLoading()) throw new Error("The plain story shows already.");
+    show("moving");
+    if (arrival === undefined && !scrolled) {
+      round.arrive();
+      wakeTitle();
+    }
+    return;
+  }
+
+  // Yield a frame between wheel setup and shader compile so Stage 1 work stays split across frames.
+  await new Promise<void>((r) => requestAnimationFrame(() => r()));
   await round.warm();
   if (!isLoading()) throw new Error("The plain story shows already.");
   show("moving");
   round.arrive();
   wakeTitle();
+
+  // Defer Stage 2 scenes, cards, and dish assets until the visitor interacts or navigates to a hash.
+  const trigger = new AbortController();
+  if (off.aborted) return;
+  off.addEventListener("abort", () => trigger.abort(), { once: true });
+  const wakeRide = (event: Event) => {
+    trigger.abort();
+    const dest = event.type === "hashchange" ? arrivalOf(location.hash.slice(1)) : undefined;
+    void loadRide()
+      .then(() => {
+        if (dest !== undefined && !off.aborted) world.pace.jump(dest / V.end);
+      })
+      .catch((e) => console.error(e));
+  };
+  for (const name of ["scroll", "wheel", "touchstart", "pointerdown", "keydown", "hashchange"] as const) {
+    addEventListener(name, wakeRide, { passive: true, signal: trigger.signal });
+  }
 }
 
 const off = new AbortController();

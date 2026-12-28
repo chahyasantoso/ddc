@@ -4,7 +4,7 @@ import { splash, spray } from "../splash";
 import { io, out, type Pose, seg, spring, TAU } from "../curves";
 import { hidden, type PhotoScene, pose } from "../gallery";
 import { createPaper, put, say } from "../paper";
-import { heightFor } from "../props";
+import { heightFor, propImage } from "../props";
 import { drained } from "../route";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
@@ -39,7 +39,7 @@ export function byur(w: World): PhotoScene {
       };
     });
   });
-  const crown = act.make("paper", `<img src="/roda/cipratan.webp" alt="">`);
+  const crown = act.make("paper", propImage("cipratan"));
   w.fit(() => {
     const wide = plan.phone ? plan.W * 0.96 : plan.H * 0.95,
       h = heightFor("cipratan", wide);

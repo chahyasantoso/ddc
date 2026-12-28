@@ -6,7 +6,7 @@ import { swept, thrown } from "../grounds";
 import type { Slot } from "../lettering";
 import { createPaper, dodge, plus, type Prop, put, say } from "../paper";
 import type { Plan } from "../plan";
-import { heightFor } from "../props";
+import { heightFor, propImage } from "../props";
 import type { Round } from "../round";
 import { SECTIONS } from "../sections";
 import { COLOR, cssColor } from "../theme";
@@ -117,7 +117,7 @@ export function soto(w: World, { orb, serve }: Round): PhotoScene {
   const time = w.awake(V.sotoIn, V.jungle);
   for (let puff = 0; puff < 4; puff++) {
     const bowl = puff % 2,
-      node = act.make("paper", `<img src="/roda/uap.webp" alt="">`);
+      node = act.make("paper", propImage("uap"));
     w.fit(() => {
       const c = plan.soto[bowl]!,
         h = c.r * (plan.phone ? 1.5 : 1.25),

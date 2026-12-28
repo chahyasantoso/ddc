@@ -1,5 +1,4 @@
 /** A closer look: a tap on a photo takes it up, wherever it is in the story. */
-import { createAlbum } from "./album/album";
 import { TAU } from "./curves";
 import type { Gallery } from "./gallery";
 import { assertNever } from "../lib/assertNever";
@@ -17,13 +16,22 @@ type Tap =
 
 export function createLook(w: World, turn: Turn, gallery: Gallery, middle: () => number) {
   const { stage, plan, story } = w;
-  const album = createAlbum(w, gallery);
+  type Album = ReturnType<typeof import("./album/album").createAlbum>;
+  let album: Album | undefined;
+  let loading: Promise<Album> | undefined;
+  const loadAlbum = () =>
+    (loading ??= import("./album/album")
+      .then(({ createAlbum }) => (album = createAlbum(w, gallery)))
+      .catch((e) => {
+        loading = undefined;
+        throw e;
+      }));
   /** How far apart two photos stand on the last wheel, in px. */
   const apart = () => (TAU * RIM * plan.hub.r * plan.near) / story.photos.length;
   const atEnd = () => w.now() > V.nearIn;
 
   const tapAt = (e: MouseEvent): Tap => {
-    if (album.isOpen || (e.target as HTMLElement).closest(".album, .again")) return { kind: "none" };
+    if (album?.isOpen || (e.target as HTMLElement).closest(".album, .again")) return { kind: "none" };
     const by = atEnd() ? Math.round((e.clientX - plan.W / 2) / apart()) : 0;
     if (by) return { kind: "turn", by };
     const photo = gallery.photoAt(e.clientX, e.clientY);
@@ -35,7 +43,12 @@ export function createLook(w: World, turn: Turn, gallery: Gallery, middle: () =>
       case "turn":
         return turn.by(tap.by);
       case "open":
-        return album.open(tap.photo);
+        if (album) album.open(tap.photo);
+        else
+          void loadAlbum()
+            .then((a) => a.open(tap.photo))
+            .catch((err) => console.error(err));
+        return;
       case "none":
         return;
       default:
@@ -47,7 +60,10 @@ export function createLook(w: World, turn: Turn, gallery: Gallery, middle: () =>
     "pointerdown",
     (e) => {
       const tap = tapAt(e);
-      if (tap.kind === "open") album.expect(tap.photo);
+      if (tap.kind === "open")
+        void loadAlbum()
+          .then((a) => a.expect(tap.photo))
+          .catch((err) => console.error(err));
     },
     { passive: true },
   );
@@ -55,7 +71,7 @@ export function createLook(w: World, turn: Turn, gallery: Gallery, middle: () =>
     stage.addEventListener(
       "pointermove",
       (e) => {
-        if (album.isOpen || turn.held) return;
+        if (album?.isOpen || turn.held) return;
         const near = !atEnd() || e.clientY < plan.top + plan.hub.r;
         stage.classList.toggle("over", near && gallery.photoAt(e.clientX, e.clientY) >= 0);
       },
@@ -63,10 +79,15 @@ export function createLook(w: World, turn: Turn, gallery: Gallery, middle: () =>
     );
   }
   addEventListener("keydown", (e) => {
-    if (album.isOpen || !atEnd()) return;
+    if (album?.isOpen || !atEnd()) return;
     if (e.key === "ArrowRight") turn.by(1);
     else if (e.key === "ArrowLeft") turn.by(-1);
-    else if (e.key === "Enter" && (e.target === document.body || e.target === document.documentElement))
-      album.open(middle());
+    else if (e.key === "Enter" && (e.target === document.body || e.target === document.documentElement)) {
+      if (album) album.open(middle());
+      else
+        void loadAlbum()
+          .then((a) => a.open(middle()))
+          .catch((err) => console.error(err));
+    }
   });
 }

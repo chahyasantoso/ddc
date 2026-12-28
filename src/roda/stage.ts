@@ -4,21 +4,22 @@ import {
   CanvasTexture,
   DataTexture,
   DirectionalLight,
+  EquirectangularReflectionMapping,
   Group,
+  HemisphereLight,
+  LinearFilter,
   Mesh,
   MeshBasicMaterial,
   NeutralToneMapping,
   Object3D,
   PerspectiveCamera,
   PlaneGeometry,
-  PMREMGenerator,
   Scene,
   SRGBColorSpace,
   type Texture,
   TextureLoader,
   WebGLRenderer,
 } from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { eyeDistance, VIEW } from "./curves";
 
 export function createStage(canvas: HTMLCanvasElement) {
@@ -27,13 +28,69 @@ export function createStage(canvas: HTMLCanvasElement) {
   renderer.toneMappingExposure = 1.05;
   const scene = new Scene();
   const camera = new PerspectiveCamera(VIEW, 1, 50, 20000);
-  const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
-  scene.environmentIntensity = 0.7;
-  pmrem.dispose();
-  const sun = new DirectionalLight(0xfff2dc, 2.4);
+  // 3-point studio lighting so Frame 1 reads crisp and metallic without a synchronous PMREM pass.
+  const sun = new DirectionalLight(0xfff2dc, 2.3);
   sun.position.set(-0.5, 0.9, 1.1);
-  scene.add(sun, new AmbientLight(0xffffff, 0.25));
+  const rim = new DirectionalLight(0xdbe8ff, 0.85);
+  rim.position.set(0.75, -0.35, 0.7);
+  scene.add(sun, rim, new HemisphereLight(0xfff7ea, 0x3a3d45, 0.85), new AmbientLight(0xffffff, 0.2));
+
+  let envReady = false;
+  /** Lazily attaches a lightweight procedural 64x32 studio environment map so Stage 1 avoids PMREM cost. */
+  const enableEnv = () => {
+    if (envReady) return;
+    envReady = true;
+    const width = 64,
+      height = 32;
+    const data = new Uint8Array(width * height * 4);
+    const keyLen = Math.hypot(-0.5, 0.9, 1.1);
+    const rimLen = Math.hypot(0.75, -0.35, 0.7);
+    for (let y = 0; y < height; y++) {
+      const v = (y + 0.5) / height;
+      const lat = (v - 0.5) * Math.PI;
+      const dy = Math.sin(lat);
+      const ring = Math.cos(lat);
+      for (let x = 0; x < width; x++) {
+        const u = (x + 0.5) / width;
+        const lon = (u - 0.5) * Math.PI * 2;
+        const dx = ring * Math.cos(lon);
+        const dz = ring * Math.sin(lon);
+        // Subtle dark ground bounce below the horizon, soft studio dome above.
+        const sky = Math.max(0, dy);
+        const ground = Math.max(0, -dy);
+        let r = 0.16 + 0.24 * sky - 0.08 * ground;
+        let g = 0.16 + 0.24 * sky - 0.08 * ground;
+        let b = 0.18 + 0.25 * sky - 0.09 * ground;
+        // Soft overhead bright studio strip.
+        const strip = Math.exp(-(((dy - 0.82) / 0.24) ** 2)) * (0.45 + 0.55 * Math.max(0, dz));
+        r += strip * 0.68;
+        g += strip * 0.66;
+        b += strip * 0.62;
+        // Warm key highlight aligned with the key light.
+        const key = Math.max(0, (dx * -0.5 + dy * 0.9 + dz * 1.1) / keyLen) ** 6;
+        r += key * 0.72;
+        g += key * 0.64;
+        b += key * 0.52;
+        // Cool fill bounce aligned with the rim light.
+        const fill = Math.max(0, (dx * 0.75 + dy * -0.35 + dz * 0.7) / rimLen) ** 4;
+        r += fill * 0.14;
+        g += fill * 0.18;
+        b += fill * 0.24;
+        const i = (y * width + x) * 4;
+        data[i] = Math.min(255, Math.round(r * 255));
+        data[i + 1] = Math.min(255, Math.round(g * 255));
+        data[i + 2] = Math.min(255, Math.round(b * 255));
+        data[i + 3] = 255;
+      }
+    }
+    const envTex = new DataTexture(data, width, height);
+    envTex.mapping = EquirectangularReflectionMapping;
+    envTex.colorSpace = SRGBColorSpace;
+    envTex.magFilter = envTex.minFilter = LinearFilter;
+    envTex.needsUpdate = true;
+    scene.environment = envTex;
+    scene.environmentIntensity = 0.55;
+  };
 
   const loader = new TextureLoader().setCrossOrigin("anonymous");
   // Three layers, each over the one before: what lies behind the wheel, the wheel and the dishes, and what flies in front.
@@ -57,6 +114,7 @@ export function createStage(canvas: HTMLCanvasElement) {
     camera,
     render,
     renderer,
+    enableEnv,
     /** Moves `o` to the layer behind the wheel or the one in front of it. */
     put(o: Object3D, layer: keyof typeof layers) {
       if (o.parent !== layers[layer]) layers[layer].add(o);

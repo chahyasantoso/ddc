@@ -7,7 +7,7 @@ import { brushed } from "./hold";
 import type { Letter, Slot, Word } from "./lettering";
 import { V } from "./timeline";
 import type { Mover } from "./movers";
-import { type Picture, RATIO } from "./props";
+import { type Picture, propImage, RATIO } from "./props";
 import { type Color, cssColor } from "./theme";
 import type { World } from "./world";
 
@@ -146,10 +146,7 @@ export function createPaper(w: World, act: Act) {
     leaves: (v: number, q: P, i: number) => Pose,
   ) => {
     list().forEach((first, i) => {
-      const node = act.make(
-        first.dim ? "paper dim" : "paper",
-        `<img src="/roda/${first.src}.webp" alt="" decoding="sync">`,
-      );
+      const node = act.make(first.dim ? "paper dim" : "paper", propImage(first.src));
       if (first.flip) (node.firstElementChild as HTMLElement).style.transform = "scaleX(-1)";
       fit(() => {
         const q = list()[i]!,

@@ -8,6 +8,7 @@ import cloudflare from '@astrojs/cloudflare';
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
+  build: { inlineStylesheets: 'always' },
   // The one address that search engines should show. Previews and `/?polos` point to it too.
   site: 'https://ddc-7zx.pages.dev',
   integrations: [react()],
