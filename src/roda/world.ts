@@ -181,8 +181,7 @@ export function createWorld(story: Story, face: Face, off: AbortSignal): World {
 
   // --- The window -------------------------------------------------------------------------------------------------------------
   const fits: (() => void)[] = [];
-  // Cap DPR lower on phones to reduce mobile fragment shading cost.
-  const dpr = () => Math.min(devicePixelRatio || 1, plan.phone ? 1.5 : 2);
+  const dpr = () => Math.min(devicePixelRatio || 1, 2);
   const resize = () => {
     const ratio = dpr();
     threeStage?.resize(stage.clientWidth, stage.clientHeight, plan.H, ratio);

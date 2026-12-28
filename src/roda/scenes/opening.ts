@@ -1,12 +1,15 @@
 /** RODA: the opening title. The wheel rolls in and sits in the O while the letters wake. */
 import { clamp, mix } from "gerak/moves";
-import { giveWay, out, seg, wake } from "../curves";
+import { eyeDistance, giveWay, out, seg, wake } from "../curves";
 import { Ghost, type Mover } from "../movers";
 import { createPaper, put, say } from "../paper";
 import { TITLE } from "../sections";
 import { COLOR } from "../theme";
 import { V } from "../timeline";
 import { WHEEL_LEVEL, type World } from "../world";
+
+/** How far the 3D wheel's tread stands in front of the page, in radii. */
+const NEARER = 0.2;
 
 export interface Opening {
   wake(): void;
@@ -79,13 +82,18 @@ export function title(w: World, standin = false): Opening {
       const r = plan.roda.r;
       put(wheelEl!, { left: -r, top: -r, width: r * 2, height: r * 2 });
     });
-    wheelMoved = engine.derive(wheelEl, [orb], (o) => ({
-      x: o.x!,
-      y: o.y!,
-      scale: o.r! / plan.roda.r,
-      z: WHEEL_LEVEL,
-      opacity: retired ? 0 : o.o!,
-    }));
+    wheelMoved = engine.derive(wheelEl, [orb], (o) => {
+      // The 3D wheel stands a little nearer to the eye than the page, so the picture grows from the middle by as much.
+      const eye = eyeDistance(plan.H),
+        near = eye / (eye - o.r! * NEARER);
+      return {
+        x: plan.W / 2 + (o.x! - plan.W / 2) * near,
+        y: plan.H / 2 + (o.y! - plan.H / 2) * near,
+        scale: (o.r! / plan.roda.r) * near,
+        z: WHEEL_LEVEL,
+        opacity: retired ? 0 : o.o!,
+      };
+    });
     // In DOM +rotate is clockwise, matching Three.js -o.roll!.
     imgMoved = engine.derive(imgEl, [orb], (o) => ({ rotate: o.roll! }));
     engine.derive(shadowEl, [orb], (o) => {

@@ -58,7 +58,10 @@ export async function startRide(world: World, turn: Turn, options: RideOptions =
   });
   world.attachThree(three, solid);
 
-  // Yield after WebGL context creation so wheel geometry does not stack into the same long task.
+  // The context, the room and the wheel each get a frame, so they do not add up to one long freeze.
+  await nextFrame();
+  if (world.off.aborted) return;
+  three.addRoom();
   await nextFrame();
   if (world.off.aborted) return;
   const round = createRound(world, turn);
@@ -81,7 +84,6 @@ export async function startRide(world: World, turn: Turn, options: RideOptions =
   if (world.off.aborted) return;
   await round.loadRest(options.waitForTextures ?? false);
   if (world.off.aborted) return;
-  three.enableEnv();
   list(world, round);
 
   await nextFrame();

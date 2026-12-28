@@ -9,6 +9,7 @@ import {
   Float32BufferAttribute,
   Group,
   Mesh,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   type Texture,
   TorusGeometry,
@@ -32,8 +33,8 @@ export function dish(cut: Cut, photo: Texture): Group {
   const [cx, cy, rx, ry, deg] = cut.at;
   const [w, h] = cut.of;
   const a = (deg * Math.PI) / 180;
-  const rings = 14,
-    around = 48;
+  const rings = 28,
+    around = 112;
   const pos: number[] = [],
     uv: number[] = [],
     index: number[] = [];
@@ -83,7 +84,7 @@ export function dish(cut: Cut, photo: Texture): Group {
             [0.5, -0.16],
             [0, -0.16],
           ],
-          48,
+          96,
         ),
         new MeshStandardMaterial({ color: cut.back, roughness: 0.4, side: DoubleSide }),
       ),
@@ -94,13 +95,18 @@ export function dish(cut: Cut, photo: Texture): Group {
 /** An old inner tube, the raft of every river in Java. */
 export function tube(): Group {
   const all = new Group();
-  const rubber = new MeshStandardMaterial({ color: 0x202226, roughness: 0.32, metalness: 0.08 });
-  const body = new Mesh(new TorusGeometry(0.69, 0.3, 20, 48), rubber);
+  const rubber = new MeshPhysicalMaterial({
+    color: 0x202226,
+    roughness: 0.42,
+    clearcoat: 0.5,
+    clearcoatRoughness: 0.4,
+  });
+  const body = new Mesh(new TorusGeometry(0.69, 0.3, 40, 120), rubber);
   body.scale.z = 0.8;
   all.add(body);
   [0xff5a36, 0xffc21a, 0xfff3dc].forEach((color, i) => {
     const band = new Mesh(
-      new TorusGeometry(0.69, 0.307, 20, 10, 0.34),
+      new TorusGeometry(0.69, 0.307, 40, 14, 0.34),
       new MeshStandardMaterial({ color, roughness: 0.6 }),
     );
     band.rotation.z = (i / 3) * TAU + 0.5;
@@ -120,12 +126,12 @@ export function tube(): Group {
 export function spinner(from = 0x1b62f0, to = 0xd6e4ff): Group {
   const all = new Group();
   const n = 10;
-  const barGeometry = new CapsuleGeometry(0.105, 0.34, 6, 12);
+  const shape = new CapsuleGeometry(0.105, 0.34, 8, 20);
   for (let i = 0; i < n; i++) {
     const color = new Color(from).lerp(new Color(to), i / (n - 1));
     const bar = new Mesh(
-      barGeometry,
-      new MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5, roughness: 0.25 }),
+      shape,
+      new MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: 0.45, roughness: 0.25, clearcoat: 1 }),
     );
     const t = (-i / n) * TAU + Math.PI / 2;
     bar.position.set(Math.cos(t) * 0.7, Math.sin(t) * 0.7, 0);
