@@ -97,5 +97,5 @@ A phone's browser has little memory for drawings, and leaves out what does not f
 - Set a value on a card with a key from `CARD_KEYS` (`cards.ts`). `opacity` would copy its materials.
 - Paper props: `NODE_PATH=$(npm root -g) node assets-src/roda/props.mjs [names]` (needs Playwright).
 - The share picture and the site's icon: `assets-src/roda/share.mjs`, run the same way while the dev server is on.
-- `vendor/gerak-0.0.0.tgz` was packed from gerak's main on 24 December 2026.
+- `vendor/gerak-0.0.0.tgz` was packed from gerak's main on 28 December 2026 (`9cb5619`).
 - Not tested yet: Safari, Firefox, frame rate on a graphics card.

@@ -5,10 +5,10 @@ import {
   createDomWriter,
   createFrameClock,
   createFrameRecorder,
+  createWriterRouter,
   isDomNode,
   obeyReducedMotion,
   pauseWhenHidden,
-  routeWriters,
   showFrames,
 } from "gerak/dom";
 import { clamp } from "gerak/moves";
@@ -106,37 +106,20 @@ export function createWorld(story: Story, face: Face, off: AbortSignal): World {
     : undefined;
   let drawAir: DrawAirborne = () => {};
   let threeStage: Stage | undefined;
-  let solid: Writer<Object3D> | undefined;
-  const dom = createDomWriter();
+  const dom = createDomWriter<HTMLElement>();
   const drops = createCanvasWriter<Drop>({ canvas: wet, draw: drawDrop }),
     flying = createCanvasWriter<Airborne>({ canvas: air, draw: (c, thing, pose) => drawAir(c, thing, pose) });
-  // Defer Three.js writer creation to Stage 2 so Stage 1 stays pure DOM with zero Three.js bytes.
-  const lazySolid: Writer<Object3D> = {
-    write: (o, pose) => solid?.write(o, pose),
-    detach: (o, options) => solid?.detach(o, options),
-    cut: (o) => solid?.cut?.(o),
-    flush: () => solid?.flush?.(),
-    dispose: () => solid?.dispose?.(),
-  };
-  // Each writer knows its own kind of node only, and `routeWriters` hands it nothing else. The types cannot say that.
-  const ghosts = { write() {}, detach() {} };
-  const writer = routeWriters(
-    (n: Thing): n is HTMLElement => isDomNode(n),
-    dom as never,
-    routeWriters(
-      isObject3D,
-      lazySolid as never,
-      routeWriters(
-        (n: Thing): n is Ghost => n instanceof Ghost,
-        ghosts as never,
-        routeWriters((n: Thing): n is Airborne => "kind" in n, flying as never, drops as never) as never,
-      ) as never,
-    ) as never,
-  );
-  const engine = createEngine({
+  const ghosts: Writer<Ghost> = { write() {}, detach() {} };
+  // Defer Three.js writer registration to Stage 2 via the router so Stage 1 stays pure DOM with zero Three.js bytes.
+  const router = createWriterRouter<Thing>();
+  router.add((n): n is HTMLElement => isDomNode(n), dom);
+  router.add((n): n is Ghost => n instanceof Ghost, ghosts);
+  router.add((n): n is Airborne => "kind" in n, flying);
+  router.add((n): n is Drop => "liquid" in n, drops);
+  const engine = createEngine<Thing>({
     clock: recorder?.clock ?? createFrameClock(),
-    writer: writer as never,
-  }) as unknown as Engine<Thing>;
+    writer: router,
+  });
   obeyReducedMotion(engine);
   if (recorder) showFrames(recorder);
 
@@ -216,7 +199,7 @@ export function createWorld(story: Story, face: Face, off: AbortSignal): World {
     dpr,
     attachThree(nextStage, nextWriter) {
       threeStage = nextStage;
-      solid = nextWriter;
+      router.add(isObject3D, nextWriter);
       nextStage.resize(stage.clientWidth, stage.clientHeight, plan.H, dpr());
     },
     setAirborne: (fn) => {
